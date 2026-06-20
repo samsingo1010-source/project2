@@ -104,41 +104,41 @@
   --elevate-1: rgba(255,255,255, .03);
   --elevate-2: rgba(255,255,255, .07);
 
-  /* Stake.com palette — dark navy background, signature green accent */
-  --background: 218 23% 9%;
-  --foreground: 210 20% 94%;
-  --border: 218 20% 16%;
+  /* Stake.com palette — deep slate-blue background, bright blue buttons */
+  --background: 205 49% 8%;
+  --foreground: 200 18% 90%;
+  --border: 205 30% 18%;
 
-  --card: 218 22% 12%;
-  --card-foreground: 210 20% 94%;
-  --card-border: 218 20% 17%;
+  --card: 205 42% 11%;
+  --card-foreground: 200 18% 90%;
+  --card-border: 205 30% 19%;
 
-  --popover: 218 22% 12%;
-  --popover-foreground: 210 20% 94%;
-  --popover-border: 218 20% 17%;
+  --popover: 205 42% 11%;
+  --popover-foreground: 200 18% 90%;
+  --popover-border: 205 30% 19%;
 
-  --primary: 142 72% 45%;
-  --primary-foreground: 0 0% 0%;
+  --primary: 213 78% 52%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 218 20% 17%;
-  --secondary-foreground: 210 20% 94%;
+  --secondary: 205 30% 18%;
+  --secondary-foreground: 200 18% 90%;
 
-  --muted: 218 20% 18%;
-  --muted-foreground: 218 10% 55%;
+  --muted: 205 28% 20%;
+  --muted-foreground: 205 15% 52%;
 
-  --accent: 142 72% 45%;
-  --accent-foreground: 0 0% 0%;
+  --accent: 213 78% 52%;
+  --accent-foreground: 0 0% 100%;
 
   --destructive: 0 62.8% 42%;
   --destructive-foreground: 0 0% 98%;
 
-  --input: 218 20% 17%;
-  --ring: 142 72% 45%;
+  --input: 205 30% 18%;
+  --ring: 213 78% 52%;
 
-  --chart-1: 142 72% 45%;
-  --chart-2: 218 20% 17%;
-  --chart-3: 210 20% 94%;
-  --chart-4: 218 10% 55%;
+  --chart-1: 213 78% 52%;
+  --chart-2: 205 30% 18%;
+  --chart-3: 200 18% 90%;
+  --chart-4: 205 15% 52%;
   --chart-5: 0 62.8% 42%;
 
   --app-font-sans: 'Inter', sans-serif;

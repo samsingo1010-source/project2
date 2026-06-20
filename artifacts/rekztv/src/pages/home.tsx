@@ -33,7 +33,7 @@ export default function Home() {
 
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter mb-6 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-100 fill-mode-both">
             Climb the <br className="md:hidden" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-300">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-sky-300">
               Ranks
             </span>
           </h1>
