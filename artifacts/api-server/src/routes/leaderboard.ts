@@ -56,6 +56,7 @@ async function fetchLiveLeaderboard(): Promise<{ entries: Array<{ rank: number; 
 
   const entries = board.users
     .sort((a, b) => b.wagered - a.wagered)
+    .slice(0, 10)
     .map((user, index) => ({
       rank: index + 1,
       username: user.hidden ? "Anonymous" : user.name,
