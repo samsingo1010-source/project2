@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Copy, ChevronRight, Trophy, Flame, Gift, Crown, ArrowRight, Star } from "lucide-react";
+import { Copy, ChevronRight, Trophy, Flame, Gift, Crown, ArrowRight, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
@@ -84,9 +84,13 @@ export default function Home() {
               <span className="text-foreground font-bold">{stats ? `${stats.totalEntries} players` : "—"}</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
-              <Star className="w-4 h-4 text-purple-400" />
-              <span className="text-muted-foreground">Top Wager</span>
-              <span className="text-foreground font-bold">{stats ? formatCurrency(stats.topWagered) : "—"}</span>
+              <Timer className="w-4 h-4 text-purple-400" />
+              <span className="text-muted-foreground">Days Left</span>
+              <span className="text-foreground font-bold">
+                {stats?.endDate
+                  ? Math.max(0, Math.ceil((new Date(stats.endDate).getTime() - Date.now()) / 86_400_000))
+                  : "—"}
+              </span>
             </div>
           </div>
 
