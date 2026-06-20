@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Leaderboard from "@/pages/leaderboard";
 import Admin from "@/pages/admin";
 import Bonuses from "@/pages/bonuses";
+import PageTransition from "@/components/page-transition";
 import { useEffect } from "react";
 
 const queryClient = new QueryClient();
@@ -23,13 +24,15 @@ function ForceDarkMode() {
 function Router() {
   return (
     <Layout>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/leaderboard" component={Leaderboard} />
-        <Route path="/bonuses" component={Bonuses} />
-        <Route path="/admin" component={Admin} />
-        <Route component={NotFound} />
-      </Switch>
+      <PageTransition>
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/leaderboard" component={Leaderboard} />
+          <Route path="/bonuses" component={Bonuses} />
+          <Route path="/admin" component={Admin} />
+          <Route component={NotFound} />
+        </Switch>
+      </PageTransition>
     </Layout>
   );
 }
