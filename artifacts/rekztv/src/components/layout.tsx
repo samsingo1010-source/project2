@@ -47,7 +47,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <footer className="w-full border-t border-white/5 bg-background/50 py-8 relative z-10 mt-auto">
         <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex flex-col items-center md:items-start gap-1">
-            <img src={logoSrc} alt="rekztv" className="h-10 w-10 rounded-full object-cover" data-testid="img-logo-footer" />
+            <div className="flex items-center gap-2 mb-1">
+              <img src={logoSrc} alt="rekztv" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-footer" />
+              <span className="font-bold text-xl tracking-tight uppercase">REKZ<span className="text-primary">TV</span></span>
+            </div>
             <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} rekztv. All rights reserved.</span>
           </div>
 
