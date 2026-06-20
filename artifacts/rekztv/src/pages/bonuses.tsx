@@ -38,7 +38,7 @@ function CountUp({ target, duration = 2000 }: { target: number; duration?: numbe
   );
 }
 
-const MONEY_ICONS = ["💵", "💴", "💶", "🪙", "💎", "💸"];
+const MONEY_ICONS = ["💵"];
 
 function FloatingMoney() {
   const coins = Array.from({ length: 12 }, (_, i) => ({
