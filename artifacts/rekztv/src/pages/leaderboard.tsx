@@ -49,7 +49,7 @@ const PODIUM_CONFIG = {
     nameColor: "text-amber-100",
     badgeBg: "bg-amber-500/20 border-amber-500/40",
     badgeText: "text-amber-300",
-    height: "pt-8",
+    height: "pt-14",
   },
   2: {
     label: "2nd Place",
@@ -61,7 +61,7 @@ const PODIUM_CONFIG = {
     nameColor: "text-slate-100",
     badgeBg: "bg-slate-400/15 border-slate-400/30",
     badgeText: "text-slate-300",
-    height: "pt-4",
+    height: "pt-10",
   },
   3: {
     label: "3rd Place",
@@ -73,7 +73,7 @@ const PODIUM_CONFIG = {
     nameColor: "text-orange-100",
     badgeBg: "bg-orange-600/15 border-orange-600/30",
     badgeText: "text-orange-300",
-    height: "pt-4",
+    height: "pt-10",
   },
 } as const;
 
@@ -208,7 +208,7 @@ export default function Leaderboard() {
             ))}
           </div>
         ) : first && second && third ? (
-          <div className="grid grid-cols-3 gap-4 mb-10 items-end max-w-2xl mx-auto" data-testid="section-podium">
+          <div className="grid grid-cols-3 gap-4 mb-10 items-end max-w-4xl mx-auto" data-testid="section-podium">
             <PodiumCard entry={second} position={2} />
             <PodiumCard entry={first} position={1} />
             <PodiumCard entry={third} position={3} />
