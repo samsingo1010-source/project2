@@ -163,20 +163,20 @@ export default function Leaderboard() {
 
             {/* Stats + Countdown */}
             <div className="flex flex-wrap gap-3">
-              <div className="bg-background/50 border border-white/10 px-5 py-3 rounded-lg backdrop-blur-sm">
-                <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1 flex items-center gap-1">
+              <div className="bg-background/50 border border-white/10 px-3 py-2 rounded-lg backdrop-blur-sm">
+                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1 flex items-center gap-1">
                   <Trophy className="w-3 h-3" /> Prize Pool
                 </div>
-                <div className="text-xl font-bold text-primary">
-                  {isLoadingStats ? <Skeleton className="h-7 w-24" /> : formatCurrency(stats?.totalPrizePool || 0)}
+                <div className="text-base font-bold text-primary">
+                  {isLoadingStats ? <Skeleton className="h-5 w-20" /> : formatCurrency(stats?.totalPrizePool || 0)}
                 </div>
               </div>
-              <div className="bg-background/50 border border-white/10 px-5 py-3 rounded-lg backdrop-blur-sm hidden sm:block">
-                <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1 flex items-center gap-1">
+              <div className="bg-background/50 border border-white/10 px-3 py-2 rounded-lg backdrop-blur-sm hidden sm:block">
+                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1 flex items-center gap-1">
                   <Users className="w-3 h-3" /> Players
                 </div>
-                <div className="text-xl font-bold">
-                  {isLoadingStats ? <Skeleton className="h-7 w-12" /> : stats?.totalEntries || 0}
+                <div className="text-base font-bold">
+                  {isLoadingStats ? <Skeleton className="h-5 w-8" /> : stats?.totalEntries || 0}
                 </div>
               </div>
               <div className="bg-background/50 border border-primary/20 px-5 py-3 rounded-lg backdrop-blur-sm">
