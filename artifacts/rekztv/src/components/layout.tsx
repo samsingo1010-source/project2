@@ -16,7 +16,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center">
           <Link href="/" className="flex items-center gap-2 group shrink-0">
             <img src={logoSrc} alt="rekztv" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-header" />
-            <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
+            <span className="hidden sm:inline font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
               REKZ<span className="text-primary">TV</span>
             </span>
           </Link>
