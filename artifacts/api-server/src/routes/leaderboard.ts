@@ -115,14 +115,20 @@ router.get("/leaderboard/previous", async (req, res) => {
     const apiKey = process.env.CSGOWIN_API_KEY;
     if (!apiKey) return res.status(503).json({ error: "API key not configured" });
 
-    const response = await fetch("https://api.csgowin.com/api/leaderboard/rekz?period=497", {
+    const response = await fetch("https://api.csgowin.com/api/leaderboard/rekz?period=498", {
       headers: { "x-apikey": apiKey },
     });
 
     if (!response.ok) return res.status(502).json({ error: "External API error" });
 
     const data = (await response.json()) as CsgowinResponse;
-    const board = data.leaderboards?.[0];
+
+    // Find the most recently completed (inactive) leaderboard
+    const completed = (data.leaderboards ?? [])
+      .filter((b) => !b.active)
+      .sort((a, b) => new Date(b.dateStart).getTime() - new Date(a.dateStart).getTime());
+
+    const board = completed[0];
     if (!board) return res.status(404).json({ error: "No previous leaderboard found" });
 
     const dateStart = new Date(board.dateStart);
