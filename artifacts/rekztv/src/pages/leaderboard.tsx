@@ -1,19 +1,127 @@
+import { useState, useEffect } from "react";
 import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-client-react";
-import { Trophy, Users, Crown, Medal } from "lucide-react";
+import { Trophy, Users, Clock, Crown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
+
+function useCountdown() {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const tick = () => {
+      const now = new Date();
+      const end = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+      const diff = Math.max(0, end.getTime() - now.getTime());
+      setTimeLeft({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return timeLeft;
+}
+
+function CountdownUnit({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="text-2xl font-black tabular-nums text-foreground w-12 text-center">
+        {String(value).padStart(2, "0")}
+      </div>
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">{label}</div>
+    </div>
+  );
+}
+
+const PODIUM_CONFIG = {
+  1: {
+    label: "1st Place",
+    bg: "bg-gradient-to-b from-amber-500/20 to-amber-500/5",
+    border: "border-amber-500/40",
+    glow: "shadow-[0_0_30px_rgba(245,158,11,0.15)]",
+    iconColor: "text-amber-400",
+    prizeColor: "text-amber-400",
+    nameColor: "text-amber-100",
+    badgeBg: "bg-amber-500/20 border-amber-500/40",
+    badgeText: "text-amber-300",
+    height: "pt-8",
+  },
+  2: {
+    label: "2nd Place",
+    bg: "bg-gradient-to-b from-slate-400/15 to-slate-400/5",
+    border: "border-slate-400/35",
+    glow: "shadow-[0_0_20px_rgba(148,163,184,0.10)]",
+    iconColor: "text-slate-300",
+    prizeColor: "text-slate-300",
+    nameColor: "text-slate-100",
+    badgeBg: "bg-slate-400/15 border-slate-400/30",
+    badgeText: "text-slate-300",
+    height: "pt-4",
+  },
+  3: {
+    label: "3rd Place",
+    bg: "bg-gradient-to-b from-orange-600/15 to-orange-600/5",
+    border: "border-orange-600/35",
+    glow: "shadow-[0_0_20px_rgba(234,88,12,0.10)]",
+    iconColor: "text-orange-400",
+    prizeColor: "text-orange-400",
+    nameColor: "text-orange-100",
+    badgeBg: "bg-orange-600/15 border-orange-600/30",
+    badgeText: "text-orange-300",
+    height: "pt-4",
+  },
+} as const;
+
+function PodiumCard({ entry, position }: { entry: { username: string; wagered: number; prize: number }; position: 1 | 2 | 3 }) {
+  const cfg = PODIUM_CONFIG[position];
+
+  const formatCurrency = (n: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+
+  return (
+    <div className={`flex flex-col items-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden`} data-testid={`card-podium-${position}`}>
+      <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? 'bg-amber-400/60' : position === 2 ? 'bg-slate-400/40' : 'bg-orange-500/40'}`} />
+
+      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
+        {position === 1 ? <Crown className="w-3 h-3" /> : null}
+        {cfg.label}
+      </div>
+
+      <div className={`text-xl font-black mb-1 ${cfg.nameColor}`} data-testid={`text-podium-username-${position}`}>
+        {entry.username}
+      </div>
+
+      <div className="text-xs text-muted-foreground mb-3">
+        {formatCurrency(entry.wagered)} wagered
+      </div>
+
+      <div className={`text-3xl font-black ${cfg.prizeColor}`} data-testid={`text-podium-prize-${position}`}>
+        {formatCurrency(entry.prize)}
+      </div>
+    </div>
+  );
+}
 
 export default function Leaderboard() {
   const { data: entries, isLoading: isLoadingEntries } = useListLeaderboard();
   const { data: stats, isLoading: isLoadingStats } = useGetLeaderboardStats();
+  const countdown = useCountdown();
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
+
+  const sorted = entries ? [...entries].sort((a, b) => a.rank - b.rank) : [];
+  const top3 = sorted.filter((e) => e.rank <= 3);
+  const rest = sorted.filter((e) => e.rank > 3);
+
+  const first = top3.find((e) => e.rank === 1);
+  const second = top3.find((e) => e.rank === 2);
+  const third = top3.find((e) => e.rank === 3);
 
   return (
     <div className="w-full pb-24">
@@ -36,16 +144,12 @@ export default function Leaderboard() {
                 Monthly <span className="text-primary">Leaderboard</span>
               </h1>
               <div className="text-muted-foreground text-lg">
-                {isLoadingStats ? (
-                  <Skeleton className="h-6 w-48" />
-                ) : (
-                  `${stats?.month || 'Current Month'} Wager Competition`
-                )}
+                {isLoadingStats ? <Skeleton className="h-6 w-48" /> : `${stats?.month || "Current Month"} Wager Competition`}
               </div>
             </div>
 
-            {/* Stats row */}
-            <div className="flex gap-4">
+            {/* Stats + Countdown */}
+            <div className="flex flex-wrap gap-3">
               <div className="bg-background/50 border border-white/10 px-5 py-3 rounded-lg backdrop-blur-sm">
                 <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1 flex items-center gap-1">
                   <Trophy className="w-3 h-3" /> Prize Pool
@@ -62,102 +166,87 @@ export default function Leaderboard() {
                   {isLoadingStats ? <Skeleton className="h-7 w-12" /> : stats?.totalEntries || 0}
                 </div>
               </div>
+              <div className="bg-background/50 border border-primary/20 px-5 py-3 rounded-lg backdrop-blur-sm">
+                <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2 flex items-center gap-1">
+                  <Clock className="w-3 h-3" /> Resets In
+                </div>
+                <div className="flex items-center gap-2">
+                  <CountdownUnit value={countdown.days} label="days" />
+                  <span className="text-muted-foreground font-bold mb-2">:</span>
+                  <CountdownUnit value={countdown.hours} label="hrs" />
+                  <span className="text-muted-foreground font-bold mb-2">:</span>
+                  <CountdownUnit value={countdown.minutes} label="min" />
+                  <span className="text-muted-foreground font-bold mb-2">:</span>
+                  <CountdownUnit value={countdown.seconds} label="sec" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 md:px-6 mt-12">
-        {/* The Table */}
-        <div className="bg-card border border-white/10 rounded-xl overflow-hidden shadow-2xl relative">
-          
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-background/50 border-b border-white/5">
-                  <th className="py-4 px-6 font-semibold text-muted-foreground text-sm uppercase tracking-widest w-24 text-center">Rank</th>
-                  <th className="py-4 px-6 font-semibold text-muted-foreground text-sm uppercase tracking-widest">Username</th>
-                  <th className="py-4 px-6 font-semibold text-muted-foreground text-sm uppercase tracking-widest text-right">Wagered</th>
-                  <th className="py-4 px-6 font-semibold text-primary/80 text-sm uppercase tracking-widest text-right">Prize</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5 font-mono">
-                {isLoadingEntries ? (
-                  Array.from({ length: 10 }).map((_, i) => (
-                    <tr key={i} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-4 px-6 text-center"><Skeleton className="h-6 w-8 mx-auto" /></td>
-                      <td className="py-4 px-6"><Skeleton className="h-6 w-32" /></td>
-                      <td className="py-4 px-6"><Skeleton className="h-6 w-24 ml-auto" /></td>
-                      <td className="py-4 px-6"><Skeleton className="h-6 w-20 ml-auto" /></td>
-                    </tr>
-                  ))
-                ) : entries && entries.length > 0 ? (
-                  entries.sort((a, b) => a.rank - b.rank).map((entry) => {
-                    const isTop3 = entry.rank <= 3;
-                    const isFirst = entry.rank === 1;
-                    const isSecond = entry.rank === 2;
-                    const isThird = entry.rank === 3;
+      <div className="container mx-auto px-4 md:px-6 mt-10">
 
-                    return (
-                      <tr 
-                        key={entry.id} 
-                        className={`transition-colors relative group ${
-                          isTop3 ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-white/[0.02]'
-                        }`}
-                      >
-                        {/* Rank */}
-                        <td className="py-5 px-6 text-center">
-                          <div className="flex justify-center">
-                            {isFirst ? (
-                              <Crown className="w-7 h-7 text-primary drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
-                            ) : isSecond ? (
-                              <Medal className="w-7 h-7 text-slate-300 drop-shadow-[0_0_8px_rgba(203,213,225,0.5)]" />
-                            ) : isThird ? (
-                              <Medal className="w-7 h-7 text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.5)]" />
-                            ) : (
-                              <span className="text-xl font-bold text-muted-foreground w-7 h-7 flex items-center justify-center">
-                                {entry.rank}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Username */}
-                        <td className="py-5 px-6">
-                          <div className={`font-bold text-lg font-sans ${isFirst ? 'text-primary' : 'text-foreground'}`}>
-                            {entry.username}
-                          </div>
-                        </td>
-
-                        {/* Wagered */}
-                        <td className="py-5 px-6 text-right">
-                          <div className="text-lg font-medium text-foreground tracking-tight">
-                            {formatCurrency(entry.wagered)}
-                          </div>
-                        </td>
-
-                        {/* Prize */}
-                        <td className="py-5 px-6 text-right">
-                          <div className={`text-lg font-bold tracking-tight ${entry.prize > 0 ? 'text-primary' : 'text-muted-foreground'}`}>
-                            {entry.prize > 0 ? formatCurrency(entry.prize) : '-'}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={4} className="py-16 text-center text-muted-foreground">
-                      <Trophy className="w-12 h-12 mx-auto mb-4 opacity-20" />
-                      <div className="text-lg font-medium">No entries yet for this month.</div>
-                      <div className="text-sm mt-1">Start wagering to secure the first spot!</div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+        {/* Podium */}
+        {isLoadingEntries ? (
+          <div className="grid grid-cols-3 gap-4 mb-10">
+            {[2, 1, 3].map((p) => (
+              <Skeleton key={p} className={`rounded-2xl ${p === 1 ? "h-52" : "h-44"}`} />
+            ))}
           </div>
-        </div>
+        ) : first && second && third ? (
+          <div className="grid grid-cols-3 gap-4 mb-10 items-end" data-testid="section-podium">
+            <PodiumCard entry={second} position={2} />
+            <PodiumCard entry={first} position={1} />
+            <PodiumCard entry={third} position={3} />
+          </div>
+        ) : null}
+
+        {/* Rest of leaderboard */}
+        {rest.length > 0 && (
+          <div className="bg-card border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-background/50 border-b border-white/5">
+                    <th className="py-4 px-6 font-semibold text-muted-foreground text-sm uppercase tracking-widest w-24 text-center">Rank</th>
+                    <th className="py-4 px-6 font-semibold text-muted-foreground text-sm uppercase tracking-widest">Username</th>
+                    <th className="py-4 px-6 font-semibold text-muted-foreground text-sm uppercase tracking-widest text-right">Wagered</th>
+                    <th className="py-4 px-6 font-semibold text-primary/80 text-sm uppercase tracking-widest text-right">Prize</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 font-mono">
+                  {rest.map((entry) => (
+                    <tr key={entry.id} className="hover:bg-white/[0.02] transition-colors" data-testid={`row-leaderboard-${entry.id}`}>
+                      <td className="py-4 px-6 text-center">
+                        <span className="text-lg font-bold text-muted-foreground">{entry.rank}</span>
+                      </td>
+                      <td className="py-4 px-6">
+                        <span className="font-bold text-base font-sans text-foreground">{entry.username}</span>
+                      </td>
+                      <td className="py-4 px-6 text-right">
+                        <span className="text-base font-medium text-foreground">{formatCurrency(entry.wagered)}</span>
+                      </td>
+                      <td className="py-4 px-6 text-right">
+                        <span className={`text-base font-bold ${entry.prize > 0 ? "text-primary" : "text-muted-foreground"}`}>
+                          {entry.prize > 0 ? formatCurrency(entry.prize) : "-"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {!isLoadingEntries && sorted.length === 0 && (
+          <div className="py-16 text-center text-muted-foreground">
+            <Trophy className="w-12 h-12 mx-auto mb-4 opacity-20" />
+            <div className="text-lg font-medium">No entries yet for this month.</div>
+            <div className="text-sm mt-1">Start wagering to secure the first spot!</div>
+          </div>
+        )}
       </div>
     </div>
   );
