@@ -30,7 +30,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/leaderboard" component={Leaderboard} />
           <Route path="/previous-results" component={PreviousResults} />
-          <Route path="/bonuses" component={Bonuses} />
+          <Route path="/rewards" component={Bonuses} />
           <Route path="/admin" component={Admin} />
           <Route component={NotFound} />
         </Switch>

@@ -24,10 +24,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           <nav className="absolute left-1/2 -translate-x-1/2 flex items-center gap-6">
             <Link
-              href="/bonuses"
-              className={`text-sm font-medium transition-colors hover:text-primary ${location === '/bonuses' ? 'text-primary' : 'text-muted-foreground'}`}
+              href="/rewards"
+              className={`text-sm font-medium transition-colors hover:text-primary ${location === '/rewards' ? 'text-primary' : 'text-muted-foreground'}`}
             >
-              Bonuses
+              Rewards
             </Link>
             <Link 
               href="/leaderboard" 

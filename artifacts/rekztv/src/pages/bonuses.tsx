@@ -135,12 +135,12 @@ export default function Bonuses() {
             </span>
           </a>
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-3">
-            Exclusive <span className="text-primary">Bonuses</span>
+            Exclusive <span className="text-primary">Rewards</span>
           </h1>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Sign up on Stake.com with code{" "}
             <strong className="text-foreground">rekztv</strong> to unlock all of
-            these bonuses automatically.
+            these rewards automatically.
           </p>
         </div>
       </div>
@@ -197,8 +197,17 @@ export default function Bonuses() {
           />
         </div>
 
+        {/* Exclusive Bonuses subheader */}
+        <div className="mt-12 max-w-6xl mx-auto flex items-center gap-4">
+          <div className="flex-1 h-px bg-white/8" />
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground/60 whitespace-nowrap">
+            Exclusive Bonuses
+          </p>
+          <div className="flex-1 h-px bg-white/8" />
+        </div>
+
         {/* Bonus Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto mt-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto mt-6">
           {bonuses.map(
             ({
               icon: Icon,

@@ -178,7 +178,7 @@ export default function Home() {
           </div>
 
           <div className="text-center">
-            <Link href="/bonuses">
+            <Link href="/rewards">
               <button className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium">
                 <Gift className="w-4 h-4" /> See all bonuses <ArrowRight className="w-4 h-4" />
               </button>
