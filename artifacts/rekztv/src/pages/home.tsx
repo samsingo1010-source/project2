@@ -54,7 +54,7 @@ export default function Home() {
           </p>
 
           {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-14">
+          <div className="flex flex-col sm:flex-row gap-3 mb-4">
             <a
               href="https://stake.com/?c=rekztv"
               target="_blank"
@@ -70,6 +70,10 @@ export default function Home() {
               </button>
             </Link>
           </div>
+
+          <p className="text-sm text-muted-foreground/60 mb-14 tracking-wide">
+            💰 <span className="font-semibold text-muted-foreground">$5,000</span> Monthly Leaderboard — compete every month
+          </p>
 
           {/* socials */}
           <div className="flex items-center gap-4 mt-10">
