@@ -14,6 +14,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
             <img src={logoSrc} alt="rekztv" className="h-10 w-10 rounded-full object-cover" data-testid="img-logo-header" />
+            <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
+              REKZ<span className="text-primary">TV</span>
+            </span>
           </Link>
 
           <nav className="flex items-center gap-6">
