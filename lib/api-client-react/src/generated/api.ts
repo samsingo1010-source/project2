@@ -21,6 +21,7 @@ import type {
 
 import type {
   HealthStatus,
+  KickStatus,
   LeaderboardEntry,
   LeaderboardEntryInput,
   LeaderboardEntryUpdate,
@@ -564,4 +565,81 @@ export const useDeleteLeaderboardEntry = <TError = ErrorType<void>,
       > => {
       return useMutation(getDeleteLeaderboardEntryMutationOptions(options));
     }
+
+export const getGetKickStatusUrl = () => {
+
+
+
+
+  return `/api/kick/status`
+}
+
+/**
+ * @summary Get Kick stream status
+ */
+export const getKickStatus = async ( options?: RequestInit): Promise<KickStatus> => {
+
+  return customFetch<KickStatus>(getGetKickStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetKickStatusQueryKey = () => {
+    return [
+    `/api/kick/status`
+    ] as const;
+    }
+
+
+export const getGetKickStatusQueryOptions = <TData = Awaited<ReturnType<typeof getKickStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKickStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKickStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKickStatus>>> = ({ signal }) => getKickStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKickStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetKickStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getKickStatus>>>
+export type GetKickStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get Kick stream status
+ */
+
+export function useGetKickStatus<TData = Awaited<ReturnType<typeof getKickStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKickStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetKickStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 

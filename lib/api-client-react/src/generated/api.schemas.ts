@@ -52,6 +52,13 @@ export interface PreviousLeaderboardResponse {
   entries: PreviousLeaderboardEntry[];
 }
 
+export interface KickStatus {
+  isLive: boolean;
+  viewerCount?: number;
+  thumbnail?: string | null;
+  title?: string | null;
+}
+
 export interface LeaderboardStats {
   month: string;
   totalPrizePool: number;

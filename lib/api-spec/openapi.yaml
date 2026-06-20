@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: leaderboard
     description: Monthly wager leaderboard
+  - name: kick
+    description: Kick stream status
 paths:
   /healthz:
     get:
@@ -130,6 +132,19 @@ paths:
         "404":
           description: Not found
 
+  /kick/status:
+    get:
+      operationId: getKickStatus
+      tags: [kick]
+      summary: Get Kick stream status
+      responses:
+        "200":
+          description: Kick stream status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KickStatus"
+
 components:
   schemas:
     HealthStatus:
@@ -236,6 +251,22 @@ components:
         - dateStart
         - dateEnd
         - entries
+
+    KickStatus:
+      type: object
+      properties:
+        isLive:
+          type: boolean
+        viewerCount:
+          type: integer
+        thumbnail:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+      required:
+        - isLive
 
     LeaderboardStats:
       type: object

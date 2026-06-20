@@ -113,3 +113,14 @@ export const DeleteLeaderboardEntryParams = zod.object({
 })
 
 
+/**
+ * @summary Get Kick stream status
+ */
+export const GetKickStatusResponse = zod.object({
+  "isLive": zod.boolean(),
+  "viewerCount": zod.number().optional(),
+  "thumbnail": zod.string().nullish(),
+  "title": zod.string().nullish()
+})
+
+

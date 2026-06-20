@@ -7,6 +7,7 @@
  */
 
 export * from './healthStatus';
+export * from './kickStatus';
 export * from './leaderboardEntry';
 export * from './leaderboardEntryInput';
 export * from './leaderboardEntryUpdate';

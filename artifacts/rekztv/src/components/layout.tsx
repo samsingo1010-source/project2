@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import GalaxyBackground from "./galaxy-background";
 import CursorGlow from "./cursor-glow";
+import KickOverlay from "./kick-overlay";
 import logoSrc from "@assets/Rekz_1781970501715.png";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -43,6 +44,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 w-full relative z-10">
         {children}
       </main>
+
+      <KickOverlay />
 
       <footer className="w-full border-t border-white/5 bg-background/50 py-8 relative z-10 mt-auto">
         <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
