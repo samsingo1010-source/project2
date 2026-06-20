@@ -176,7 +176,7 @@ export default function Leaderboard() {
                     {isLoadingStats ? <Skeleton className="h-5 w-20" /> : formatCurrency(stats?.totalPrizePool || 0)}
                   </div>
                 </div>
-                <div className="bg-background/50 border border-white/10 px-3 py-2 rounded-lg backdrop-blur-sm hidden sm:block">
+                <div className="bg-background/50 border border-white/10 px-3 py-2 rounded-lg backdrop-blur-sm">
                   <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1 flex items-center gap-1">
                     <Users className="w-3 h-3" /> Players
                   </div>
@@ -215,7 +215,7 @@ export default function Leaderboard() {
             ))}
           </div>
         ) : first && second && third ? (
-          <div className="grid grid-cols-3 gap-4 mb-10 items-end max-w-4xl mx-auto" data-testid="section-podium">
+          <div className="grid grid-cols-3 gap-4 mb-10 items-center max-w-4xl mx-auto" data-testid="section-podium">
             <PodiumCard entry={second} position={2} />
             <PodiumCard entry={first} position={1} />
             <PodiumCard entry={third} position={3} />
