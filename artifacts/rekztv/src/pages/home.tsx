@@ -71,29 +71,6 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* live stat pills */}
-          <div className="flex flex-wrap justify-center gap-3">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
-              <Trophy className="w-4 h-4 text-yellow-400" />
-              <span className="text-muted-foreground">Prize Pool</span>
-              <span className="text-foreground font-bold">{stats ? formatCurrency(stats.totalPrizePool) : "—"}</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
-              <Flame className="w-4 h-4 text-primary" />
-              <span className="text-muted-foreground">Competing</span>
-              <span className="text-foreground font-bold">{stats ? `${stats.totalEntries} players` : "—"}</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
-              <Timer className="w-4 h-4 text-purple-400" />
-              <span className="text-muted-foreground">Days Left</span>
-              <span className="text-foreground font-bold">
-                {stats?.endDate
-                  ? Math.max(0, Math.ceil((new Date(stats.endDate).getTime() - Date.now()) / 86_400_000))
-                  : "—"}
-              </span>
-            </div>
-          </div>
-
           {/* socials */}
           <div className="flex items-center gap-4 mt-10">
             <a href="https://discord.gg/GGE2bxRkCB" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
