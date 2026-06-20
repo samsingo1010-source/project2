@@ -78,9 +78,9 @@ const PODIUM_CONFIG = {
 } as const;
 
 const TROPHY_ICONS = {
-  1: <Trophy className="w-10 h-10 text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]" />,
-  2: <Medal className="w-9 h-9 text-slate-300 drop-shadow-[0_0_10px_rgba(203,213,225,0.7)]" />,
-  3: <Medal className="w-9 h-9 text-orange-400 drop-shadow-[0_0_10px_rgba(251,146,60,0.7)]" />,
+  1: <Trophy className="w-14 h-14 text-amber-400 drop-shadow-[0_0_16px_rgba(251,191,36,0.9)]" />,
+  2: <Medal className="w-12 h-12 text-slate-300 drop-shadow-[0_0_14px_rgba(203,213,225,0.8)]" />,
+  3: <Medal className="w-12 h-12 text-orange-400 drop-shadow-[0_0_14px_rgba(251,146,60,0.8)]" />,
 } as const;
 
 function PodiumCard({ entry, position }: { entry: { username: string; wagered: number; prize: number }; position: 1 | 2 | 3 }) {
@@ -92,7 +92,7 @@ function PodiumCard({ entry, position }: { entry: { username: string; wagered: n
   return (
     <div className="relative pt-6" data-testid={`card-podium-${position}`}>
       {/* Overlapping trophy icon */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-14 h-14 rounded-full bg-card border border-white/10 shadow-lg">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full bg-card border border-white/10 shadow-lg">
         {TROPHY_ICONS[position]}
       </div>
 
@@ -208,7 +208,7 @@ export default function Leaderboard() {
             ))}
           </div>
         ) : first && second && third ? (
-          <div className="grid grid-cols-3 gap-4 mb-10 items-end" data-testid="section-podium">
+          <div className="grid grid-cols-3 gap-4 mb-10 items-end max-w-2xl mx-auto" data-testid="section-podium">
             <PodiumCard entry={second} position={2} />
             <PodiumCard entry={first} position={1} />
             <PodiumCard entry={third} position={3} />
