@@ -42,7 +42,7 @@ export default function Home() {
             Join rekztv's exclusive Stake.com monthly wager leaderboard. Compete against the community, rank up, and claim massive prizes every month.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-md mx-auto mb-16 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-300 fill-mode-both">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto mb-16 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-300 fill-mode-both">
             <Link href="/leaderboard" className="w-full sm:w-auto">
               <Button size="lg" className="w-full text-primary-foreground font-bold h-14 px-8 text-lg rounded-none hover:scale-105 transition-transform">
                 View Leaderboard <ChevronRight className="ml-2 w-5 h-5" />
