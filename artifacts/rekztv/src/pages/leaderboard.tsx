@@ -143,7 +143,7 @@ export default function Leaderboard() {
       {/* Header */}
       <div className="pt-12 pb-12" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.6) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
               <a
                 href="https://stake.com/?c=rekztv"
