@@ -97,12 +97,24 @@ export default function PreviousResults() {
       </div>
 
       <div className="container mx-auto px-4 md:px-6 mt-20">
-        {/* Error state */}
-        {isError && (
-          <div className="py-20 text-center text-muted-foreground">
-            <History className="w-12 h-12 mx-auto mb-4 opacity-20" />
-            <div className="text-lg font-medium">Previous results unavailable</div>
-            <div className="text-sm mt-1">Couldn't load data from the API. Try again later.</div>
+        {/* No data / error state */}
+        {(isError || (!isLoading && !data)) && (
+          <div className="py-24 text-center">
+            <div
+              className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6"
+              style={{ background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.15)" }}
+            >
+              <History className="w-9 h-9 text-primary opacity-60" />
+            </div>
+            <h2 className="text-2xl font-black uppercase tracking-tight mb-2">No Previous Results Yet</h2>
+            <p className="text-muted-foreground text-sm max-w-sm mx-auto">
+              There's no previous competition data available. Check back after the current month ends.
+            </p>
+            <Link href="/leaderboard">
+              <button className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-all text-sm font-medium text-muted-foreground hover:text-foreground">
+                View Current Leaderboard
+              </button>
+            </Link>
           </div>
         )}
 
