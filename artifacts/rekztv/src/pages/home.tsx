@@ -32,14 +32,14 @@ export default function Home() {
           </div>
 
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter mb-6 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-100 fill-mode-both">
-            Climb the <br className="md:hidden" />
+            Wager.<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-sky-300">
-              Ranks
+              Win Big.
             </span>
           </h1>
 
-          <p className="max-w-[600px] text-lg md:text-xl text-muted-foreground mb-10 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200 fill-mode-both">
-            Join rekztv's exclusive Stake.com monthly wager leaderboard. Compete against the community, rank up, and claim massive prizes every month.
+          <p className="max-w-[500px] text-lg md:text-xl text-muted-foreground mb-10 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200 fill-mode-both">
+            Sign up on Stake with code <strong className="text-foreground">rekztv</strong>, wager, and compete for a share of the monthly prize pool.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto mb-16 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-300 fill-mode-both">
@@ -116,30 +116,24 @@ export default function Home() {
               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-6">
                 <Users className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold mb-3">1. Sign Up</h3>
-              <p className="text-muted-foreground">
-                Create a Stake.com account using referral code <strong className="text-foreground">rekztv</strong>.
-              </p>
+              <h3 className="text-xl font-bold mb-2">1. Sign Up</h3>
+              <p className="text-muted-foreground text-sm">Use code <strong className="text-foreground">rekztv</strong> on Stake.com.</p>
             </div>
 
             <div className="bg-card border border-white/5 p-8 rounded-xl flex flex-col items-center text-center hover:border-primary/30 transition-colors">
               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-6">
                 <Flame className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold mb-3">2. Wager</h3>
-              <p className="text-muted-foreground">
-                Play your favorite games. Every dollar wagered counts towards your monthly total.
-              </p>
+              <h3 className="text-xl font-bold mb-2">2. Wager</h3>
+              <p className="text-muted-foreground text-sm">Every dollar wagered counts toward your rank.</p>
             </div>
 
             <div className="bg-card border border-white/5 p-8 rounded-xl flex flex-col items-center text-center hover:border-primary/30 transition-colors">
               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-6">
                 <Trophy className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold mb-3">3. Win</h3>
-              <p className="text-muted-foreground">
-                Finish in the top spots on the leaderboard by the end of the month to claim your prize.
-              </p>
+              <h3 className="text-xl font-bold mb-2">3. Win</h3>
+              <p className="text-muted-foreground text-sm">Top the leaderboard. Claim your prize.</p>
             </div>
           </div>
         </div>

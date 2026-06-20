@@ -5,8 +5,7 @@ const bonuses = [
   {
     icon: CalendarDays,
     title: "Double Weekly Bonuses",
-    description:
-      "Get double the weekly bonus rewards every week when you sign up with code rekztv. Your weekly bonuses are automatically doubled — no extra steps required.",
+    description: "Your weekly Stake bonuses, doubled. Automatically.",
     badge: "2×",
     accentColor: "#3b82f6",
     accentColorMuted: "rgba(59,130,246,0.12)",
@@ -18,8 +17,7 @@ const bonuses = [
   {
     icon: Calendar,
     title: "Double Monthly Bonuses",
-    description:
-      "Every monthly bonus Stake gives you is doubled when you're under the rekztv referral code. Stack your monthly rewards and maximise your bankroll.",
+    description: "Every monthly bonus Stake sends you, doubled.",
     badge: "2×",
     accentColor: "#3b82f6",
     accentColorMuted: "rgba(59,130,246,0.12)",
@@ -31,8 +29,7 @@ const bonuses = [
   {
     icon: Percent,
     title: "3.5% Deposit Bonus",
-    description:
-      "Receive an instant 3.5% bonus on every deposit you make. The more you deposit, the more free funds hit your Stake balance — automatically.",
+    description: "Instant 3.5% added to every deposit you make.",
     badge: "3.5%",
     accentColor: "#eab308",
     accentColorMuted: "rgba(234,179,8,0.10)",
@@ -44,8 +41,7 @@ const bonuses = [
   {
     icon: TrendingUp,
     title: "Double Rank Up Rewards",
-    description:
-      "Every time you rank up on Stake, your rank-up bonus is doubled. Level up faster and earn twice the rewards for every milestone you hit.",
+    description: "Hit a new rank? Your reward is doubled.",
     badge: "2×",
     accentColor: "#a855f7",
     accentColorMuted: "rgba(168,85,247,0.10)",
@@ -168,11 +164,8 @@ export default function Bonuses() {
             </div>
             <div>
               <h3 className="text-xl font-bold mb-2">How to Claim</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed max-w-md">
-                Already signed up on Stake with code{" "}
-                <strong className="text-foreground">rekztv</strong>? Join the
-                Discord server and open a ticket to claim your bonuses manually.
-                Our team will sort you out fast.
+              <p className="text-muted-foreground text-sm">
+                Signed up with <strong className="text-foreground">rekztv</strong>? Join the Discord and open a ticket.
               </p>
             </div>
             <a
