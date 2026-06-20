@@ -215,10 +215,10 @@ export default function Leaderboard() {
             ))}
           </div>
         ) : first && second && third ? (
-          <div className="grid grid-cols-3 gap-4 mb-10 items-center max-w-4xl mx-auto" data-testid="section-podium">
-            <PodiumCard entry={second} position={2} />
-            <PodiumCard entry={first} position={1} />
-            <PodiumCard entry={third} position={3} />
+          <div className="flex flex-col md:grid md:grid-cols-3 gap-4 mb-10 md:items-end max-w-4xl mx-auto" data-testid="section-podium">
+            <div className="order-2 md:order-1"><PodiumCard entry={second} position={2} /></div>
+            <div className="order-1 md:order-2"><PodiumCard entry={first} position={1} /></div>
+            <div className="order-3 md:order-3"><PodiumCard entry={third} position={3} /></div>
           </div>
         ) : null}
 
