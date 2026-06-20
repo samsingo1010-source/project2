@@ -145,68 +145,7 @@ export default function Bonuses() {
         </div>
       </div>
 
-      {/* Bonus Cards */}
       <div className="container mx-auto px-4 md:px-6 mt-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
-          {bonuses.map(
-            ({
-              icon: Icon,
-              title,
-              description,
-              badge,
-              accentColor,
-              accentColorMuted,
-              borderGlow,
-              badgeClass,
-              iconBg,
-              iconColor,
-            }) => (
-              <div
-                key={title}
-                className="relative rounded-2xl overflow-hidden flex flex-col"
-                style={{
-                  background: `radial-gradient(ellipse at top left, ${accentColorMuted} 0%, transparent 60%), hsl(var(--card))`,
-                  border: `1px solid ${borderGlow}`,
-                  boxShadow: `0 0 24px 0 ${borderGlow}`,
-                }}
-              >
-                {/* Top glow bar */}
-                <div
-                  className="h-0.5 w-full"
-                  style={{
-                    background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`,
-                  }}
-                />
-
-                <div className="p-6 flex flex-col gap-4 flex-1">
-                  {/* Icon + Badge row */}
-                  <div className="flex items-start justify-between">
-                    <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconBg} ${iconColor}`}
-                    >
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <span
-                      className={`text-sm font-black px-2.5 py-0.5 rounded-full ${badgeClass}`}
-                    >
-                      {badge}
-                    </span>
-                  </div>
-
-                  {/* Text */}
-                  <div className="flex-1">
-                    <h2 className="text-base font-bold mb-2 leading-tight">
-                      {title}
-                    </h2>
-                    <p className="text-muted-foreground text-sm leading-relaxed">
-                      {description}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )
-          )}
-        </div>
 
         {/* Total Given Away */}
         <div
@@ -256,6 +195,51 @@ export default function Bonuses() {
             className="h-0.5 w-full"
             style={{ background: "linear-gradient(90deg, transparent, rgba(234,179,8,0.4), transparent)" }}
           />
+        </div>
+
+        {/* Bonus Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto mt-12">
+          {bonuses.map(
+            ({
+              icon: Icon,
+              title,
+              description,
+              badge,
+              accentColor,
+              accentColorMuted,
+              borderGlow,
+              badgeClass,
+              iconBg,
+              iconColor,
+            }) => (
+              <div
+                key={title}
+                className="relative rounded-2xl overflow-hidden flex flex-col"
+                style={{
+                  background: `radial-gradient(ellipse at top left, ${accentColorMuted} 0%, transparent 60%), hsl(var(--card))`,
+                  border: `1px solid ${borderGlow}`,
+                  boxShadow: `0 0 24px 0 ${borderGlow}`,
+                }}
+              >
+                <div
+                  className="h-0.5 w-full"
+                  style={{ background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)` }}
+                />
+                <div className="p-6 flex flex-col gap-4 flex-1">
+                  <div className="flex items-start justify-between">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconBg} ${iconColor}`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <span className={`text-sm font-black px-2.5 py-0.5 rounded-full ${badgeClass}`}>{badge}</span>
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="text-base font-bold mb-2 leading-tight">{title}</h2>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
+                  </div>
+                </div>
+              </div>
+            )
+          )}
         </div>
 
         {/* Claim section */}
