@@ -60,7 +60,7 @@ async function fetchLiveLeaderboard(): Promise<{ entries: Array<{ rank: number; 
       rank: index + 1,
       username: user.hidden ? "Anonymous" : user.name,
       wagered: user.wagered,
-      prize: user.prize,
+      prize: user.prize ?? 0,
       month,
     }));
 
