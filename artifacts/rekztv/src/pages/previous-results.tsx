@@ -41,21 +41,21 @@ export default function PreviousResults() {
       {/* Header */}
       <div className="pt-12 pb-12" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.6) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
+          <div className="flex flex-col md:flex-row items-center md:items-center justify-between gap-6">
+            <div className="text-center md:text-left">
               <Link href="/leaderboard">
                 <button className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors mb-4 font-medium">
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Leaderboard
                 </button>
               </Link>
-              <div className="flex items-center gap-3 mb-2">
+              <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
                 <History className="w-6 h-6 text-primary" />
                 <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
                   Previous <span className="text-primary">Results</span>
                 </h1>
               </div>
               {isLoading ? (
-                <Skeleton className="h-6 w-56" />
+                <Skeleton className="h-6 w-56 mx-auto md:mx-0" />
               ) : data ? (
                 <div className="text-muted-foreground text-lg">
                   {data.month} · {fmtDate(data.dateStart)} – {fmtDate(data.dateEnd)}
@@ -116,11 +116,13 @@ export default function PreviousResults() {
             ))}
           </div>
         ) : top3.length === 3 ? (
-          <div className="grid grid-cols-3 gap-4 mb-10 items-end max-w-4xl mx-auto">
+          <div className="flex flex-col md:grid md:grid-cols-3 gap-4 mb-10 md:items-end max-w-4xl mx-auto">
             {[top3[1], top3[0], top3[2]].map((entry) => {
               const pos = entry.rank as 1 | 2 | 3;
+              const mobileOrder = pos === 1 ? "order-1" : pos === 2 ? "order-2" : "order-3";
+              const desktopOrder = pos === 2 ? "md:order-1" : pos === 1 ? "md:order-2" : "md:order-3";
               return (
-                <div key={entry.rank} className="relative pt-6">
+                <div key={entry.rank} className={`relative pt-6 ${mobileOrder} ${desktopOrder}`}>
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-16 h-16 rounded-full bg-card border border-white/10 shadow-lg">
                     {RANK_ICONS[pos]}
                   </div>
