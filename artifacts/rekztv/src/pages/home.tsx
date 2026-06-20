@@ -107,7 +107,7 @@ export default function Home() {
 
       {/* ── LEADERBOARD PREVIEW ──────────────────────────── */}
       {top3.length > 0 && (
-        <section className="py-20 border-y border-white/5" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
+        <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
           <div className="container mx-auto px-4 md:px-6">
             <div className="text-center mb-10">
               <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Live Rankings</p>
@@ -188,7 +188,7 @@ export default function Home() {
       </section>
 
       {/* ── REFERRAL CODE ────────────────────────────────── */}
-      <section className="py-20 border-y border-white/5" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
+      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6">
           <div
             className="max-w-3xl mx-auto rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 justify-between relative overflow-hidden"
