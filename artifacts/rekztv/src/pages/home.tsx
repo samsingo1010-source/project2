@@ -205,7 +205,7 @@ export default function Home() {
             </div>
             <div className="flex flex-col items-center gap-2 shrink-0">
               <div className="flex items-center">
-                <div className="h-12 px-6 bg-black/50 border border-r-0 border-white/10 flex items-center justify-center text-lg font-mono tracking-widest text-primary rounded-l-lg">
+                <div className="h-12 px-6 bg-black/50 border border-r-0 border-white/10 flex items-center justify-center text-lg font-bold tracking-widest text-primary rounded-l-lg">
                   rekztv
                 </div>
                 <Button onClick={handleCopyCode} className="h-12 rounded-l-none rounded-r-lg">
