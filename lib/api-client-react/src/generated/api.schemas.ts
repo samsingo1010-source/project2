@@ -38,6 +38,20 @@ export interface LeaderboardEntryUpdate {
   rank?: number;
 }
 
+export interface PreviousLeaderboardEntry {
+  rank: number;
+  username: string;
+  wagered: number;
+  prize: number;
+}
+
+export interface PreviousLeaderboardResponse {
+  month: string;
+  dateStart: string;
+  dateEnd: string;
+  entries: PreviousLeaderboardEntry[];
+}
+
 export interface LeaderboardStats {
   month: string;
   totalPrizePool: number;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-client-react";
-import { Trophy, Users, Clock, Crown, Medal } from "lucide-react";
+import { Trophy, Users, Clock, Crown, Medal, History } from "lucide-react";
+import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 
@@ -266,6 +267,16 @@ export default function Leaderboard() {
             <div className="text-sm mt-1">Start wagering to secure the first spot!</div>
           </div>
         )}
+
+        {/* Previous Results link */}
+        <div className="mt-12 text-center">
+          <Link href="/previous-results">
+            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all text-sm font-medium text-muted-foreground hover:text-foreground">
+              <History className="w-4 h-4" />
+              View Previous Month's Results
+            </button>
+          </Link>
+        </div>
       </div>
     </div>
   );

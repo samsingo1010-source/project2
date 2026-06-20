@@ -48,6 +48,23 @@ export const CreateLeaderboardEntryBody = zod.object({
 
 
 /**
+ * Returns ranked list of wager leaderboard entries for the previous competition period
+ * @summary Get previous month leaderboard
+ */
+export const ListPreviousLeaderboardResponse = zod.object({
+  "month": zod.string(),
+  "dateStart": zod.string(),
+  "dateEnd": zod.string(),
+  "entries": zod.array(zod.object({
+  "rank": zod.number(),
+  "username": zod.string(),
+  "wagered": zod.number(),
+  "prize": zod.number()
+}))
+})
+
+
+/**
  * Returns prize pool, month label, and top competitor count
  * @summary Get leaderboard stats
  */
@@ -55,8 +72,7 @@ export const GetLeaderboardStatsResponse = zod.object({
   "month": zod.string(),
   "totalPrizePool": zod.number(),
   "totalEntries": zod.number(),
-  "topWagered": zod.number(),
-  "endDate": zod.string().optional()
+  "topWagered": zod.number()
 })
 
 

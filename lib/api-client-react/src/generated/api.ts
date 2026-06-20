@@ -24,7 +24,8 @@ import type {
   LeaderboardEntry,
   LeaderboardEntryInput,
   LeaderboardEntryUpdate,
-  LeaderboardStats
+  LeaderboardStats,
+  PreviousLeaderboardResponse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -265,6 +266,84 @@ export const useCreateLeaderboardEntry = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getCreateLeaderboardEntryMutationOptions(options));
     }
+
+export const getListPreviousLeaderboardUrl = () => {
+
+
+
+
+  return `/api/leaderboard/previous`
+}
+
+/**
+ * Returns ranked list of wager leaderboard entries for the previous competition period
+ * @summary Get previous month leaderboard
+ */
+export const listPreviousLeaderboard = async ( options?: RequestInit): Promise<PreviousLeaderboardResponse> => {
+
+  return customFetch<PreviousLeaderboardResponse>(getListPreviousLeaderboardUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPreviousLeaderboardQueryKey = () => {
+    return [
+    `/api/leaderboard/previous`
+    ] as const;
+    }
+
+
+export const getListPreviousLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof listPreviousLeaderboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPreviousLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPreviousLeaderboardQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPreviousLeaderboard>>> = ({ signal }) => listPreviousLeaderboard({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPreviousLeaderboard>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPreviousLeaderboardQueryResult = NonNullable<Awaited<ReturnType<typeof listPreviousLeaderboard>>>
+export type ListPreviousLeaderboardQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get previous month leaderboard
+ */
+
+export function useListPreviousLeaderboard<TData = Awaited<ReturnType<typeof listPreviousLeaderboard>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPreviousLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPreviousLeaderboardQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetLeaderboardStatsUrl = () => {
 

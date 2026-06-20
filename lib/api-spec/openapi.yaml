@@ -60,6 +60,20 @@ paths:
               schema:
                 $ref: "#/components/schemas/LeaderboardEntry"
 
+  /leaderboard/previous:
+    get:
+      operationId: listPreviousLeaderboard
+      tags: [leaderboard]
+      summary: Get previous month leaderboard
+      description: Returns ranked list of wager leaderboard entries for the previous competition period
+      responses:
+        "200":
+          description: Previous leaderboard entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreviousLeaderboardResponse"
+
   /leaderboard/stats:
     get:
       operationId: getLeaderboardStats
@@ -186,6 +200,42 @@ components:
           type: number
         rank:
           type: integer
+
+    PreviousLeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        username:
+          type: string
+        wagered:
+          type: number
+        prize:
+          type: number
+      required:
+        - rank
+        - username
+        - wagered
+        - prize
+
+    PreviousLeaderboardResponse:
+      type: object
+      properties:
+        month:
+          type: string
+        dateStart:
+          type: string
+        dateEnd:
+          type: string
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/PreviousLeaderboardEntry"
+      required:
+        - month
+        - dateStart
+        - dateEnd
+        - entries
 
     LeaderboardStats:
       type: object

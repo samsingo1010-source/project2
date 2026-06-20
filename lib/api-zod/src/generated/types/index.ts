@@ -11,3 +11,5 @@ export * from './leaderboardEntry';
 export * from './leaderboardEntryInput';
 export * from './leaderboardEntryUpdate';
 export * from './leaderboardStats';
+export * from './previousLeaderboardEntry';
+export * from './previousLeaderboardResponse';

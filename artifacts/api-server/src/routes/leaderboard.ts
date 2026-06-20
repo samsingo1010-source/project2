@@ -110,6 +110,40 @@ router.get("/leaderboard", async (req, res) => {
   }
 });
 
+router.get("/leaderboard/previous", async (req, res) => {
+  try {
+    const apiKey = process.env.CSGOWIN_API_KEY;
+    if (!apiKey) return res.status(503).json({ error: "API key not configured" });
+
+    const response = await fetch("https://api.csgowin.com/api/leaderboard/rekz?period=497", {
+      headers: { "x-apikey": apiKey },
+    });
+
+    if (!response.ok) return res.status(502).json({ error: "External API error" });
+
+    const data = (await response.json()) as CsgowinResponse;
+    const board = data.leaderboards?.[0];
+    if (!board) return res.status(404).json({ error: "No previous leaderboard found" });
+
+    const dateStart = new Date(board.dateStart);
+    const month = dateStart.toLocaleString("en-US", { month: "long", year: "numeric" });
+
+    const entries = board.users
+      .sort((a, b) => b.wagered - a.wagered)
+      .map((user, index) => ({
+        rank: index + 1,
+        username: user.hidden ? "Anonymous" : user.name,
+        wagered: user.wagered,
+        prize: user.prize ?? 0,
+      }));
+
+    res.json({ month, dateStart: board.dateStart, dateEnd: board.dateEnd, entries });
+  } catch (err) {
+    req.log.error({ err }, "Failed to get previous leaderboard");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.get("/leaderboard/stats", async (req, res) => {
   try {
     const live = await fetchLiveLeaderboard();
