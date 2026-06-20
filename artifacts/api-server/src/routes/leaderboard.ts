@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, leaderboardTable } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   ListLeaderboardResponse,
   CreateLeaderboardEntryBody,
@@ -12,8 +12,80 @@ import {
 
 const router = Router();
 
+interface CsgowinUser {
+  name: string;
+  wagered: number;
+  prize: number;
+  rank: number;
+  hidden: boolean;
+}
+
+interface CsgowinLeaderboard {
+  id: number;
+  periodId: number;
+  dateStart: string;
+  dateEnd: string;
+  prizes: number[];
+  users: CsgowinUser[];
+}
+
+interface CsgowinResponse {
+  leaderboards: CsgowinLeaderboard[];
+}
+
+async function fetchLiveLeaderboard(): Promise<{ entries: Array<{ rank: number; username: string; wagered: number; prize: number; month: string }>; dateEnd: string } | null> {
+  const apiKey = process.env.CSGOWIN_API_KEY;
+  if (!apiKey) return null;
+
+  const response = await fetch("https://api.csgowin.com/api/leaderboard/rekz?period=498", {
+    headers: { "x-apikey": apiKey },
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    console.error(`csgowin API error ${response.status}: ${text}`);
+    return null;
+  }
+
+  const data = (await response.json()) as CsgowinResponse;
+  const board = data.leaderboards?.[0];
+  if (!board) return null;
+
+  const dateStart = new Date(board.dateStart);
+  const month = dateStart.toLocaleString("en-US", { month: "long", year: "numeric" });
+
+  const entries = board.users
+    .sort((a, b) => b.wagered - a.wagered)
+    .map((user, index) => ({
+      rank: index + 1,
+      username: user.hidden ? "Anonymous" : user.name,
+      wagered: user.wagered,
+      prize: user.prize,
+      month,
+    }));
+
+  return { entries, dateEnd: board.dateEnd };
+}
+
 router.get("/leaderboard", async (req, res) => {
   try {
+    const live = await fetchLiveLeaderboard();
+
+    if (live) {
+      const parsed = ListLeaderboardResponse.parse(
+        live.entries.map((e, i) => ({
+          id: i + 1,
+          rank: e.rank,
+          username: e.username,
+          wagered: e.wagered,
+          prize: e.prize,
+          month: e.month,
+          createdAt: new Date().toISOString(),
+        }))
+      );
+      return res.json(parsed);
+    }
+
     const entries = await db
       .select()
       .from(leaderboardTable)
@@ -39,6 +111,22 @@ router.get("/leaderboard", async (req, res) => {
 
 router.get("/leaderboard/stats", async (req, res) => {
   try {
+    const live = await fetchLiveLeaderboard();
+
+    if (live) {
+      const totalPrizePool = live.entries.reduce((sum, e) => sum + e.prize, 0);
+      const topWagered = live.entries.length > 0 ? live.entries[0].wagered : 0;
+      const month = live.entries[0]?.month ?? new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
+
+      const parsed = GetLeaderboardStatsResponse.parse({
+        month,
+        totalPrizePool,
+        totalEntries: live.entries.length,
+        topWagered,
+      });
+      return res.json(parsed);
+    }
+
     const entries = await db.select().from(leaderboardTable).orderBy(leaderboardTable.rank);
 
     const totalPrizePool = entries.reduce((sum, e) => sum + Number(e.prize), 0);
