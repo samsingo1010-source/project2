@@ -141,18 +141,21 @@ export default function Leaderboard() {
       {/* Header */}
       <div className="bg-card border-b border-white/5 pt-12 pb-12">
         <div className="container mx-auto px-4 md:px-6">
+          {/* Stake logo — centred */}
+          <div className="flex justify-center mb-6">
+            <a
+              href="https://stake.com/?c=rekztv"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
+              data-testid="link-stake-logo"
+            >
+              <img src={stakeLogo} alt="Stake.com" className="h-6 opacity-80 group-hover:opacity-100 transition-opacity" />
+              <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">Use code <strong className="text-foreground">rekztv</strong></span>
+            </a>
+          </div>
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
             <div>
-              <a
-                href="https://stake.com/?c=rekztv"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
-                data-testid="link-stake-logo"
-              >
-                <img src={stakeLogo} alt="Stake.com" className="h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
-                <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">Use code <strong className="text-foreground">rekztv</strong></span>
-              </a>
               <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-2">
                 Monthly <span className="text-primary">Leaderboard</span>
               </h1>
