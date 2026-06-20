@@ -2,7 +2,6 @@ import { useListPreviousLeaderboard } from "@workspace/api-client-react";
 import { Trophy, Crown, Medal, History, ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 
 const MEDAL_COLORS: Record<number, string> = { 1: "#F59E0B", 2: "#94A3B8", 3: "#CD7C2F" };
 const PODIUM_GLOW: Record<number, string> = {
@@ -82,15 +81,6 @@ export default function PreviousResults() {
                   {isLoading ? <Skeleton className="h-5 w-8" /> : data?.entries.length ?? 0}
                 </div>
               </div>
-              <a
-                href="https://stake.com/?c=rekztv"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group self-stretch"
-              >
-                <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-70 group-hover:opacity-100 transition-opacity" />
-                <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">Use code <strong className="text-foreground">rekztv</strong></span>
-              </a>
             </div>
           </div>
         </div>
