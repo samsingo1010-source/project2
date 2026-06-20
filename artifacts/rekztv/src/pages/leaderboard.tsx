@@ -144,8 +144,8 @@ export default function Leaderboard() {
       {/* Header */}
       <div className="pt-12 pb-12" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.6) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
+          <div className="flex flex-col md:flex-row items-center md:items-center justify-between gap-6">
+            <div className="text-center md:text-left">
               <a
                 href="https://stake.com/?c=rekztv"
                 target="_blank"
@@ -165,7 +165,7 @@ export default function Leaderboard() {
             </div>
 
             {/* Stats + Countdown */}
-            <div className="flex flex-col gap-3 items-end">
+            <div className="flex flex-col gap-3 items-center md:items-end w-full md:w-auto">
               {/* Prize Pool + Players */}
               <div className="flex gap-2">
                 <div className="bg-background/50 border border-white/10 px-3 py-2 rounded-lg backdrop-blur-sm">
