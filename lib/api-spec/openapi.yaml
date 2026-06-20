@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: leaderboard
+    description: Monthly wager leaderboard
 paths:
   /healthz:
     get:
@@ -24,6 +26,96 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /leaderboard:
+    get:
+      operationId: listLeaderboard
+      tags: [leaderboard]
+      summary: Get monthly leaderboard
+      description: Returns ranked list of wager leaderboard entries for the current month
+      responses:
+        "200":
+          description: Leaderboard entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+    post:
+      operationId: createLeaderboardEntry
+      tags: [leaderboard]
+      summary: Add leaderboard entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaderboardEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardEntry"
+
+  /leaderboard/stats:
+    get:
+      operationId: getLeaderboardStats
+      tags: [leaderboard]
+      summary: Get leaderboard stats
+      description: Returns prize pool, month label, and top competitor count
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardStats"
+
+  /leaderboard/{id}:
+    patch:
+      operationId: updateLeaderboardEntry
+      tags: [leaderboard]
+      summary: Update leaderboard entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaderboardEntryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardEntry"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteLeaderboardEntry
+      tags: [leaderboard]
+      summary: Delete leaderboard entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +126,80 @@ components:
       required:
         - status
 
+    LeaderboardEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        rank:
+          type: integer
+        username:
+          type: string
+        wagered:
+          type: number
+          description: Total wagered amount in USD
+        prize:
+          type: number
+          description: Prize amount in USD
+        month:
+          type: string
+          description: "Month label e.g. June 2026"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - rank
+        - username
+        - wagered
+        - prize
+        - month
+        - createdAt
+
+    LeaderboardEntryInput:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        wagered:
+          type: number
+        prize:
+          type: number
+        month:
+          type: string
+      required:
+        - username
+        - wagered
+        - prize
+        - month
+
+    LeaderboardEntryUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        wagered:
+          type: number
+        prize:
+          type: number
+        rank:
+          type: integer
+
+    LeaderboardStats:
+      type: object
+      properties:
+        month:
+          type: string
+        totalPrizePool:
+          type: number
+        totalEntries:
+          type: integer
+        topWagered:
+          type: number
+      required:
+        - month
+        - totalPrizePool
+        - totalEntries
+        - topWagered
