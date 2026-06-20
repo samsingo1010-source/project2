@@ -32,15 +32,6 @@ export default function Home() {
       <section className="relative pt-20 pb-28 md:pt-28 md:pb-36 overflow-hidden">
         <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">
 
-          {/* live badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold mb-8">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-            </span>
-            $5,000 Monthly Leaderboard — Live Now
-          </div>
-
           {/* headline */}
           <h1 className="text-6xl md:text-8xl lg:text-9xl font-black uppercase tracking-tighter leading-none mb-4">
             Compete.<br />
@@ -71,9 +62,13 @@ export default function Home() {
             </Link>
           </div>
 
-          <p className="text-sm text-muted-foreground/60 mb-14 tracking-wide">
-            💰 <span className="font-semibold text-muted-foreground">$5,000</span> Monthly Leaderboard — compete every month
-          </p>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold mb-14 mt-4">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+            </span>
+            $5,000 Monthly Leaderboard — Live Now
+          </div>
 
           {/* socials */}
           <div className="flex items-center gap-4 mt-10">
