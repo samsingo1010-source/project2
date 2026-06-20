@@ -96,7 +96,7 @@ function PodiumCard({ entry, position }: { entry: { username: string; wagered: n
         {TROPHY_ICONS[position]}
       </div>
 
-      <div className={`flex flex-col items-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden`}>
+      <div className={`flex flex-col items-center justify-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}>
         <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? 'bg-amber-400/60' : position === 2 ? 'bg-slate-400/40' : 'bg-orange-500/40'}`} />
 
         <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
