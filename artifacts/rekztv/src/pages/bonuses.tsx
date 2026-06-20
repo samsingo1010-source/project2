@@ -38,12 +38,10 @@ function CountUp({ target, duration = 2000 }: { target: number; duration?: numbe
   );
 }
 
-const MONEY_ICONS = ["💵"];
-
 function FloatingMoney() {
   const coins = Array.from({ length: 12 }, (_, i) => ({
     id: i,
-    icon: MONEY_ICONS[i % MONEY_ICONS.length],
+    icon: "💰",
     left: `${8 + (i * 7.5) % 84}%`,
     delay: `${(i * 0.4) % 3}s`,
     duration: `${2.8 + (i * 0.3) % 1.8}s`,
