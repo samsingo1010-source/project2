@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-client-react";
-import { Trophy, Users, Clock, Crown } from "lucide-react";
+import { Trophy, Users, Clock, Crown, Medal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 
@@ -77,6 +77,12 @@ const PODIUM_CONFIG = {
   },
 } as const;
 
+const TROPHY_ICONS = {
+  1: <Trophy className="w-10 h-10 text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]" />,
+  2: <Medal className="w-9 h-9 text-slate-300 drop-shadow-[0_0_10px_rgba(203,213,225,0.7)]" />,
+  3: <Medal className="w-9 h-9 text-orange-400 drop-shadow-[0_0_10px_rgba(251,146,60,0.7)]" />,
+} as const;
+
 function PodiumCard({ entry, position }: { entry: { username: string; wagered: number; prize: number }; position: 1 | 2 | 3 }) {
   const cfg = PODIUM_CONFIG[position];
 
@@ -84,24 +90,31 @@ function PodiumCard({ entry, position }: { entry: { username: string; wagered: n
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 
   return (
-    <div className={`flex flex-col items-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden`} data-testid={`card-podium-${position}`}>
-      <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? 'bg-amber-400/60' : position === 2 ? 'bg-slate-400/40' : 'bg-orange-500/40'}`} />
-
-      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
-        {position === 1 ? <Crown className="w-3 h-3" /> : null}
-        {cfg.label}
+    <div className="relative pt-6" data-testid={`card-podium-${position}`}>
+      {/* Overlapping trophy icon */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-14 h-14 rounded-full bg-card border border-white/10 shadow-lg">
+        {TROPHY_ICONS[position]}
       </div>
 
-      <div className={`text-xl font-black mb-1 ${cfg.nameColor}`} data-testid={`text-podium-username-${position}`}>
-        {entry.username}
-      </div>
+      <div className={`flex flex-col items-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden`}>
+        <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? 'bg-amber-400/60' : position === 2 ? 'bg-slate-400/40' : 'bg-orange-500/40'}`} />
 
-      <div className="text-xs text-muted-foreground mb-3">
-        {formatCurrency(entry.wagered)} wagered
-      </div>
+        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
+          {position === 1 ? <Crown className="w-3 h-3" /> : null}
+          {cfg.label}
+        </div>
 
-      <div className={`text-3xl font-black ${cfg.prizeColor}`} data-testid={`text-podium-prize-${position}`}>
-        {formatCurrency(entry.prize)}
+        <div className={`text-xl font-black mb-1 ${cfg.nameColor}`} data-testid={`text-podium-username-${position}`}>
+          {entry.username}
+        </div>
+
+        <div className="text-xs text-muted-foreground mb-3">
+          {formatCurrency(entry.wagered)} wagered
+        </div>
+
+        <div className={`text-3xl font-black ${cfg.prizeColor}`} data-testid={`text-podium-prize-${position}`}>
+          {formatCurrency(entry.prize)}
+        </div>
       </div>
     </div>
   );
