@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import GalaxyBackground from "./galaxy-background";
+import CursorGlow from "./cursor-glow";
 import logoSrc from "@assets/Rekz_1781970501715.png";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -9,6 +10,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative overflow-hidden">
       <GalaxyBackground />
+      <CursorGlow />
       
       <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-md">
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center">
