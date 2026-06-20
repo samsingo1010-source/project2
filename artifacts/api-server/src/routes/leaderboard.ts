@@ -123,6 +123,7 @@ router.get("/leaderboard/stats", async (req, res) => {
         totalPrizePool,
         totalEntries: live.entries.length,
         topWagered,
+        endDate: live.dateEnd,
       });
       return res.json(parsed);
     }

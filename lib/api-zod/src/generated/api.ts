@@ -55,7 +55,8 @@ export const GetLeaderboardStatsResponse = zod.object({
   "month": zod.string(),
   "totalPrizePool": zod.number(),
   "totalEntries": zod.number(),
-  "topWagered": zod.number()
+  "topWagered": zod.number(),
+  "endDate": zod.string().optional()
 })
 
 

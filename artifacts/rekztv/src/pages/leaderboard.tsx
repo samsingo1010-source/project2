@@ -4,13 +4,15 @@ import { Trophy, Users, Clock, Crown, Medal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 
-function useCountdown() {
+function useCountdown(endDate?: string) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
     const tick = () => {
       const now = new Date();
-      const end = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+      const end = endDate
+        ? new Date(endDate)
+        : new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
       const diff = Math.max(0, end.getTime() - now.getTime());
       setTimeLeft({
         days: Math.floor(diff / 86400000),
@@ -22,7 +24,7 @@ function useCountdown() {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [endDate]);
 
   return timeLeft;
 }
@@ -123,7 +125,7 @@ function PodiumCard({ entry, position }: { entry: { username: string; wagered: n
 export default function Leaderboard() {
   const { data: entries, isLoading: isLoadingEntries } = useListLeaderboard();
   const { data: stats, isLoading: isLoadingStats } = useGetLeaderboardStats();
-  const countdown = useCountdown();
+  const countdown = useCountdown(stats?.endDate);
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
