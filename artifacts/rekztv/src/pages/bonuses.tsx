@@ -1,5 +1,70 @@
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781971184835.svg";
-import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight } from "lucide-react";
+import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight, DollarSign } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+function CountUp({ target, duration = 2000 }: { target: number; duration?: number }) {
+  const [value, setValue] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started.current) {
+          started.current = true;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setValue(Math.floor(eased * target));
+            if (progress < 1) requestAnimationFrame(tick);
+            else setValue(target);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [target, duration]);
+
+  return (
+    <span ref={ref}>
+      ${value.toLocaleString()}
+    </span>
+  );
+}
+
+function FloatingMoney() {
+  const coins = Array.from({ length: 12 }, (_, i) => ({
+    id: i,
+    left: `${8 + (i * 7.5) % 84}%`,
+    delay: `${(i * 0.4) % 3}s`,
+    duration: `${2.8 + (i * 0.3) % 1.8}s`,
+    size: i % 3 === 0 ? "text-2xl" : i % 3 === 1 ? "text-lg" : "text-base",
+    opacity: i % 3 === 0 ? "opacity-30" : i % 3 === 1 ? "opacity-20" : "opacity-15",
+  }));
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {coins.map((c) => (
+        <span
+          key={c.id}
+          className={`absolute bottom-0 select-none ${c.size} ${c.opacity}`}
+          style={{
+            left: c.left,
+            animation: `floatUp ${c.duration} ${c.delay} ease-in infinite`,
+          }}
+        >
+          💰
+        </span>
+      ))}
+    </div>
+  );
+}
 
 const bonuses = [
   {
@@ -141,6 +206,56 @@ export default function Bonuses() {
               </div>
             )
           )}
+        </div>
+
+        {/* Total Given Away */}
+        <div
+          className="mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden relative"
+          style={{
+            background: "radial-gradient(ellipse at top, rgba(234,179,8,0.12) 0%, rgba(234,179,8,0.04) 50%, transparent 70%), hsl(var(--card))",
+            border: "1px solid rgba(234,179,8,0.35)",
+            boxShadow: "0 0 40px 0 rgba(234,179,8,0.18), inset 0 0 60px 0 rgba(234,179,8,0.04)",
+          }}
+        >
+          <style>{`
+            @keyframes floatUp {
+              0%   { transform: translateY(0)   scale(1);   opacity: 0; }
+              10%  { opacity: 1; }
+              80%  { opacity: 0.6; }
+              100% { transform: translateY(-110px) scale(0.7); opacity: 0; }
+            }
+          `}</style>
+
+          <FloatingMoney />
+
+          <div
+            className="h-0.5 w-full"
+            style={{ background: "linear-gradient(90deg, transparent, #eab308, transparent)" }}
+          />
+
+          <div className="relative z-10 p-8 text-center flex flex-col items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-yellow-500/15 border border-yellow-500/25 flex items-center justify-center">
+              <DollarSign className="w-7 h-7 text-yellow-400" />
+            </div>
+
+            <p className="text-sm font-semibold uppercase tracking-widest text-yellow-500/70">
+              Total Given Away
+            </p>
+
+            <div className="text-6xl md:text-7xl font-black tabular-nums text-yellow-400" style={{ textShadow: "0 0 40px rgba(234,179,8,0.5)" }}>
+              <CountUp target={50000} duration={2200} />
+              <span className="text-yellow-300/80">+</span>
+            </div>
+
+            <p className="text-muted-foreground text-sm max-w-sm">
+              Paid out to rekztv community members through bonuses, leaderboard prizes, and giveaways.
+            </p>
+          </div>
+
+          <div
+            className="h-0.5 w-full"
+            style={{ background: "linear-gradient(90deg, transparent, rgba(234,179,8,0.4), transparent)" }}
+          />
         </div>
 
         {/* Claim section */}
