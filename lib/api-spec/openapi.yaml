@@ -248,6 +248,8 @@ components:
           type: integer
         topWagered:
           type: number
+        endDate:
+          type: string
       required:
         - month
         - totalPrizePool

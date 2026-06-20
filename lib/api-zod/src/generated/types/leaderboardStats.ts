@@ -11,4 +11,5 @@ export interface LeaderboardStats {
   totalPrizePool: number;
   totalEntries: number;
   topWagered: number;
+  endDate?: string;
 }
