@@ -204,7 +204,7 @@ export default function Leaderboard() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 md:px-6 mt-10">
+      <div className="container mx-auto px-4 md:px-6 mt-20">
 
         {/* Podium */}
         {isLoadingEntries ? (
