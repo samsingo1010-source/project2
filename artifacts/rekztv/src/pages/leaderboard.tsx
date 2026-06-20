@@ -98,11 +98,11 @@ export default function Leaderboard() {
                         <td className="py-5 px-6 text-center">
                           <div className="flex justify-center">
                             {isFirst ? (
-                              <Crown className="w-7 h-7 text-primary drop-shadow-[0_0_8px_rgba(255,215,0,0.5)]" />
+                              <Crown className="w-7 h-7 text-primary drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
                             ) : isSecond ? (
                               <Medal className="w-7 h-7 text-slate-300 drop-shadow-[0_0_8px_rgba(203,213,225,0.5)]" />
                             ) : isThird ? (
-                              <Medal className="w-7 h-7 text-amber-600 drop-shadow-[0_0_8px_rgba(217,119,6,0.5)]" />
+                              <Medal className="w-7 h-7 text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.5)]" />
                             ) : (
                               <span className="text-xl font-bold text-muted-foreground w-7 h-7 flex items-center justify-center">
                                 {entry.rank}
