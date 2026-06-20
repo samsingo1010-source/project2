@@ -56,7 +56,7 @@ export default function Bonuses() {
   return (
     <div className="w-full pb-24">
       {/* Header */}
-      <div className="bg-card border-b border-white/5 pt-12 pb-12">
+      <div className="border-b border-white/5 pt-12 pb-12" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.6) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6 text-center">
           <a
             href="https://stake.com/?c=rekztv"

@@ -223,7 +223,7 @@ export default function Leaderboard() {
 
         {/* Rest of leaderboard */}
         {rest.length > 0 && (
-          <div className="bg-card border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+          <div className="rounded-xl overflow-hidden shadow-2xl border border-white/10" style={{ background: "rgba(10,15,30,0.5)", backdropFilter: "blur(8px)" }}>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
