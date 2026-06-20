@@ -150,11 +150,11 @@ export default function Leaderboard() {
                 href="https://stake.com/?c=rekztv"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 mb-4 px-2.5 py-1 rounded-md bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
+                className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
                 data-testid="link-stake-logo"
               >
-                <img src={stakeLogo} alt="Stake.com" className="h-3 opacity-70 group-hover:opacity-100 transition-opacity" />
-                <span className="text-[11px] text-muted-foreground group-hover:text-primary transition-colors font-medium">Use code <strong className="text-foreground">rekztv</strong></span>
+                <img src={stakeLogo} alt="Stake.com" className="h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">Use code <strong className="text-foreground">rekztv</strong></span>
               </a>
               <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-2">
                 Monthly <span className="text-primary">Leaderboard</span>
