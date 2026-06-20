@@ -49,7 +49,7 @@ export default function PreviousResults() {
                 </button>
               </Link>
               <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
-                <History className="w-6 h-6 text-primary" />
+                <History className="hidden md:block w-6 h-6 text-primary" />
                 <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
                   Previous <span className="text-primary">Results</span>
                 </h1>
