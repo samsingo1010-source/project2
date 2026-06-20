@@ -20,6 +20,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           <nav className="flex items-center gap-6">
+            <Link
+              href="/bonuses"
+              className={`text-sm font-medium transition-colors hover:text-primary ${location === '/bonuses' ? 'text-primary' : 'text-muted-foreground'}`}
+            >
+              Bonuses
+            </Link>
             <Link 
               href="/leaderboard" 
               className={`text-sm font-medium transition-colors hover:text-primary ${location === '/leaderboard' ? 'text-primary' : 'text-muted-foreground'}`}
