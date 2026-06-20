@@ -1,5 +1,5 @@
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781971184835.svg";
-import { Gift, Calendar, CalendarDays, Percent } from "lucide-react";
+import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight } from "lucide-react";
 
 const bonuses = [
   {
@@ -8,29 +8,51 @@ const bonuses = [
     description:
       "Get double the weekly bonus rewards every week when you sign up with code rekztv. Your weekly bonuses are automatically doubled — no extra steps required.",
     badge: "2×",
-    badgeColor: "from-primary/30 to-primary/10 border-primary/30 text-primary",
+    accentColor: "#3b82f6",
+    accentColorMuted: "rgba(59,130,246,0.12)",
+    borderGlow: "rgba(59,130,246,0.35)",
+    badgeClass: "bg-primary/20 text-primary border border-primary/30",
+    iconBg: "bg-primary/10",
     iconColor: "text-primary",
-    highlight: "bg-primary/5 border-primary/20",
   },
   {
     icon: Calendar,
     title: "Double Monthly Bonuses",
     description:
-      "Every monthly bonus Stake gives you is doubled when you're under the rekztv referral code. Stack your monthly rewards and maximise your bankroll each calendar month.",
+      "Every monthly bonus Stake gives you is doubled when you're under the rekztv referral code. Stack your monthly rewards and maximise your bankroll.",
     badge: "2×",
-    badgeColor: "from-primary/30 to-primary/10 border-primary/30 text-primary",
+    accentColor: "#3b82f6",
+    accentColorMuted: "rgba(59,130,246,0.12)",
+    borderGlow: "rgba(59,130,246,0.35)",
+    badgeClass: "bg-primary/20 text-primary border border-primary/30",
+    iconBg: "bg-primary/10",
     iconColor: "text-primary",
-    highlight: "bg-primary/5 border-primary/20",
   },
   {
     icon: Percent,
     title: "3.5% Deposit Bonus",
     description:
-      "Receive an instant 3.5% bonus on every deposit you make. The more you deposit, the more free bonus funds you get — credited straight to your Stake balance.",
+      "Receive an instant 3.5% bonus on every deposit you make. The more you deposit, the more free funds hit your Stake balance — automatically.",
     badge: "3.5%",
-    badgeColor: "from-yellow-500/20 to-yellow-500/5 border-yellow-500/30 text-yellow-400",
+    accentColor: "#eab308",
+    accentColorMuted: "rgba(234,179,8,0.10)",
+    borderGlow: "rgba(234,179,8,0.35)",
+    badgeClass: "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30",
+    iconBg: "bg-yellow-500/10",
     iconColor: "text-yellow-400",
-    highlight: "bg-yellow-500/5 border-yellow-500/20",
+  },
+  {
+    icon: TrendingUp,
+    title: "Double Rank Up Rewards",
+    description:
+      "Every time you rank up on Stake, your rank-up bonus is doubled. Level up faster and earn twice the rewards for every milestone you hit.",
+    badge: "2×",
+    accentColor: "#a855f7",
+    accentColorMuted: "rgba(168,85,247,0.10)",
+    borderGlow: "rgba(168,85,247,0.35)",
+    badgeClass: "bg-purple-500/20 text-purple-400 border border-purple-500/30",
+    iconBg: "bg-purple-500/10",
+    iconColor: "text-purple-400",
   },
 ];
 
@@ -55,50 +77,114 @@ export default function Bonuses() {
             Exclusive <span className="text-primary">Bonuses</span>
           </h1>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Sign up on Stake.com with code <strong className="text-foreground">rekztv</strong> to unlock all of these bonuses automatically.
+            Sign up on Stake.com with code{" "}
+            <strong className="text-foreground">rekztv</strong> to unlock all of
+            these bonuses automatically.
           </p>
         </div>
       </div>
 
       {/* Bonus Cards */}
       <div className="container mx-auto px-4 md:px-6 mt-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {bonuses.map(({ icon: Icon, title, description, badge, badgeColor, iconColor, highlight }) => (
-            <div
-              key={title}
-              className={`relative rounded-xl border ${highlight} p-6 flex flex-col gap-4 backdrop-blur-sm`}
-            >
-              {/* Badge */}
-              <div className={`absolute top-4 right-4 px-2.5 py-0.5 rounded-full text-xs font-black bg-gradient-to-br border ${badgeColor}`}>
-                {badge}
-              </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
+          {bonuses.map(
+            ({
+              icon: Icon,
+              title,
+              description,
+              badge,
+              accentColor,
+              accentColorMuted,
+              borderGlow,
+              badgeClass,
+              iconBg,
+              iconColor,
+            }) => (
+              <div
+                key={title}
+                className="relative rounded-2xl overflow-hidden flex flex-col"
+                style={{
+                  background: `radial-gradient(ellipse at top left, ${accentColorMuted} 0%, transparent 60%), hsl(var(--card))`,
+                  border: `1px solid ${borderGlow}`,
+                  boxShadow: `0 0 24px 0 ${borderGlow}`,
+                }}
+              >
+                {/* Top glow bar */}
+                <div
+                  className="h-0.5 w-full"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`,
+                  }}
+                />
 
-              {/* Icon */}
-              <div className={`w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center ${iconColor}`}>
-                <Icon className="w-6 h-6" />
-              </div>
+                <div className="p-6 flex flex-col gap-4 flex-1">
+                  {/* Icon + Badge row */}
+                  <div className="flex items-start justify-between">
+                    <div
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconBg} ${iconColor}`}
+                    >
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <span
+                      className={`text-sm font-black px-2.5 py-0.5 rounded-full ${badgeClass}`}
+                    >
+                      {badge}
+                    </span>
+                  </div>
 
-              {/* Content */}
-              <div>
-                <h2 className="text-lg font-bold mb-2">{title}</h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
+                  {/* Text */}
+                  <div className="flex-1">
+                    <h2 className="text-base font-bold mb-2 leading-tight">
+                      {title}
+                    </h2>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {description}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
 
-        {/* CTA */}
-        <div className="mt-14 text-center">
-          <p className="text-muted-foreground mb-4 text-sm">Ready to claim your bonuses?</p>
-          <a
-            href="https://stake.com/?c=rekztv"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-colors"
-          >
-            <Gift className="w-4 h-4" />
-            Sign up with code rekztv
-          </a>
+        {/* Claim section */}
+        <div
+          className="mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden"
+          style={{
+            background: "radial-gradient(ellipse at top, rgba(59,130,246,0.08) 0%, transparent 70%), hsl(var(--card))",
+            border: "1px solid rgba(59,130,246,0.25)",
+            boxShadow: "0 0 32px 0 rgba(59,130,246,0.15)",
+          }}
+        >
+          <div
+            className="h-0.5 w-full"
+            style={{
+              background: "linear-gradient(90deg, transparent, #3b82f6, transparent)",
+            }}
+          />
+          <div className="p-8 text-center flex flex-col items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <MessageSquare className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold mb-2">How to Claim</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed max-w-md">
+                Already signed up on Stake with code{" "}
+                <strong className="text-foreground">rekztv</strong>? Join the
+                Discord server and open a ticket to claim your bonuses manually.
+                Our team will sort you out fast.
+              </p>
+            </div>
+            <a
+              href="https://discord.gg/GGE2bxRkCB"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-colors"
+            >
+              Join Discord &amp; Open a Ticket
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </div>
     </div>
