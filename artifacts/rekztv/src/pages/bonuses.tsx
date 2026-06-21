@@ -150,11 +150,11 @@ export default function Bonuses() {
 
         {/* Total Given Away */}
         <div
-          className="mt-12 max-w-3xl mx-auto rounded-3xl overflow-hidden relative"
+          className="mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden relative"
           style={{
-            background: "radial-gradient(ellipse at 50% 0%, rgba(234,179,8,0.22) 0%, rgba(234,179,8,0.06) 45%, transparent 70%), hsl(var(--card))",
-            border: "2px solid rgba(234,179,8,0.55)",
-            boxShadow: "0 0 80px 0 rgba(234,179,8,0.28), 0 0 30px 0 rgba(234,179,8,0.15), inset 0 0 80px 0 rgba(234,179,8,0.06)",
+            background: "radial-gradient(ellipse at top, rgba(234,179,8,0.12) 0%, rgba(234,179,8,0.04) 50%, transparent 70%), hsl(var(--card))",
+            border: "1px solid rgba(234,179,8,0.35)",
+            boxShadow: "0 0 40px 0 rgba(234,179,8,0.18), inset 0 0 60px 0 rgba(234,179,8,0.04)",
           }}
         >
           <style>{`
@@ -168,38 +168,33 @@ export default function Bonuses() {
 
           <FloatingMoney />
 
-          {/* thick gold shimmer bar */}
           <div
-            className="h-1 w-full"
-            style={{ background: "linear-gradient(90deg, transparent, #eab308 30%, #fde047 50%, #eab308 70%, transparent)" }}
+            className="h-0.5 w-full"
+            style={{ background: "linear-gradient(90deg, transparent, #eab308, transparent)" }}
           />
 
-          <div className="relative z-10 py-12 px-8 text-center flex flex-col items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-              style={{ background: "rgba(234,179,8,0.15)", border: "1px solid rgba(234,179,8,0.4)", boxShadow: "0 0 20px rgba(234,179,8,0.2)" }}>
-              <DollarSign className="w-8 h-8 text-yellow-400" />
+          <div className="relative z-10 p-8 text-center flex flex-col items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-yellow-500/15 border border-yellow-500/25 flex items-center justify-center">
+              <DollarSign className="w-7 h-7 text-yellow-400" />
             </div>
 
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-500/80">
+            <p className="text-sm font-semibold uppercase tracking-widest text-yellow-500/70">
               Total Given Away
             </p>
 
-            <div
-              className="text-7xl md:text-8xl font-black tabular-nums text-yellow-400 leading-none"
-              style={{ textShadow: "0 0 60px rgba(234,179,8,0.65), 0 0 20px rgba(234,179,8,0.4)" }}
-            >
+            <div className="text-6xl md:text-7xl font-black tabular-nums text-yellow-400" style={{ textShadow: "0 0 40px rgba(234,179,8,0.5)" }}>
               <CountUp target={50000} duration={2200} />
               <span className="text-yellow-300/80">+</span>
             </div>
 
-            <p className="text-muted-foreground text-sm max-w-sm leading-relaxed">
+            <p className="text-muted-foreground text-sm max-w-sm">
               Paid out to rekztv community members through bonuses, leaderboard prizes, and giveaways.
             </p>
           </div>
 
           <div
-            className="h-px w-full"
-            style={{ background: "linear-gradient(90deg, transparent, rgba(234,179,8,0.5), transparent)" }}
+            className="h-0.5 w-full"
+            style={{ background: "linear-gradient(90deg, transparent, rgba(234,179,8,0.4), transparent)" }}
           />
         </div>
 
