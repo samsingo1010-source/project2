@@ -9,75 +9,23 @@ const fmt = (n: number) =>
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 
-const PODIUM = {
-  1: {
-    order: "md:order-2",
-    badge: "bg-amber-500/20 border-amber-500/40 text-amber-300",
-    border: "border-amber-500/40",
-    glow: "shadow-[0_0_40px_rgba(245,158,11,0.18)]",
-    bar: "bg-amber-400/70",
-    prize: "text-amber-400",
-    name: "text-amber-100",
-    icon: <Trophy className="w-8 h-8 text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]" />,
-    label: "1st",
-    extra: "pb-8 pt-12",
-  },
-  2: {
-    order: "md:order-1",
-    badge: "bg-slate-400/15 border-slate-400/30 text-slate-300",
-    border: "border-slate-400/30",
-    glow: "shadow-[0_0_24px_rgba(148,163,184,0.10)]",
-    bar: "bg-slate-400/50",
-    prize: "text-slate-300",
-    name: "text-slate-100",
-    icon: <Medal className="w-7 h-7 text-slate-300 drop-shadow-[0_0_10px_rgba(203,213,225,0.8)]" />,
-    label: "2nd",
-    extra: "pb-6 pt-10",
-  },
-  3: {
-    order: "md:order-3",
-    badge: "bg-orange-600/15 border-orange-600/30 text-orange-300",
-    border: "border-orange-600/30",
-    glow: "shadow-[0_0_24px_rgba(234,88,12,0.10)]",
-    bar: "bg-orange-500/50",
-    prize: "text-orange-400",
-    name: "text-orange-100",
-    icon: <Medal className="w-7 h-7 text-orange-400 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]" />,
-    label: "3rd",
-    extra: "pb-6 pt-10",
-  },
-} as const;
-
-function PodiumCard({
-  entry,
-  position,
-}: {
-  entry: { username: string; wagered: number; prize: number };
-  position: 1 | 2 | 3;
-}) {
-  const c = PODIUM[position];
-  return (
-    <div className={`relative ${c.order} transition-transform`}>
-      <div
-        className={`relative rounded-2xl border ${c.border} ${c.glow} overflow-hidden flex flex-col items-center text-center ${c.extra} px-6`}
-        style={{ background: "hsl(var(--card))" }}
-      >
-        <div className={`absolute top-0 inset-x-0 h-0.5 ${c.bar}`} />
-
-        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black uppercase tracking-widest mb-4 ${c.badge}`}>
-          {position === 1 && <Crown className="w-3 h-3" />}
-          {c.label} Place
-        </div>
-
-        <div className="mb-3">{c.icon}</div>
-
-        <div className={`text-xl font-black mb-1 ${c.name}`}>{entry.username}</div>
-        <div className="text-xs text-muted-foreground mb-4">{fmt(entry.wagered)} wagered</div>
-        <div className={`text-3xl font-black ${c.prize}`}>{fmt(entry.prize)}</div>
-      </div>
-    </div>
-  );
-}
+const MEDAL_COLORS: Record<number, string> = { 1: "#F59E0B", 2: "#94A3B8", 3: "#CD7C2F" };
+const PODIUM_GLOW: Record<number, string> = {
+  1: "rgba(245,158,11,0.18)",
+  2: "rgba(148,163,184,0.12)",
+  3: "rgba(205,124,47,0.12)",
+};
+const PODIUM_BORDER: Record<number, string> = {
+  1: "rgba(245,158,11,0.45)",
+  2: "rgba(148,163,184,0.30)",
+  3: "rgba(205,124,47,0.30)",
+};
+const RANK_ICONS: Record<number, JSX.Element> = {
+  1: <Trophy className="w-10 h-10 drop-shadow-[0_0_14px_rgba(251,191,36,0.9)]" style={{ color: "#F59E0B" }} />,
+  2: <Medal className="w-9 h-9 drop-shadow-[0_0_10px_rgba(203,213,225,0.8)]" style={{ color: "#94A3B8" }} />,
+  3: <Medal className="w-9 h-9 drop-shadow-[0_0_10px_rgba(205,124,47,0.8)]" style={{ color: "#CD7C2F" }} />,
+};
+const RANK_LABELS: Record<number, string> = { 1: "1st Place", 2: "2nd Place", 3: "3rd Place" };
 
 export default function PreviousResults() {
   const { data, isLoading, isError } = useListPreviousLeaderboard();
@@ -164,10 +112,37 @@ export default function PreviousResults() {
 
         {/* Podium */}
         {!isLoading && top3.length === 3 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12 md:items-end">
-            <PodiumCard entry={top3[1]} position={2} />
-            <PodiumCard entry={top3[0]} position={1} />
-            <PodiumCard entry={top3[2]} position={3} />
+          <div className="flex flex-col md:grid md:grid-cols-3 gap-4 mb-10 md:items-end max-w-4xl mx-auto">
+            {[top3[1], top3[0], top3[2]].map((entry) => {
+              const pos = entry.rank as 1 | 2 | 3;
+              const mobileOrder = pos === 1 ? "order-1" : pos === 2 ? "order-2" : "order-3";
+              const desktopOrder = pos === 2 ? "md:order-1" : pos === 1 ? "md:order-2" : "md:order-3";
+              return (
+                <div key={entry.rank} className={`relative pt-6 ${mobileOrder} ${desktopOrder}`}>
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-16 h-16 rounded-full bg-card border border-white/10 shadow-lg">
+                    {RANK_ICONS[pos]}
+                  </div>
+                  <div
+                    className={`flex flex-col items-center justify-center text-center rounded-2xl border ${pos === 1 ? "pt-14" : "pt-10"} pb-6 px-5 relative overflow-hidden min-h-[190px]`}
+                    style={{
+                      background: `linear-gradient(180deg, ${PODIUM_GLOW[pos]} 0%, rgba(10,15,30,0.3) 100%)`,
+                      border: `1px solid ${PODIUM_BORDER[pos]}`,
+                      boxShadow: pos === 1 ? `0 0 32px ${PODIUM_GLOW[1]}` : undefined,
+                    }}
+                  >
+                    <div className="h-0.5 w-full absolute top-0 left-0" style={{ background: `linear-gradient(90deg, transparent, ${MEDAL_COLORS[pos]}, transparent)` }} />
+                    <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3"
+                      style={{ background: `${MEDAL_COLORS[pos]}22`, border: `1px solid ${MEDAL_COLORS[pos]}55`, color: MEDAL_COLORS[pos] }}>
+                      {pos === 1 && <Crown className="w-3 h-3" />}
+                      {RANK_LABELS[pos]}
+                    </div>
+                    <div className="text-lg font-black mb-1">{entry.username}</div>
+                    <div className="text-xs text-muted-foreground mb-3">{fmt(entry.wagered)} wagered</div>
+                    <div className="text-3xl font-black" style={{ color: MEDAL_COLORS[pos] }}>{fmt(entry.prize)}</div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
 

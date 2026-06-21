@@ -30,49 +30,49 @@ function useCountdown(endDate?: string) {
   return t;
 }
 
-const PODIUM = {
+const PODIUM_CONFIG = {
   1: {
-    order: "md:order-2",
-    scale: "md:scale-105",
-    badge: "bg-amber-500/20 border-amber-500/40 text-amber-300",
+    label: "1st Place",
+    bg: "bg-gradient-to-b from-amber-500/20 to-amber-500/5",
     border: "border-amber-500/40",
-    glow: "shadow-[0_0_40px_rgba(245,158,11,0.18)]",
-    bg: "from-amber-500/15 to-transparent",
-    bar: "bg-amber-400/70",
-    prize: "text-amber-400",
-    name: "text-amber-100",
-    icon: <Trophy className="w-8 h-8 text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]" />,
-    label: "1st",
-    extra: "pb-8 pt-12",
+    glow: "shadow-[0_0_30px_rgba(245,158,11,0.15)]",
+    iconColor: "text-amber-400",
+    prizeColor: "text-amber-400",
+    nameColor: "text-amber-100",
+    badgeBg: "bg-amber-500/20 border-amber-500/40",
+    badgeText: "text-amber-300",
+    height: "pt-14",
   },
   2: {
-    order: "md:order-1",
-    scale: "",
-    badge: "bg-slate-400/15 border-slate-400/30 text-slate-300",
-    border: "border-slate-400/30",
-    glow: "shadow-[0_0_24px_rgba(148,163,184,0.10)]",
-    bg: "from-slate-400/10 to-transparent",
-    bar: "bg-slate-400/50",
-    prize: "text-slate-300",
-    name: "text-slate-100",
-    icon: <Medal className="w-7 h-7 text-slate-300 drop-shadow-[0_0_10px_rgba(203,213,225,0.8)]" />,
-    label: "2nd",
-    extra: "pb-6 pt-10",
+    label: "2nd Place",
+    bg: "bg-gradient-to-b from-slate-400/15 to-slate-400/5",
+    border: "border-slate-400/35",
+    glow: "shadow-[0_0_20px_rgba(148,163,184,0.10)]",
+    iconColor: "text-slate-300",
+    prizeColor: "text-slate-300",
+    nameColor: "text-slate-100",
+    badgeBg: "bg-slate-400/15 border-slate-400/30",
+    badgeText: "text-slate-300",
+    height: "pt-10",
   },
   3: {
-    order: "md:order-3",
-    scale: "",
-    badge: "bg-orange-600/15 border-orange-600/30 text-orange-300",
-    border: "border-orange-600/30",
-    glow: "shadow-[0_0_24px_rgba(234,88,12,0.10)]",
-    bg: "from-orange-600/10 to-transparent",
-    bar: "bg-orange-500/50",
-    prize: "text-orange-400",
-    name: "text-orange-100",
-    icon: <Medal className="w-7 h-7 text-orange-400 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]" />,
-    label: "3rd",
-    extra: "pb-6 pt-10",
+    label: "3rd Place",
+    bg: "bg-gradient-to-b from-orange-600/15 to-orange-600/5",
+    border: "border-orange-600/35",
+    glow: "shadow-[0_0_20px_rgba(234,88,12,0.10)]",
+    iconColor: "text-orange-400",
+    prizeColor: "text-orange-400",
+    nameColor: "text-orange-100",
+    badgeBg: "bg-orange-600/15 border-orange-600/30",
+    badgeText: "text-orange-300",
+    height: "pt-10",
   },
+} as const;
+
+const TROPHY_ICONS = {
+  1: <Trophy className="w-14 h-14 text-amber-400 drop-shadow-[0_0_16px_rgba(251,191,36,0.9)]" />,
+  2: <Medal className="w-12 h-12 text-slate-300 drop-shadow-[0_0_14px_rgba(203,213,225,0.8)]" />,
+  3: <Medal className="w-12 h-12 text-orange-400 drop-shadow-[0_0_14px_rgba(251,146,60,0.8)]" />,
 } as const;
 
 function PodiumCard({
@@ -82,31 +82,31 @@ function PodiumCard({
   entry: { username: string; wagered: number; prize: number };
   position: 1 | 2 | 3;
 }) {
-  const c = PODIUM[position];
+  const cfg = PODIUM_CONFIG[position];
   return (
-    <div className={`relative ${c.order} ${c.scale} transition-transform`} data-testid={`card-podium-${position}`}>
-      <div
-        className={`relative rounded-2xl border ${c.border} ${c.glow} overflow-hidden flex flex-col items-center text-center ${c.extra} px-6`}
-        style={{ background: `hsl(var(--card))` }}
-      >
-        <div className={`absolute top-0 inset-x-0 h-0.5 ${c.bar}`} />
+    <div className="relative pt-6" data-testid={`card-podium-${position}`}>
+      {/* Overlapping trophy icon */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full bg-card border border-white/10 shadow-lg">
+        {TROPHY_ICONS[position]}
+      </div>
 
-        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black uppercase tracking-widest mb-4 ${c.badge}`}>
-          {position === 1 && <Crown className="w-3 h-3" />}
-          {c.label} Place
+      <div className={`flex flex-col items-center justify-center text-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}>
+        <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? "bg-amber-400/60" : position === 2 ? "bg-slate-400/40" : "bg-orange-500/40"}`} />
+
+        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
+          {position === 1 ? <Crown className="w-3 h-3" /> : null}
+          {cfg.label}
         </div>
 
-        <div className="mb-3">{c.icon}</div>
-
-        <div className={`text-xl font-black mb-1 ${c.name}`} data-testid={`text-podium-username-${position}`}>
+        <div className={`text-xl font-black mb-1 ${cfg.nameColor}`} data-testid={`text-podium-username-${position}`}>
           {entry.username}
         </div>
 
-        <div className="text-xs text-muted-foreground mb-4">
+        <div className="text-xs text-muted-foreground mb-3">
           {fmt(entry.wagered)} wagered
         </div>
 
-        <div className={`text-3xl font-black ${c.prize}`} data-testid={`text-podium-prize-${position}`}>
+        <div className={`text-3xl font-black ${cfg.prizeColor}`} data-testid={`text-podium-prize-${position}`}>
           {fmt(entry.prize)}
         </div>
       </div>
