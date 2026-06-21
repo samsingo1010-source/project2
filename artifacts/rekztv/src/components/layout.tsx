@@ -14,14 +14,14 @@ import CursorGlow from "./cursor-glow";
 import KickOverlay from "./kick-overlay";
 import ProfileModal from "./profile-modal";
 import { useAuth } from "@/hooks/use-auth";
-import { usePoints } from "@/hooks/use-points";
+import { usePointsContext } from "@/context/points-context";
 import logoSrc from "@assets/Rekz_1781970501715.png";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { user, isLoading, login, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
-  const points = usePoints(user?.username);
+  const { points } = usePointsContext();
 
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">

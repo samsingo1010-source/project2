@@ -3,6 +3,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SiKick } from "react-icons/si";
 import { Home, Link2, Copy, Check, ShoppingBag, Clock, XCircle, DollarSign, Tv2, Coins } from "lucide-react";
 import type { KickUser } from "@/hooks/use-auth";
+import { usePointsContext } from "@/context/points-context";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 
 interface ProfileModalProps {
@@ -285,14 +286,18 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
 function PurchasesTab() {
   const [redemptions, setRedemptions] = useState<MyRedemption[]>([]);
   const [loading, setLoading] = useState(true);
+  const { refresh: refreshPoints } = usePointsContext();
 
   useEffect(() => {
     fetch("/api/shop/my-redemptions", { credentials: "include" })
       .then((r) => r.ok ? r.json() : [])
-      .then((data) => setRedemptions(data as MyRedemption[]))
+      .then((data) => {
+        setRedemptions(data as MyRedemption[]);
+        void refreshPoints();
+      })
       .catch(() => setRedemptions([]))
       .finally(() => setLoading(false));
-  }, []);
+  }, [refreshPoints]);
 
   if (loading) {
     return (
@@ -319,10 +324,10 @@ function PurchasesTab() {
   const declined = redemptions.filter((r) => r.status === "declined");
 
   return (
-    <div className="space-y-5">
+    <div className="max-h-[340px] overflow-y-auto pr-1 space-y-5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
       {pending.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400/80 flex items-center gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400/80 flex items-center gap-1.5 sticky top-0 bg-[#0d1224] py-1 z-10">
             <Clock className="w-3.5 h-3.5" /> Pending ({pending.length})
           </p>
           {pending.map((r) => <RedemptionRow key={r.id} r={r} />)}
@@ -331,7 +336,7 @@ function PurchasesTab() {
 
       {completed.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-green-400/80 flex items-center gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-green-400/80 flex items-center gap-1.5 sticky top-0 bg-[#0d1224] py-1 z-10">
             <Check className="w-3.5 h-3.5" /> Completed ({completed.length})
           </p>
           {completed.map((r) => <RedemptionRow key={r.id} r={r} />)}
@@ -340,7 +345,7 @@ function PurchasesTab() {
 
       {declined.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-red-400/80 flex items-center gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-red-400/80 flex items-center gap-1.5 sticky top-0 bg-[#0d1224] py-1 z-10">
             <XCircle className="w-3.5 h-3.5" /> Declined ({declined.length})
           </p>
           {declined.map((r) => <RedemptionRow key={r.id} r={r} />)}

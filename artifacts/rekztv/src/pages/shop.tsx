@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { ShoppingBag, Coins, DollarSign, Tv2, CheckCircle, Loader2, LogIn, X } from "lucide-react";
 import { SiKick } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
-import { usePoints } from "@/hooks/use-points";
+import { usePointsContext } from "@/context/points-context";
 
 interface ShopItem {
   id: number;
@@ -86,7 +86,7 @@ function SlotPrompt({ item, onConfirm, onCancel }: SlotPromptProps) {
 
 export default function Shop() {
   const { user, login } = useAuth();
-  const points = usePoints(user?.username);
+  const { points, refresh: refreshPoints } = usePointsContext();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState<number | null>(null);
@@ -133,6 +133,7 @@ export default function Shop() {
         if (data.pointsSpent && localPoints !== null) {
           setLocalPoints((p) => (p ?? 0) - data.pointsSpent!);
         }
+        void refreshPoints();
         setTimeout(() => setPurchased(null), 3000);
       }
     } catch {

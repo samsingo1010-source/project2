@@ -11,6 +11,7 @@ import Bonuses from "@/pages/bonuses";
 import PreviousResults from "@/pages/previous-results";
 import Shop from "@/pages/shop";
 import PageTransition from "@/components/page-transition";
+import { PointsProvider } from "@/context/points-context";
 import { useEffect } from "react";
 
 const queryClient = new QueryClient();
@@ -47,7 +48,9 @@ function App() {
       <TooltipProvider>
         <ForceDarkMode />
         <WouterRouter base={import.meta.env.BASE_URL?.replace(/\/$/, "")}>
-          <Router />
+          <PointsProvider>
+            <Router />
+          </PointsProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
