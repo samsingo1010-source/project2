@@ -125,7 +125,7 @@ async function sendChatMessage(message: string): Promise<void> {
 }
 
 async function handleCommand(username: string, command: string): Promise<void> {
-  if (command === "!points") {
+  if (command === "!pts") {
     const rows = await db
       .select()
       .from(viewerPointsTable)
