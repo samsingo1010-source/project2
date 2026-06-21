@@ -46,8 +46,8 @@ function FloatingMoney() {
     amount: AMOUNTS[i % AMOUNTS.length],
     left: `${4 + (i * 5.2) % 90}%`,
     bottom: `${(i * 17) % 80}%`,
-    delay: `${(i * 0.9) % 8}s`,
-    duration: `${7 + (i * 0.55) % 4}s`,
+    delay: `${(i * 0.3) % 3}s`,
+    duration: `${3 + (i * 0.25) % 1.5}s`,
     drift: i % 2 === 0 ? "floatUpLeft" : "floatUpRight",
     opacity: i % 3 === 0 ? 0.5 : i % 3 === 1 ? 0.32 : 0.2,
     fontSize: i % 3 === 0 ? "0.95rem" : i % 3 === 1 ? "0.8rem" : "0.68rem",
@@ -58,17 +58,15 @@ function FloatingMoney() {
       <style>{`
         @keyframes floatUpLeft {
           0%   { transform: translateY(0) translateX(0); opacity: 0; }
-          10%  { opacity: 1; }
-          50%  { transform: translateY(-40%) translateX(-16px); }
-          88%  { opacity: 0.3; }
-          100% { transform: translateY(-80%) translateX(-6px); opacity: 0; }
+          8%   { opacity: 1; }
+          60%  { transform: translateY(-160px) translateX(-14px); opacity: 0.8; }
+          100% { transform: translateY(-280px) translateX(-5px); opacity: 0; }
         }
         @keyframes floatUpRight {
           0%   { transform: translateY(0) translateX(0); opacity: 0; }
-          10%  { opacity: 1; }
-          50%  { transform: translateY(-40%) translateX(16px); }
-          88%  { opacity: 0.3; }
-          100% { transform: translateY(-80%) translateX(6px); opacity: 0; }
+          8%   { opacity: 1; }
+          60%  { transform: translateY(-160px) translateX(14px); opacity: 0.8; }
+          100% { transform: translateY(-280px) translateX(5px); opacity: 0; }
         }
       `}</style>
       {particles.map((p) => (
