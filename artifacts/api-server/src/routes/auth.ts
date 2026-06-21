@@ -160,6 +160,7 @@ router.get("/auth/me", (req, res) => {
 
 router.post("/auth/logout", (req, res) => {
   req.session.destroy(() => {
+    res.clearCookie("connect.sid", { path: "/" });
     res.json({ success: true });
   });
 });
