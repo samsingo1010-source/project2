@@ -14,12 +14,14 @@ import CursorGlow from "./cursor-glow";
 import KickOverlay from "./kick-overlay";
 import ProfileModal from "./profile-modal";
 import { useAuth } from "@/hooks/use-auth";
+import { usePoints } from "@/hooks/use-points";
 import logoSrc from "@assets/Rekz_1781970501715.png";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { user, isLoading, login, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
+  const points = usePoints(user?.username);
 
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">
@@ -71,7 +73,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
                       </div>
                     )}
-                    <span className="text-sm font-medium text-foreground hidden sm:inline">{user.username}</span>
+                    <div className="hidden sm:flex flex-col items-start leading-none gap-0.5">
+                      <span className="text-sm font-medium text-foreground">{user.username}</span>
+                      {points !== null && (
+                        <span className="text-[11px] font-semibold text-[#53FC18]/80 tabular-nums">
+                          {points.toLocaleString()} pts
+                        </span>
+                      )}
+                    </div>
+                    {points !== null && (
+                      <span className="sm:hidden text-[11px] font-semibold text-[#53FC18]/80 tabular-nums">
+                        {points.toLocaleString()}
+                      </span>
+                    )}
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                 </DropdownMenuTrigger>
