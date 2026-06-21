@@ -23,11 +23,11 @@ function Avatar({ user }: { user: KickUser }) {
     <img
       src={user.profilePic}
       alt={user.username}
-      className="w-16 h-16 rounded-full object-cover border-2 border-[#53FC18]/50 shadow-lg shadow-[#53FC18]/10"
+      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-[#53FC18]/50 shadow-lg shadow-[#53FC18]/10"
     />
   ) : (
-    <div className="w-16 h-16 rounded-full bg-[#53FC18]/15 border-2 border-[#53FC18]/40 flex items-center justify-center">
-      <SiKick className="w-7 h-7 text-[#53FC18]" />
+    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#53FC18]/15 border-2 border-[#53FC18]/40 flex items-center justify-center">
+      <SiKick className="w-6 h-6 sm:w-7 sm:h-7 text-[#53FC18]" />
     </div>
   );
 }
@@ -57,7 +57,7 @@ function OverviewTab({ user }: { user: KickUser }) {
           <div className="flex items-center justify-between px-4 py-3">
             <span className="text-sm text-muted-foreground">Username</span>
             <div className="flex items-center gap-1">
-              <span className="text-sm font-semibold text-foreground">{user.username}</span>
+              <span className="text-sm font-semibold text-foreground truncate max-w-[140px]">{user.username}</span>
               <CopyButton value={user.username} />
             </div>
           </div>
@@ -129,37 +129,39 @@ function ConnectionsTab({ user }: { user: KickUser }) {
   return (
     <div className="space-y-3">
       {/* Kick — read only */}
-      <div className="rounded-xl border border-white/8 bg-white/3 p-4 flex items-center gap-4">
-        <div className="w-11 h-11 rounded-xl bg-[#53FC18]/10 flex items-center justify-center shrink-0">
+      <div className="rounded-xl border border-white/8 bg-white/3 p-4 flex items-center gap-3 sm:gap-4">
+        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#53FC18]/10 flex items-center justify-center shrink-0">
           <SiKick className="w-5 h-5 text-[#53FC18]" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-foreground">Kick</p>
           <p className="text-xs text-muted-foreground">Your Kick account is linked</p>
         </div>
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#53FC18]/10 border border-[#53FC18]/25 text-[#53FC18] text-xs font-semibold shrink-0">
-          <Check className="w-3 h-3" />
-          {user.username}
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#53FC18]/10 border border-[#53FC18]/25 text-[#53FC18] text-xs font-semibold shrink-0 max-w-[120px] overflow-hidden">
+          <Check className="w-3 h-3 shrink-0" />
+          <span className="truncate">{user.username}</span>
         </div>
       </div>
 
-      {/* Stake — editable */}
-      <div className="rounded-xl border border-white/8 bg-white/3 p-4 flex items-center gap-4">
-        <div className="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
-          <img src={stakeLogo} alt="Stake" className="h-4 opacity-80" />
+      {/* Stake — editable, stacks on mobile */}
+      <div className="rounded-xl border border-white/8 bg-white/3 p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
+            <img src={stakeLogo} alt="Stake" className="h-4 opacity-80" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">Stake</p>
+            <p className="text-xs text-muted-foreground">Enter your Stake username</p>
+          </div>
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-foreground mb-0.5">Stake</p>
-          <p className="text-xs text-muted-foreground">Enter your Stake username</p>
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:ml-auto">
           <input
             ref={inputRef}
             value={stakeInput}
             onChange={(e) => setStakeInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="username"
-            className="w-32 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 focus:border-amber-500/50 focus:bg-amber-500/5 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all"
+            className="flex-1 sm:w-32 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 focus:border-amber-500/50 focus:bg-amber-500/5 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all min-w-0"
           />
           <button
             onClick={handleSave}
@@ -207,20 +209,20 @@ export default function ProfileModal({ open, onClose, user }: ProfileModalProps)
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
-        className="max-w-2xl p-0 overflow-hidden border border-white/10 gap-0"
+        className="max-w-2xl w-[calc(100vw-2rem)] sm:w-full p-0 overflow-hidden border border-white/10 gap-0 max-h-[90vh] flex flex-col"
         style={{ background: "rgba(8,12,24,0.97)", backdropFilter: "blur(24px)" }}
       >
         {/* Header */}
-        <div className="px-6 pt-6 pb-4 border-b border-white/8">
+        <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-white/8 shrink-0">
           <p className="text-xs text-muted-foreground mb-3">
             Hello, <span className="text-[#53FC18] font-semibold">{user.username}</span>!
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <Avatar user={user} />
-            <div>
-              <h2 className="text-xl font-black text-foreground">{user.username}</h2>
-              <div className="flex items-center gap-1.5 mt-1">
-                <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-black text-foreground truncate">{user.username}</h2>
+              <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                <SiKick className="w-3.5 h-3.5 text-[#53FC18] shrink-0" />
                 <span className="text-xs text-muted-foreground">Kick Account</span>
                 <span className="text-xs text-muted-foreground/40">·</span>
                 <span className="text-xs text-muted-foreground font-mono">ID #{String(user.id)}</span>
@@ -230,14 +232,14 @@ export default function ProfileModal({ open, onClose, user }: ProfileModalProps)
         </div>
 
         {/* Body */}
-        <div className="flex min-h-[320px]">
-          {/* Sidebar */}
-          <nav className="w-44 shrink-0 border-r border-white/8 p-3 flex flex-col gap-1">
+        <div className="flex flex-col sm:flex-row flex-1 min-h-0">
+          {/* Nav — horizontal on mobile, vertical sidebar on sm+ */}
+          <nav className="shrink-0 border-b sm:border-b-0 sm:border-r border-white/8 p-2 sm:p-3 flex flex-row sm:flex-col gap-1 sm:w-44 overflow-x-auto">
             {NAV.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-left w-full
+                className={`flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:py-2.5 rounded-lg text-sm font-medium transition-all text-left whitespace-nowrap
                   ${activeTab === id
                     ? "bg-[#53FC18]/10 text-[#53FC18] border border-[#53FC18]/20"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/5 border border-transparent"
@@ -250,7 +252,7 @@ export default function ProfileModal({ open, onClose, user }: ProfileModalProps)
           </nav>
 
           {/* Content */}
-          <div className="flex-1 p-5 overflow-y-auto">
+          <div className="flex-1 p-4 sm:p-5 overflow-y-auto">
             <TabContent tab={activeTab} user={user} />
           </div>
         </div>
