@@ -77,7 +77,7 @@ function FloatingMoney() {
             zIndex: 0,
             fontSize: p.fontSize,
             color: "#eab308",
-            animation: `floatP${p.id} ${p.duration} ${p.delay} ease-in-out infinite`,
+            animation: `floatP${p.id} ${p.duration} ${p.delay} ease-in-out infinite backwards`,
             textShadow: "0 0 8px rgba(234,179,8,0.6)",
             letterSpacing: "-0.02em",
           }}
