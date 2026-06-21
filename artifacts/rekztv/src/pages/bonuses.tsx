@@ -38,51 +38,53 @@ function CountUp({ target, duration = 2000 }: { target: number; duration?: numbe
   );
 }
 
-const MONEY_ICONS = ["💰", "💵", "💸", "🪙", "💎", "💵", "💰", "💸"];
+const AMOUNTS = [5,10,15,20,25,30,35,40,50,60,75,100,8,12,18,22,45,55,70,90];
 
 function FloatingMoney() {
-  const coins = Array.from({ length: 18 }, (_, i) => ({
+  const particles = Array.from({ length: 16 }, (_, i) => ({
     id: i,
-    icon: MONEY_ICONS[i % MONEY_ICONS.length],
-    left: `${4 + (i * 5.4) % 92}%`,
-    delay: `${(i * 0.35) % 4}s`,
-    duration: `${3.2 + (i * 0.28) % 2.2}s`,
-    size: i % 4 === 0 ? "text-3xl" : i % 4 === 1 ? "text-xl" : i % 4 === 2 ? "text-lg" : "text-sm",
-    opacity: i % 4 === 0 ? 0.35 : i % 4 === 1 ? 0.25 : i % 4 === 2 ? 0.18 : 0.12,
+    amount: AMOUNTS[i % AMOUNTS.length],
+    left: `${4 + (i * 5.8) % 90}%`,
+    delay: `${(i * 0.45) % 4.5}s`,
+    duration: `${3.5 + (i * 0.25) % 2}s`,
     drift: i % 2 === 0 ? "floatUpLeft" : "floatUpRight",
-    spin: i % 3 === 0 ? "spinSlow" : "none",
+    opacity: i % 3 === 0 ? 0.5 : i % 3 === 1 ? 0.35 : 0.22,
+    fontSize: i % 3 === 0 ? "0.95rem" : i % 3 === 1 ? "0.8rem" : "0.7rem",
   }));
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       <style>{`
         @keyframes floatUpLeft {
-          0%   { transform: translateY(0) translateX(0) scale(1) rotate(0deg); opacity: 0; }
+          0%   { transform: translateY(0) translateX(0); opacity: 0; }
           8%   { opacity: 1; }
-          50%  { transform: translateY(-55%) translateX(-18px) scale(0.95) rotate(-8deg); }
-          85%  { opacity: 0.5; }
-          100% { transform: translateY(-115%) translateX(-6px) scale(0.7) rotate(-14deg); opacity: 0; }
+          50%  { transform: translateY(-55%) translateX(-14px); }
+          85%  { opacity: 0.4; }
+          100% { transform: translateY(-115%) translateX(-5px); opacity: 0; }
         }
         @keyframes floatUpRight {
-          0%   { transform: translateY(0) translateX(0) scale(1) rotate(0deg); opacity: 0; }
+          0%   { transform: translateY(0) translateX(0); opacity: 0; }
           8%   { opacity: 1; }
-          50%  { transform: translateY(-55%) translateX(18px) scale(0.95) rotate(8deg); }
-          85%  { opacity: 0.5; }
-          100% { transform: translateY(-115%) translateX(6px) scale(0.7) rotate(14deg); opacity: 0; }
+          50%  { transform: translateY(-55%) translateX(14px); }
+          85%  { opacity: 0.4; }
+          100% { transform: translateY(-115%) translateX(5px); opacity: 0; }
         }
       `}</style>
-      {coins.map((c) => (
+      {particles.map((p) => (
         <span
-          key={c.id}
-          className="absolute bottom-0 select-none"
+          key={p.id}
+          className="absolute bottom-0 select-none font-black tabular-nums"
           style={{
-            left: c.left,
-            opacity: c.opacity,
-            animation: `${c.drift} ${c.duration} ${c.delay} ease-in-out infinite`,
-            fontSize: c.size === "text-3xl" ? "1.875rem" : c.size === "text-xl" ? "1.25rem" : c.size === "text-lg" ? "1.125rem" : "0.875rem",
+            left: p.left,
+            opacity: p.opacity,
+            fontSize: p.fontSize,
+            color: "#eab308",
+            animation: `${p.drift} ${p.duration} ${p.delay} ease-in-out infinite`,
+            textShadow: "0 0 8px rgba(234,179,8,0.6)",
+            letterSpacing: "-0.02em",
           }}
         >
-          {c.icon}
+          +${p.amount}
         </span>
       ))}
     </div>
