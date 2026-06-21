@@ -11,7 +11,7 @@ function pusherUrl(): string {
   return `wss://${PUSHER_HOST}/app/${PUSHER_KEY}?protocol=7&client=js&version=8.5.0&flash=false`;
 }
 const CHANNEL_NAME = process.env.KICK_CHANNEL ?? "rekztv";
-const POINTS_PER_INTERVAL = 10;
+const POINTS_PER_INTERVAL = 5;
 const INTERVAL_MS = 5 * 60 * 1000;
 const TOKEN_REFRESH_MS = 30 * 60 * 1000;
 

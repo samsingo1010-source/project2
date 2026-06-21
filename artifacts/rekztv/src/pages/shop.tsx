@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { ShoppingBag, Coins, DollarSign, Tv2, CheckCircle, Loader2, LogIn, X } from "lucide-react";
+import { ShoppingBag, Coins, DollarSign, Tv2, CheckCircle, Loader2, LogIn, X, MessageSquare } from "lucide-react";
 import { SiKick } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
@@ -190,6 +190,43 @@ export default function Shop() {
               <span className="text-primary/70 text-sm">pts</span>
             </div>
           )}
+        </div>
+
+        {/* How to earn points */}
+        <div className="mb-10 rounded-2xl border border-primary/20 bg-primary/[0.04] overflow-hidden">
+          <div className="px-5 py-4 border-b border-primary/10 flex items-center gap-2.5">
+            <Coins className="w-4 h-4 text-primary" />
+            <h2 className="font-bold text-sm text-primary">How to earn points</h2>
+          </div>
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                <Tv2 className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">Watch live</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Earn points automatically just by being in the Kick chat while rekztv is streaming.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                <Coins className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">5 pts every 5 min</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Points are awarded every 5 minutes — that's <span className="text-primary font-semibold">60 pts/hour</span> for watching.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                <MessageSquare className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">Check your balance</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Type <span className="font-mono text-primary">!pts</span> in Kick chat to see your current point total at any time.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Error banner */}
