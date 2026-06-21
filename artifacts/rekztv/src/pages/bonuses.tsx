@@ -152,9 +152,9 @@ export default function Bonuses() {
         <div
           className="mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden relative"
           style={{
-            background: "radial-gradient(ellipse at top, rgba(234,179,8,0.12) 0%, rgba(234,179,8,0.04) 50%, transparent 70%), hsl(var(--card))",
-            border: "1px solid rgba(234,179,8,0.35)",
-            boxShadow: "0 0 40px 0 rgba(234,179,8,0.18), inset 0 0 60px 0 rgba(234,179,8,0.04)",
+            background: "radial-gradient(ellipse at 50% 0%, rgba(234,179,8,0.22) 0%, rgba(234,179,8,0.06) 50%, transparent 75%), hsl(var(--card))",
+            border: "2px solid rgba(234,179,8,0.55)",
+            boxShadow: "0 0 60px 0 rgba(234,179,8,0.25), inset 0 0 60px 0 rgba(234,179,8,0.05)",
           }}
         >
           <style>{`
@@ -169,8 +169,8 @@ export default function Bonuses() {
           <FloatingMoney />
 
           <div
-            className="h-0.5 w-full"
-            style={{ background: "linear-gradient(90deg, transparent, #eab308, transparent)" }}
+            className="h-1 w-full"
+            style={{ background: "linear-gradient(90deg, transparent, #eab308 30%, #fde047 50%, #eab308 70%, transparent)" }}
           />
 
           <div className="relative z-10 p-8 text-center flex flex-col items-center gap-3">
