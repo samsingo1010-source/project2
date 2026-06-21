@@ -86,31 +86,26 @@ function PodiumCard({
   return (
     <div className={`relative ${c.order} ${c.scale} transition-transform`} data-testid={`card-podium-${position}`}>
       <div
-        className={`relative rounded-2xl border ${c.border} ${c.glow} bg-gradient-to-b ${c.bg} bg-card overflow-hidden flex flex-col items-center text-center ${c.extra} px-6`}
-        style={{ background: `linear-gradient(to bottom, var(--card) 0%, transparent 100%), hsl(var(--card))` }}
+        className={`relative rounded-2xl border ${c.border} ${c.glow} overflow-hidden flex flex-col items-center text-center ${c.extra} px-6`}
+        style={{ background: `hsl(var(--card))` }}
       >
         <div className={`absolute top-0 inset-x-0 h-0.5 ${c.bar}`} />
 
-        {/* Rank badge */}
         <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black uppercase tracking-widest mb-4 ${c.badge}`}>
           {position === 1 && <Crown className="w-3 h-3" />}
           {c.label} Place
         </div>
 
-        {/* Icon */}
         <div className="mb-3">{c.icon}</div>
 
-        {/* Username */}
         <div className={`text-xl font-black mb-1 ${c.name}`} data-testid={`text-podium-username-${position}`}>
           {entry.username}
         </div>
 
-        {/* Wagered */}
         <div className="text-xs text-muted-foreground mb-4">
           {fmt(entry.wagered)} wagered
         </div>
 
-        {/* Prize */}
         <div className={`text-3xl font-black ${c.prize}`} data-testid={`text-podium-prize-${position}`}>
           {fmt(entry.prize)}
         </div>
