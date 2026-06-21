@@ -39,16 +39,18 @@ function CountUp({ target, duration = 2000 }: { target: number; duration?: numbe
 }
 
 const AMOUNTS = [5,10,15,20,25,30,35,40,50,60,75,100,8,12,18,22,45,55,70,90];
+const TRAVEL = [60,80,90,110,75,95,65,85,100,70];
+const DRIFT_X = [10,14,8,16,12];
 
 function FloatingMoney() {
-  const particles = Array.from({ length: 18 }, (_, i) => ({
+  const particles = Array.from({ length: 14 }, (_, i) => ({
     id: i,
     amount: AMOUNTS[i % AMOUNTS.length],
-    left: `${4 + (i * 5.2) % 90}%`,
-    bottom: `${(i * 17) % 80}%`,
-    delay: `${(i * 0.3) % 3}s`,
-    duration: `${3 + (i * 0.25) % 1.5}s`,
-    drift: i % 2 === 0 ? "floatUpLeft" : "floatUpRight",
+    left: `${4 + (i * 6.5) % 90}%`,
+    delay: `${(i * 1.1) % 7}s`,
+    duration: `${4.5 + (i * 0.4) % 2}s`,
+    travel: TRAVEL[i % TRAVEL.length],
+    driftX: (i % 2 === 0 ? -1 : 1) * DRIFT_X[i % DRIFT_X.length],
     opacity: i % 3 === 0 ? 0.5 : i % 3 === 1 ? 0.32 : 0.2,
     fontSize: i % 3 === 0 ? "0.95rem" : i % 3 === 1 ? "0.8rem" : "0.68rem",
   }));
@@ -56,18 +58,14 @@ function FloatingMoney() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
       <style>{`
-        @keyframes floatUpLeft {
-          0%   { transform: translateY(0) translateX(0); opacity: 0; }
-          8%   { opacity: 1; }
-          60%  { transform: translateY(-160px) translateX(-14px); opacity: 0.8; }
-          100% { transform: translateY(-280px) translateX(-5px); opacity: 0; }
-        }
-        @keyframes floatUpRight {
-          0%   { transform: translateY(0) translateX(0); opacity: 0; }
-          8%   { opacity: 1; }
-          60%  { transform: translateY(-160px) translateX(14px); opacity: 0.8; }
-          100% { transform: translateY(-280px) translateX(5px); opacity: 0; }
-        }
+        ${particles.map((p) => `
+          @keyframes floatP${p.id} {
+            0%   { transform: translateY(0) translateX(0); opacity: 0; }
+            10%  { opacity: 1; }
+            70%  { transform: translateY(-${Math.round(p.travel * 0.7)}px) translateX(${p.driftX}px); opacity: 0.6; }
+            100% { transform: translateY(-${p.travel}px) translateX(${Math.round(p.driftX * 0.4)}px); opacity: 0; }
+          }
+        `).join("")}
       `}</style>
       {particles.map((p) => (
         <span
@@ -79,7 +77,7 @@ function FloatingMoney() {
             zIndex: 0,
             fontSize: p.fontSize,
             color: "#eab308",
-            animation: `${p.drift} ${p.duration} ${p.delay} ease-in-out infinite`,
+            animation: `floatP${p.id} ${p.duration} ${p.delay} ease-in-out infinite`,
             textShadow: "0 0 8px rgba(234,179,8,0.6)",
             letterSpacing: "-0.02em",
           }}
