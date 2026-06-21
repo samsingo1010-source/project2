@@ -228,9 +228,9 @@ function connect(): void {
       currentChatters.add(username);
 
       const lower = content.toLowerCase();
-      if (lower === "!points") {
-        handleCommand(username, "!points").catch((err) =>
-          logger.warn({ err }, "Failed to handle !points command"),
+      if (lower === "!pts") {
+        handleCommand(username, "!pts").catch((err) =>
+          logger.warn({ err }, "Failed to handle !pts command"),
         );
       }
     }
