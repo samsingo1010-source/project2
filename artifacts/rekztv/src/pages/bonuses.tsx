@@ -38,26 +38,48 @@ function CountUp({ target, duration = 2000 }: { target: number; duration?: numbe
   );
 }
 
+const MONEY_ICONS = ["💰", "💵", "💸", "🪙", "💎", "💵", "💰", "💸"];
+
 function FloatingMoney() {
-  const coins = Array.from({ length: 12 }, (_, i) => ({
+  const coins = Array.from({ length: 18 }, (_, i) => ({
     id: i,
-    icon: "💰",
-    left: `${8 + (i * 7.5) % 84}%`,
-    delay: `${(i * 0.4) % 3}s`,
-    duration: `${2.8 + (i * 0.3) % 1.8}s`,
-    size: i % 3 === 0 ? "text-2xl" : i % 3 === 1 ? "text-lg" : "text-base",
-    opacity: i % 3 === 0 ? "opacity-30" : i % 3 === 1 ? "opacity-20" : "opacity-15",
+    icon: MONEY_ICONS[i % MONEY_ICONS.length],
+    left: `${4 + (i * 5.4) % 92}%`,
+    delay: `${(i * 0.35) % 4}s`,
+    duration: `${3.2 + (i * 0.28) % 2.2}s`,
+    size: i % 4 === 0 ? "text-3xl" : i % 4 === 1 ? "text-xl" : i % 4 === 2 ? "text-lg" : "text-sm",
+    opacity: i % 4 === 0 ? 0.35 : i % 4 === 1 ? 0.25 : i % 4 === 2 ? 0.18 : 0.12,
+    drift: i % 2 === 0 ? "floatUpLeft" : "floatUpRight",
+    spin: i % 3 === 0 ? "spinSlow" : "none",
   }));
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <style>{`
+        @keyframes floatUpLeft {
+          0%   { transform: translateY(0) translateX(0) scale(1) rotate(0deg); opacity: 0; }
+          8%   { opacity: 1; }
+          50%  { transform: translateY(-55%) translateX(-18px) scale(0.95) rotate(-8deg); }
+          85%  { opacity: 0.5; }
+          100% { transform: translateY(-115%) translateX(-6px) scale(0.7) rotate(-14deg); opacity: 0; }
+        }
+        @keyframes floatUpRight {
+          0%   { transform: translateY(0) translateX(0) scale(1) rotate(0deg); opacity: 0; }
+          8%   { opacity: 1; }
+          50%  { transform: translateY(-55%) translateX(18px) scale(0.95) rotate(8deg); }
+          85%  { opacity: 0.5; }
+          100% { transform: translateY(-115%) translateX(6px) scale(0.7) rotate(14deg); opacity: 0; }
+        }
+      `}</style>
       {coins.map((c) => (
         <span
           key={c.id}
-          className={`absolute bottom-0 select-none ${c.size} ${c.opacity}`}
+          className="absolute bottom-0 select-none"
           style={{
             left: c.left,
-            animation: `floatUp ${c.duration} ${c.delay} ease-in infinite`,
+            opacity: c.opacity,
+            animation: `${c.drift} ${c.duration} ${c.delay} ease-in-out infinite`,
+            fontSize: c.size === "text-3xl" ? "1.875rem" : c.size === "text-xl" ? "1.25rem" : c.size === "text-lg" ? "1.125rem" : "0.875rem",
           }}
         >
           {c.icon}
