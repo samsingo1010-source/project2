@@ -142,8 +142,29 @@ async function handleCommand(username: string, command: string): Promise<void> {
   }
 }
 
+async function isStreamerLive(): Promise<boolean> {
+  try {
+    const res = await fetch(`https://kick.com/api/v1/channels/${CHANNEL_NAME}`, {
+      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { livestream?: unknown };
+    return !!data.livestream;
+  } catch {
+    return false;
+  }
+}
+
 async function awardPoints(): Promise<void> {
   if (currentChatters.size === 0) return;
+
+  const live = await isStreamerLive();
+  if (!live) {
+    logger.info("Streamer offline — skipping point award this interval");
+    currentChatters.clear();
+    return;
+  }
+
   const chatters = [...currentChatters];
   currentChatters.clear();
 
