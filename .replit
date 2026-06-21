@@ -38,3 +38,5 @@ channel = "stable-25_05"
 
 [userenv.shared]
 KICK_CHATROOM_ID = "15381470"
+KICK_WS_HOST = "ws-us2.pusher.com"
+KICK_PUSHER_KEY = "32cbd69e4b950bf97679"
