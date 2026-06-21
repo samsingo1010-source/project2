@@ -176,7 +176,7 @@ export default function Leaderboard() {
 
           {/* Countdown */}
           <div
-            className="flex items-center gap-4 px-6 py-3 rounded-xl border border-primary/20 bg-primary/5"
+            className="flex flex-col items-center gap-1.5 px-6 py-3 rounded-xl border border-primary/20 bg-primary/5 w-full max-w-xs sm:max-w-none sm:w-auto sm:flex-row sm:gap-4"
             style={{ backdropFilter: "blur(8px)" }}
           >
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-widest">
