@@ -99,23 +99,49 @@ function OverviewTab({ user }: { user: KickUser }) {
   );
 }
 
-const STAKE_KEY = "rekztv_stake_username";
-
 function ConnectionsTab({ user }: { user: KickUser }) {
-  const [stakeInput, setStakeInput] = useState(() => localStorage.getItem(STAKE_KEY) ?? "");
-  const [savedStake, setSavedStake] = useState(() => localStorage.getItem(STAKE_KEY) ?? "");
+  const [stakeInput, setStakeInput] = useState("");
+  const [savedStake, setSavedStake] = useState("");
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetch("/api/user/me", { credentials: "include" })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (data?.stakeUsername) {
+          setStakeInput(data.stakeUsername);
+          setSavedStake(data.stakeUsername);
+        }
+      })
+      .catch(() => {});
+  }, [user.id]);
 
   const isDirty = stakeInput !== savedStake;
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
     const trimmed = stakeInput.trim();
-    localStorage.setItem(STAKE_KEY, trimmed);
-    setSavedStake(trimmed);
-    setStakeInput(trimmed);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    try {
+      const res = await fetch("/api/user/stake", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stakeUsername: trimmed }),
+      });
+      if (res.ok) {
+        setSavedStake(trimmed);
+        setStakeInput(trimmed);
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+      }
+    } catch {
+      // silently fail
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -165,7 +191,7 @@ function ConnectionsTab({ user }: { user: KickUser }) {
           />
           <button
             onClick={handleSave}
-            disabled={!isDirty && !saved}
+            disabled={(!isDirty && !saved) || saving}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all shrink-0
               ${saved
                 ? "bg-[#53FC18]/15 border border-[#53FC18]/40 text-[#53FC18]"
@@ -173,7 +199,7 @@ function ConnectionsTab({ user }: { user: KickUser }) {
                   ? "bg-amber-500/15 border border-amber-500/40 text-amber-400 hover:bg-amber-500/25"
                   : "bg-white/5 border border-white/10 text-muted-foreground/30 cursor-not-allowed"
               }`}
-            title={saved ? "Saved!" : "Save"}
+            title={saved ? "Saved!" : saving ? "Saving…" : "Save"}
           >
             <Check className="w-4 h-4" />
           </button>

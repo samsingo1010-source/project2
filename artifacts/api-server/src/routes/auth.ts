@@ -1,7 +1,7 @@
 import { Router } from "express";
 import crypto from "crypto";
 import { db } from "@workspace/db";
-import { settingsTable } from "@workspace/db/schema";
+import { settingsTable, usersTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
 declare module "express-session" {
@@ -126,11 +126,23 @@ router.get("/auth/kick/callback", async (req, res) => {
     };
     const user = userData.data?.[0] ?? ({} as Record<string, unknown>);
 
-    req.session.user = {
-      id: (user as any).user_id ?? (user as any).id ?? "",
-      username: (user as any).username ?? (user as any).name ?? "Unknown",
-      profilePic: (user as any).profile_pic ?? (user as any).profile_picture ?? null,
-    };
+    const kickId = String((user as any).user_id ?? (user as any).id ?? "");
+    const kickUsername = String((user as any).username ?? (user as any).name ?? "Unknown");
+    const profilePic: string | null = (user as any).profile_pic ?? (user as any).profile_picture ?? null;
+
+    req.session.user = { id: kickId, username: kickUsername, profilePic };
+
+    try {
+      await db
+        .insert(usersTable)
+        .values({ kickId, kickUsername, profilePic, lastSeenAt: new Date() })
+        .onConflictDoUpdate({
+          target: usersTable.kickId,
+          set: { kickUsername, profilePic, lastSeenAt: new Date() },
+        });
+    } catch (err) {
+      req.log.warn({ err }, "Failed to upsert user on login");
+    }
 
     return res.redirect("/");
   } catch (err) {
