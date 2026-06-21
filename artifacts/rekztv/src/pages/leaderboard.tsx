@@ -118,7 +118,7 @@ function PodiumCard({
 }
 
 export default function Leaderboard() {
-  const { data: entries, isLoading: loadingEntries } = useListLeaderboard();
+  const { data: entries, isLoading: loadingEntries, dataUpdatedAt } = useListLeaderboard();
   const { data: stats, isLoading: loadingStats } = useGetLeaderboardStats();
   const countdown = useCountdown(stats?.endDate);
 
@@ -176,6 +176,14 @@ export default function Leaderboard() {
               <span className="font-bold">{loadingStats ? "—" : stats?.totalEntries ?? 0}</span>
             </div>
           </div>
+
+          {/* Last updated */}
+          {!loadingEntries && dataUpdatedAt > 0 && (
+            <p className="text-xs text-muted-foreground/60">
+              Last updated:{" "}
+              {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            </p>
+          )}
 
           {/* Countdown */}
           <div
