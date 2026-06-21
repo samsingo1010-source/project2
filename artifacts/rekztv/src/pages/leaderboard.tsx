@@ -213,6 +213,9 @@ export default function Leaderboard() {
 
       {/* ── PODIUM ─────────────────────────────── */}
       <div className="container mx-auto px-4 md:px-6 mt-10">
+        <div className="flex justify-center mb-6">
+          <img src={stakeLogo} alt="Stake.com" className="h-6 opacity-60" />
+        </div>
         {loadingEntries ? (
           <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
             {[0, 1, 2].map((i) => <Skeleton key={i} className={`rounded-2xl ${i === 1 ? "h-56" : "h-44"}`} />)}
