@@ -11,7 +11,7 @@
 }
 
 @keyframes modal-in {
-  from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)); }
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); }
   to   { opacity: 1; transform: translate(-50%, -50%); }
 }
 @keyframes modal-out {
@@ -19,10 +19,10 @@
   to   { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
 }
 
-.modal-open {
+.modal-animated[data-state="open"] {
   animation: modal-in 0.22s ease-out both;
 }
-.modal-close {
+.modal-animated[data-state="closed"] {
   animation: modal-out 0.18s ease-in both;
 }
 @import "tw-animate-css";
