@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import { LogOut, User, ChevronDown } from "lucide-react";
@@ -11,12 +12,14 @@ import {
 import GalaxyBackground from "./galaxy-background";
 import CursorGlow from "./cursor-glow";
 import KickOverlay from "./kick-overlay";
+import ProfileModal from "./profile-modal";
 import { useAuth } from "@/hooks/use-auth";
 import logoSrc from "@assets/Rekz_1781970501715.png";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { user, isLoading, login, logout } = useAuth();
+  const [profileOpen, setProfileOpen] = useState(false);
 
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">
@@ -73,7 +76,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuItem className="gap-2 cursor-pointer">
+                  <DropdownMenuItem onClick={() => setProfileOpen(true)} className="gap-2 cursor-pointer">
                     <User className="w-4 h-4" />
                     Profile
                   </DropdownMenuItem>
@@ -118,6 +121,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {user && (
+        <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} user={user} />
+      )}
     </div>
   );
 }
