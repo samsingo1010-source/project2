@@ -244,6 +244,44 @@ function StatusBadge({ status }: { status: MyRedemption["status"] }) {
   );
 }
 
+function RedemptionRow({ r }: { r: MyRedemption }) {
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+  return (
+    <div className={`rounded-xl border px-4 py-3 flex items-start gap-3 ${
+      r.status === "declined" ? "border-red-500/15 bg-red-500/[0.04]" : "border-white/8 bg-white/3"
+    }`}>
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+        style={{ background: r.itemType === "money_tip" ? "rgba(245,158,11,0.1)" : "rgba(168,85,247,0.1)" }}>
+        {r.itemType === "money_tip"
+          ? <DollarSign className="w-4 h-4 text-amber-400" />
+          : <Tv2 className="w-4 h-4 text-purple-400" />}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-2 flex-wrap">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</p>
+            {r.slotName && (
+              <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
+            )}
+            <p className="text-xs text-muted-foreground mt-0.5">{fmt(r.createdAt)}</p>
+          </div>
+          <div className="flex flex-col items-end gap-1 shrink-0">
+            <StatusBadge status={r.status} />
+            <span className="flex items-center gap-1 text-xs text-primary font-semibold">
+              <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()} pts
+            </span>
+          </div>
+        </div>
+        {r.status === "declined" && (
+          <p className="text-xs text-red-400/70 mt-1.5">Points have been refunded to your account.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function PurchasesTab() {
   const [redemptions, setRedemptions] = useState<MyRedemption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -255,9 +293,6 @@ function PurchasesTab() {
       .catch(() => setRedemptions([]))
       .finally(() => setLoading(false));
   }, []);
-
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   if (loading) {
     return (
@@ -279,38 +314,38 @@ function PurchasesTab() {
     );
   }
 
+  const pending = redemptions.filter((r) => r.status === "pending");
+  const completed = redemptions.filter((r) => r.status === "completed");
+  const declined = redemptions.filter((r) => r.status === "declined");
+
   return (
-    <div className="space-y-2">
-      {redemptions.map((r) => (
-        <div key={r.id} className="rounded-xl border border-white/8 bg-white/3 px-4 py-3 flex items-start gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-            style={{ background: r.itemType === "money_tip" ? "rgba(245,158,11,0.1)" : "rgba(168,85,247,0.1)" }}>
-            {r.itemType === "money_tip"
-              ? <DollarSign className="w-4 h-4 text-amber-400" />
-              : <Tv2 className="w-4 h-4 text-purple-400" />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2 flex-wrap">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</p>
-                {r.slotName && (
-                  <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
-                )}
-                <p className="text-xs text-muted-foreground mt-0.5">{fmt(r.createdAt)}</p>
-              </div>
-              <div className="flex flex-col items-end gap-1 shrink-0">
-                <StatusBadge status={r.status} />
-                <span className="flex items-center gap-1 text-xs text-primary font-semibold">
-                  <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()} pts
-                </span>
-              </div>
-            </div>
-            {r.status === "declined" && (
-              <p className="text-xs text-red-400/70 mt-1.5">Points have been refunded to your account.</p>
-            )}
-          </div>
+    <div className="space-y-5">
+      {pending.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400/80 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5" /> Pending ({pending.length})
+          </p>
+          {pending.map((r) => <RedemptionRow key={r.id} r={r} />)}
         </div>
-      ))}
+      )}
+
+      {completed.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-green-400/80 flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5" /> Completed ({completed.length})
+          </p>
+          {completed.map((r) => <RedemptionRow key={r.id} r={r} />)}
+        </div>
+      )}
+
+      {declined.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-red-400/80 flex items-center gap-1.5">
+            <XCircle className="w-3.5 h-3.5" /> Declined ({declined.length})
+          </p>
+          {declined.map((r) => <RedemptionRow key={r.id} r={r} />)}
+        </div>
+      )}
     </div>
   );
 }

@@ -35,17 +35,21 @@ function SlotPrompt({ item, onConfirm, onCancel }: SlotPromptProps) {
   const [slotName, setSlotName] = useState("");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border border-white/12 bg-[#080c18] p-6 shadow-2xl space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <TypeBadge type={item.type} />
-            <h3 className="text-lg font-bold mt-2">{item.label}</h3>
-            <p className="text-muted-foreground text-sm mt-0.5">Which slot would you like called?</p>
-          </div>
-          <button onClick={onCancel} className="p-1.5 rounded-lg hover:bg-white/8 text-muted-foreground hover:text-foreground transition-all shrink-0">
-            <X className="w-4 h-4" />
-          </button>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/75 backdrop-blur-md">
+      {/* Close */}
+      <button
+        onClick={onCancel}
+        className="absolute top-5 right-5 p-2 rounded-xl hover:bg-white/8 text-muted-foreground hover:text-foreground transition-all"
+      >
+        <X className="w-5 h-5" />
+      </button>
+
+      {/* Content */}
+      <div className="w-full max-w-lg px-6 flex flex-col items-center gap-6 text-center">
+        <div className="space-y-2">
+          <TypeBadge type={item.type} />
+          <h2 className="text-2xl font-black mt-3">{item.label}</h2>
+          <p className="text-muted-foreground">Which slot would you like called?</p>
         </div>
 
         <input
@@ -57,18 +61,21 @@ function SlotPrompt({ item, onConfirm, onCancel }: SlotPromptProps) {
             if (e.key === "Escape") onCancel();
           }}
           placeholder="e.g. Book of Dead, Gates of Olympus…"
-          className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/12 focus:border-purple-500/50 focus:bg-purple-500/5 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all"
+          className="w-full px-5 py-4 rounded-2xl bg-white/6 border border-purple-500/30 focus:border-purple-500/70 focus:bg-purple-500/5 outline-none text-lg text-center text-foreground placeholder:text-muted-foreground/40 transition-all shadow-lg shadow-purple-900/20"
         />
 
-        <div className="flex gap-2">
-          <button onClick={onCancel}
-            className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+        <div className="flex gap-3 w-full">
+          <button
+            onClick={onCancel}
+            className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-muted-foreground font-semibold hover:bg-white/8 transition-all"
+          >
             Cancel
           </button>
           <button
             onClick={() => slotName.trim() && onConfirm(slotName.trim())}
             disabled={!slotName.trim()}
-            className="flex-1 py-2.5 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 text-sm font-semibold hover:bg-purple-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+            className="flex-1 py-3 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold hover:bg-purple-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+          >
             Redeem · {item.pointsCost.toLocaleString()} pts
           </button>
         </div>
