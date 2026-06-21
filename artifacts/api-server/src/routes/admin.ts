@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { usersTable, viewerPointsTable } from "@workspace/db/schema";
-import { or, ilike, sql, desc, asc } from "drizzle-orm";
+import { or, ilike, sql, desc, asc, eq } from "drizzle-orm";
 
 const router = Router();
 
@@ -52,6 +52,33 @@ router.get("/admin/users", async (req, res) => {
     return res.json({ users: rows, total: rows.length });
   } catch (err) {
     req.log.error({ err }, "Failed to fetch admin users");
+    return res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// Admin: set a user's points
+router.patch("/admin/users/:kickId/points", async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
+  const { kickId } = req.params;
+  const { points } = req.body as { points?: number };
+  if (points == null || !Number.isInteger(points) || points < 0) {
+    return res.status(400).json({ error: "points must be a non-negative integer" });
+  }
+  try {
+    const user = await db
+      .select({ kickUsername: usersTable.kickUsername })
+      .from(usersTable)
+      .where(eq(usersTable.kickId, kickId))
+      .limit(1);
+    if (!user[0]) return res.status(404).json({ error: "User not found" });
+    const username = user[0].kickUsername;
+    await db
+      .insert(viewerPointsTable)
+      .values({ username, points })
+      .onConflictDoUpdate({ target: viewerPointsTable.username, set: { points } });
+    return res.json({ success: true, username, points });
+  } catch (err) {
+    req.log.error({ err }, "Failed to update user points");
     return res.status(500).json({ error: "Internal error" });
   }
 });

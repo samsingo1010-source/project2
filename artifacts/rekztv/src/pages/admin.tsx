@@ -53,11 +53,36 @@ function UsersPanel() {
   const [users, setUsers] = useState<SiteUser[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [editingPoints, setEditingPoints] = useState<{ kickId: string; value: string } | null>(null);
+  const [savingPoints, setSavingPoints] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(t);
   }, [search]);
+
+  const savePoints = async () => {
+    if (!editingPoints) return;
+    const pts = parseInt(editingPoints.value, 10);
+    if (isNaN(pts) || pts < 0) return;
+    setSavingPoints(true);
+    try {
+      const res = await fetch(`/api/admin/users/${editingPoints.kickId}/points`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ points: pts }),
+      });
+      if (res.ok) {
+        setUsers((prev) =>
+          prev.map((u) => u.kickId === editingPoints.kickId ? { ...u, points: pts } : u)
+        );
+        setEditingPoints(null);
+      }
+    } catch { /* ignore */ } finally {
+      setSavingPoints(false);
+    }
+  };
 
   const fetchUsers = useCallback(async (q: string, s: UserSort) => {
     setLoading(true);
@@ -155,10 +180,44 @@ function UsersPanel() {
                       : <span className="text-muted-foreground/40 text-xs">—</span>}
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="inline-flex items-center gap-1 font-bold tabular-nums text-primary">
-                      <Coins className="w-3.5 h-3.5" />
-                      {(u.points ?? 0).toLocaleString()}
-                    </span>
+                    {editingPoints?.kickId === u.kickId ? (
+                      <div className="inline-flex items-center gap-1.5 justify-end">
+                        <input
+                          type="number"
+                          min={0}
+                          value={editingPoints.value}
+                          onChange={(e) => setEditingPoints({ kickId: u.kickId, value: e.target.value })}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") savePoints();
+                            if (e.key === "Escape") setEditingPoints(null);
+                          }}
+                          autoFocus
+                          className="w-24 px-2 py-1 rounded-md bg-white/10 border border-primary/40 text-right text-sm font-bold text-primary tabular-nums outline-none focus:border-primary/80 transition-colors"
+                        />
+                        <button
+                          onClick={savePoints}
+                          disabled={savingPoints}
+                          className="px-2 py-1 rounded-md bg-primary/20 border border-primary/30 text-primary text-xs font-semibold hover:bg-primary/30 transition-all disabled:opacity-50"
+                        >
+                          {savingPoints ? "…" : "Save"}
+                        </button>
+                        <button
+                          onClick={() => setEditingPoints(null)}
+                          className="px-2 py-1 rounded-md bg-white/5 border border-white/10 text-muted-foreground text-xs hover:bg-white/10 transition-all"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setEditingPoints({ kickId: u.kickId, value: String(u.points ?? 0) })}
+                        title="Click to edit points"
+                        className="inline-flex items-center gap-1 font-bold tabular-nums text-primary hover:text-primary/80 hover:underline underline-offset-2 transition-colors cursor-pointer"
+                      >
+                        <Coins className="w-3.5 h-3.5" />
+                        {(u.points ?? 0).toLocaleString()}
+                      </button>
+                    )}
                   </td>
                   <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{fmt(u.lastSeenAt)}</td>
                 </tr>
