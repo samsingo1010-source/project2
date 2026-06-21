@@ -41,15 +41,16 @@ function CountUp({ target, duration = 2000 }: { target: number; duration?: numbe
 const AMOUNTS = [5,10,15,20,25,30,35,40,50,60,75,100,8,12,18,22,45,55,70,90];
 
 function FloatingMoney() {
-  const particles = Array.from({ length: 16 }, (_, i) => ({
+  const particles = Array.from({ length: 18 }, (_, i) => ({
     id: i,
     amount: AMOUNTS[i % AMOUNTS.length],
-    left: `${4 + (i * 5.8) % 90}%`,
-    delay: `${(i * 0.45) % 4.5}s`,
-    duration: `${3.5 + (i * 0.25) % 2}s`,
+    left: `${4 + (i * 5.2) % 90}%`,
+    bottom: `${(i * 17) % 80}%`,
+    delay: `${(i * 0.9) % 8}s`,
+    duration: `${7 + (i * 0.55) % 4}s`,
     drift: i % 2 === 0 ? "floatUpLeft" : "floatUpRight",
-    opacity: i % 3 === 0 ? 0.5 : i % 3 === 1 ? 0.35 : 0.22,
-    fontSize: i % 3 === 0 ? "0.95rem" : i % 3 === 1 ? "0.8rem" : "0.7rem",
+    opacity: i % 3 === 0 ? 0.5 : i % 3 === 1 ? 0.32 : 0.2,
+    fontSize: i % 3 === 0 ? "0.95rem" : i % 3 === 1 ? "0.8rem" : "0.68rem",
   }));
 
   return (
@@ -57,25 +58,26 @@ function FloatingMoney() {
       <style>{`
         @keyframes floatUpLeft {
           0%   { transform: translateY(0) translateX(0); opacity: 0; }
-          8%   { opacity: 1; }
-          50%  { transform: translateY(-55%) translateX(-14px); }
-          85%  { opacity: 0.4; }
-          100% { transform: translateY(-115%) translateX(-5px); opacity: 0; }
+          10%  { opacity: 1; }
+          50%  { transform: translateY(-40%) translateX(-16px); }
+          88%  { opacity: 0.3; }
+          100% { transform: translateY(-80%) translateX(-6px); opacity: 0; }
         }
         @keyframes floatUpRight {
           0%   { transform: translateY(0) translateX(0); opacity: 0; }
-          8%   { opacity: 1; }
-          50%  { transform: translateY(-55%) translateX(14px); }
-          85%  { opacity: 0.4; }
-          100% { transform: translateY(-115%) translateX(5px); opacity: 0; }
+          10%  { opacity: 1; }
+          50%  { transform: translateY(-40%) translateX(16px); }
+          88%  { opacity: 0.3; }
+          100% { transform: translateY(-80%) translateX(6px); opacity: 0; }
         }
       `}</style>
       {particles.map((p) => (
         <span
           key={p.id}
-          className="absolute bottom-0 select-none font-black tabular-nums"
+          className="absolute select-none font-black tabular-nums"
           style={{
             left: p.left,
+            bottom: p.bottom,
             opacity: p.opacity,
             fontSize: p.fontSize,
             color: "#eab308",
