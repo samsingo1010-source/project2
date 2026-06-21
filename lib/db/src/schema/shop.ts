@@ -15,6 +15,8 @@ export const shopRedemptionsTable = pgTable("shop_redemptions", {
   shopItemId: integer("shop_item_id").notNull().references(() => shopItemsTable.id),
   kickId: text("kick_id").notNull(),
   kickUsername: text("kick_username").notNull(),
+  stakeUsername: text("stake_username"),
+  slotName: text("slot_name"),
   status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   completedAt: timestamp("completed_at", { withTimezone: true }),

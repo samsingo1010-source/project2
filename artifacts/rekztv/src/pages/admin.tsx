@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X } from "lucide-react";
+import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { SiKick } from "react-icons/si";
 
@@ -28,7 +28,9 @@ interface Redemption {
   id: number;
   kickId: string;
   kickUsername: string;
-  status: "pending" | "completed";
+  stakeUsername: string | null;
+  slotName: string | null;
+  status: "pending" | "completed" | "declined";
   createdAt: string;
   completedAt: string | null;
   itemId: number;
@@ -308,7 +310,7 @@ function ShopListingsPanel() {
 function ShopRedemptionsPanel() {
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [completing, setCompleting] = useState<number | null>(null);
+  const [acting, setActing] = useState<number | null>(null);
 
   const fetchRedemptions = useCallback(async () => {
     setLoading(true);
@@ -321,30 +323,48 @@ function ShopRedemptionsPanel() {
   useEffect(() => { fetchRedemptions(); }, [fetchRedemptions]);
 
   const markComplete = async (id: number) => {
-    setCompleting(id);
+    setActing(id);
     try {
-      await fetch(`/api/admin/shop/redemptions/${id}`, { method: "PATCH", credentials: "include" });
+      await fetch(`/api/admin/shop/redemptions/${id}/complete`, { method: "PATCH", credentials: "include" });
       fetchRedemptions();
-    } catch { /* ignore */ } finally { setCompleting(null); }
+    } catch { /* ignore */ } finally { setActing(null); }
+  };
+
+  const markDeclined = async (id: number) => {
+    if (!confirm("Decline this redemption and refund points to the user?")) return;
+    setActing(id);
+    try {
+      await fetch(`/api/admin/shop/redemptions/${id}/decline`, { method: "PATCH", credentials: "include" });
+      fetchRedemptions();
+    } catch { /* ignore */ } finally { setActing(null); }
   };
 
   const pending = redemptions.filter((r) => r.status === "pending");
   const completed = redemptions.filter((r) => r.status === "completed");
+  const declined = redemptions.filter((r) => r.status === "declined");
 
   const fmt = (iso: string) =>
     new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-  const Row = ({ r }: { r: Redemption }) => (
+  const colSpan = 7;
+
+  const PendingRow = ({ r }: { r: Redemption }) => (
     <tr className="hover:bg-white/[0.025] transition-colors">
       <td className="py-3 px-4">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-foreground">{r.kickUsername}</span>
+        <div className="space-y-0.5">
+          <p className="font-semibold text-foreground text-sm">{r.kickUsername}</p>
+          {r.stakeUsername
+            ? <p className="text-xs text-amber-400">{r.stakeUsername}</p>
+            : <p className="text-xs text-muted-foreground/40">No Stake name</p>}
         </div>
       </td>
       <td className="py-3 px-4">
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           <TypeBadge type={r.itemType} />
-          <p className="text-xs text-muted-foreground mt-1">{r.itemLabel}</p>
+          <p className="text-xs text-muted-foreground">{r.itemLabel}</p>
+          {r.slotName && (
+            <p className="text-xs font-medium text-purple-300">🎰 {r.slotName}</p>
+          )}
         </div>
       </td>
       <td className="py-3 px-4 font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</td>
@@ -355,18 +375,71 @@ function ShopRedemptionsPanel() {
       </td>
       <td className="py-3 px-4 text-muted-foreground text-xs whitespace-nowrap">{fmt(r.createdAt)}</td>
       <td className="py-3 px-4">
-        {r.status === "pending" ? (
-          <button onClick={() => markComplete(r.id)} disabled={completing === r.id}
+        <div className="flex items-center gap-2">
+          <button onClick={() => markComplete(r.id)} disabled={acting === r.id}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-semibold hover:bg-green-500/20 transition-all disabled:opacity-50">
-            {completing === r.id ? "…" : <><Check className="w-3.5 h-3.5" />Mark Done</>}
+            {acting === r.id ? "…" : <><Check className="w-3.5 h-3.5" />Done</>}
           </button>
+          <button onClick={() => markDeclined(r.id)} disabled={acting === r.id}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-semibold hover:bg-red-500/20 transition-all disabled:opacity-50">
+            {acting === r.id ? "…" : <><XCircle className="w-3.5 h-3.5" />Decline</>}
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+
+  const DoneRow = ({ r }: { r: Redemption }) => (
+    <tr className="hover:bg-white/[0.025] transition-colors">
+      <td className="py-3 px-4">
+        <div className="space-y-0.5">
+          <p className="font-semibold text-foreground text-sm">{r.kickUsername}</p>
+          {r.stakeUsername
+            ? <p className="text-xs text-amber-400">{r.stakeUsername}</p>
+            : <p className="text-xs text-muted-foreground/40">No Stake name</p>}
+        </div>
+      </td>
+      <td className="py-3 px-4">
+        <div className="space-y-1">
+          <TypeBadge type={r.itemType} />
+          <p className="text-xs text-muted-foreground">{r.itemLabel}</p>
+          {r.slotName && (
+            <p className="text-xs font-medium text-purple-300">🎰 {r.slotName}</p>
+          )}
+        </div>
+      </td>
+      <td className="py-3 px-4 font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</td>
+      <td className="py-3 px-4">
+        <span className="flex items-center gap-1 text-primary text-sm font-semibold">
+          <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()}
+        </span>
+      </td>
+      <td className="py-3 px-4 text-muted-foreground text-xs whitespace-nowrap">{fmt(r.createdAt)}</td>
+      <td className="py-3 px-4">
+        {r.status === "completed" ? (
+          <span className="flex items-center gap-1.5 text-xs text-green-400 font-medium">
+            <Check className="w-3.5 h-3.5" />Completed
+          </span>
         ) : (
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Check className="w-3.5 h-3.5 text-green-500" />Done
+          <span className="flex items-center gap-1.5 text-xs text-red-400 font-medium">
+            <XCircle className="w-3.5 h-3.5" />Declined
           </span>
         )}
       </td>
     </tr>
+  );
+
+  const TableHead = () => (
+    <thead>
+      <tr className="bg-background/50 border-b border-white/5">
+        <th className="py-3 px-4 font-semibold text-muted-foreground">User</th>
+        <th className="py-3 px-4 font-semibold text-muted-foreground">Item</th>
+        <th className="py-3 px-4 font-semibold text-muted-foreground">Value</th>
+        <th className="py-3 px-4 font-semibold text-muted-foreground">Cost</th>
+        <th className="py-3 px-4 font-semibold text-muted-foreground">Purchased</th>
+        <th className="py-3 px-4 font-semibold text-muted-foreground">Action</th>
+      </tr>
+    </thead>
   );
 
   return (
@@ -380,22 +453,13 @@ function ShopRedemptionsPanel() {
         <div className="bg-card border border-white/10 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="bg-background/50 border-b border-white/5">
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">User</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Item</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Value</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Cost</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Purchased</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Action</th>
-                </tr>
-              </thead>
+              <TableHead />
               <tbody className="divide-y divide-white/5">
                 {loading ? (
-                  <tr><td colSpan={6} className="py-8 text-center text-muted-foreground">Loading…</td></tr>
+                  <tr><td colSpan={colSpan} className="py-8 text-center text-muted-foreground">Loading…</td></tr>
                 ) : pending.length === 0 ? (
-                  <tr><td colSpan={6} className="py-8 text-center text-muted-foreground">No pending redemptions.</td></tr>
-                ) : pending.map((r) => <Row key={r.id} r={r} />)}
+                  <tr><td colSpan={colSpan} className="py-8 text-center text-muted-foreground">No pending redemptions.</td></tr>
+                ) : pending.map((r) => <PendingRow key={r.id} r={r} />)}
               </tbody>
             </table>
           </div>
@@ -412,18 +476,29 @@ function ShopRedemptionsPanel() {
           <div className="bg-card border border-white/10 rounded-xl overflow-hidden opacity-70">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="bg-background/50 border-b border-white/5">
-                    <th className="py-3 px-4 font-semibold text-muted-foreground">User</th>
-                    <th className="py-3 px-4 font-semibold text-muted-foreground">Item</th>
-                    <th className="py-3 px-4 font-semibold text-muted-foreground">Value</th>
-                    <th className="py-3 px-4 font-semibold text-muted-foreground">Cost</th>
-                    <th className="py-3 px-4 font-semibold text-muted-foreground">Purchased</th>
-                    <th className="py-3 px-4 font-semibold text-muted-foreground">Status</th>
-                  </tr>
-                </thead>
+                <TableHead />
                 <tbody className="divide-y divide-white/5">
-                  {completed.map((r) => <Row key={r.id} r={r} />)}
+                  {completed.map((r) => <DoneRow key={r.id} r={r} />)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Declined */}
+      {declined.length > 0 && (
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <XCircle className="w-4 h-4 text-red-400" />
+            <h3 className="font-semibold text-sm">Declined <span className="text-muted-foreground">({declined.length})</span></h3>
+          </div>
+          <div className="bg-card border border-white/10 rounded-xl overflow-hidden opacity-60">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <TableHead />
+                <tbody className="divide-y divide-white/5">
+                  {declined.map((r) => <DoneRow key={r.id} r={r} />)}
                 </tbody>
               </table>
             </div>

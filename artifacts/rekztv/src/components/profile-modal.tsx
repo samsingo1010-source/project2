@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SiKick } from "react-icons/si";
-import { Home, Link2, Copy, Check } from "lucide-react";
+import { Home, Link2, Copy, Check, ShoppingBag, Clock, XCircle, DollarSign, Tv2, Coins } from "lucide-react";
 import type { KickUser } from "@/hooks/use-auth";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 
@@ -14,9 +14,10 @@ interface ProfileModalProps {
 const NAV = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "connections", label: "Connections", icon: Link2 },
+  { id: "purchases", label: "Purchases", icon: ShoppingBag },
 ] as const;
 
-type Tab = "overview" | "connections";
+type Tab = "overview" | "connections" | "purchases";
 
 function Avatar({ user }: { user: KickUser }) {
   return user.profilePic ? (
@@ -169,7 +170,7 @@ function ConnectionsTab({ user }: { user: KickUser }) {
         </div>
       </div>
 
-      {/* Stake — editable, stacks on mobile */}
+      {/* Stake — editable */}
       <div className="rounded-xl border border-white/8 bg-white/3 p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
@@ -209,6 +210,111 @@ function ConnectionsTab({ user }: { user: KickUser }) {
   );
 }
 
+interface MyRedemption {
+  id: number;
+  status: "pending" | "completed" | "declined";
+  slotName: string | null;
+  stakeUsername: string | null;
+  createdAt: string;
+  itemLabel: string;
+  itemType: "money_tip" | "slot_call";
+  itemValue: string;
+  itemPointsCost: number;
+}
+
+function StatusBadge({ status }: { status: MyRedemption["status"] }) {
+  if (status === "completed") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-semibold">
+        <Check className="w-3 h-3" /> Completed
+      </span>
+    );
+  }
+  if (status === "declined") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold">
+        <XCircle className="w-3 h-3" /> Declined
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
+      <Clock className="w-3 h-3" /> Pending
+    </span>
+  );
+}
+
+function PurchasesTab() {
+  const [redemptions, setRedemptions] = useState<MyRedemption[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/shop/my-redemptions", { credentials: "include" })
+      .then((r) => r.ok ? r.json() : [])
+      .then((data) => setRedemptions(data as MyRedemption[]))
+      .catch(() => setRedemptions([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+  if (loading) {
+    return (
+      <div className="space-y-2">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-16 rounded-xl bg-white/3 border border-white/8 animate-pulse" />
+        ))}
+      </div>
+    );
+  }
+
+  if (redemptions.length === 0) {
+    return (
+      <div className="text-center py-10">
+        <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-muted-foreground/30" />
+        <p className="text-sm text-muted-foreground">No purchases yet.</p>
+        <p className="text-xs text-muted-foreground/60 mt-1">Spend your points in the shop!</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {redemptions.map((r) => (
+        <div key={r.id} className="rounded-xl border border-white/8 bg-white/3 px-4 py-3 flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+            style={{ background: r.itemType === "money_tip" ? "rgba(245,158,11,0.1)" : "rgba(168,85,247,0.1)" }}>
+            {r.itemType === "money_tip"
+              ? <DollarSign className="w-4 h-4 text-amber-400" />
+              : <Tv2 className="w-4 h-4 text-purple-400" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2 flex-wrap">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</p>
+                {r.slotName && (
+                  <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
+                )}
+                <p className="text-xs text-muted-foreground mt-0.5">{fmt(r.createdAt)}</p>
+              </div>
+              <div className="flex flex-col items-end gap-1 shrink-0">
+                <StatusBadge status={r.status} />
+                <span className="flex items-center gap-1 text-xs text-primary font-semibold">
+                  <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()} pts
+                </span>
+              </div>
+            </div>
+            {r.status === "declined" && (
+              <p className="text-xs text-red-400/70 mt-1.5">Points have been refunded to your account.</p>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function TabContent({ tab, user }: { tab: Tab; user: KickUser }) {
   const keyRef = useRef(0);
   const prevTab = useRef(tab);
@@ -220,7 +326,9 @@ function TabContent({ tab, user }: { tab: Tab; user: KickUser }) {
 
   return (
     <div key={keyRef.current} className="page-enter">
-      {tab === "overview" ? <OverviewTab user={user} /> : <ConnectionsTab user={user} />}
+      {tab === "overview" && <OverviewTab user={user} />}
+      {tab === "connections" && <ConnectionsTab user={user} />}
+      {tab === "purchases" && <PurchasesTab />}
     </div>
   );
 }
@@ -259,7 +367,7 @@ export default function ProfileModal({ open, onClose, user }: ProfileModalProps)
 
         {/* Body */}
         <div className="flex flex-col sm:flex-row flex-1 min-h-0">
-          {/* Nav — horizontal on mobile, vertical sidebar on sm+ */}
+          {/* Nav */}
           <nav className="shrink-0 border-b sm:border-b-0 sm:border-r border-white/8 p-2 sm:p-3 flex flex-row sm:flex-col gap-1 sm:w-44 overflow-x-auto">
             {NAV.map(({ id, label, icon: Icon }) => (
               <button

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { shopItemsTable, shopRedemptionsTable, viewerPointsTable } from "@workspace/db/schema";
+import { shopItemsTable, shopRedemptionsTable, viewerPointsTable, usersTable } from "@workspace/db/schema";
 import { eq, desc, sql } from "drizzle-orm";
 
 const router = Router();
@@ -33,7 +33,7 @@ router.post("/shop/redeem", async (req, res) => {
     return res.status(401).json({ error: "Not authenticated" });
   }
 
-  const { itemId } = req.body as { itemId?: number };
+  const { itemId, slotName } = req.body as { itemId?: number; slotName?: string };
   if (!itemId) return res.status(400).json({ error: "itemId required" });
 
   const kickId = String(req.session.user.id);
@@ -51,6 +51,18 @@ router.post("/shop/redeem", async (req, res) => {
     if (!item || !item.active) {
       return res.status(404).json({ error: "Item not found or unavailable" });
     }
+
+    if (item.type === "slot_call" && !slotName?.trim()) {
+      return res.status(400).json({ error: "slotName required for slot calls" });
+    }
+
+    // Fetch user's stake username
+    const userRows = await db
+      .select({ stakeUsername: usersTable.stakeUsername })
+      .from(usersTable)
+      .where(eq(usersTable.kickId, kickId))
+      .limit(1);
+    const stakeUsername = userRows[0]?.stakeUsername ?? null;
 
     // Fetch user points
     const pointRows = await db
@@ -73,12 +85,50 @@ router.post("/shop/redeem", async (req, res) => {
     // Create redemption
     const redemption = await db
       .insert(shopRedemptionsTable)
-      .values({ shopItemId: item.id, kickId, kickUsername, status: "pending" })
+      .values({
+        shopItemId: item.id,
+        kickId,
+        kickUsername,
+        stakeUsername,
+        slotName: slotName?.trim() ?? null,
+        status: "pending",
+      })
       .returning();
 
     res.json({ success: true, redemption: redemption[0], pointsSpent: item.pointsCost });
   } catch (err) {
     req.log.error({ err }, "Failed to redeem shop item");
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// Authenticated: get own redemption history
+router.get("/shop/my-redemptions", async (req, res) => {
+  if (!req.session?.user) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+  const kickId = String(req.session.user.id);
+  try {
+    const rows = await db
+      .select({
+        id: shopRedemptionsTable.id,
+        status: shopRedemptionsTable.status,
+        slotName: shopRedemptionsTable.slotName,
+        stakeUsername: shopRedemptionsTable.stakeUsername,
+        createdAt: shopRedemptionsTable.createdAt,
+        completedAt: shopRedemptionsTable.completedAt,
+        itemLabel: shopItemsTable.label,
+        itemType: shopItemsTable.type,
+        itemValue: shopItemsTable.value,
+        itemPointsCost: shopItemsTable.pointsCost,
+      })
+      .from(shopRedemptionsTable)
+      .innerJoin(shopItemsTable, eq(shopRedemptionsTable.shopItemId, shopItemsTable.id))
+      .where(eq(shopRedemptionsTable.kickId, kickId))
+      .orderBy(desc(shopRedemptionsTable.createdAt));
+    res.json(rows);
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch user redemptions");
     res.status(500).json({ error: "Internal error" });
   }
 });
@@ -169,6 +219,8 @@ router.get("/admin/shop/redemptions", async (req, res) => {
         id: shopRedemptionsTable.id,
         kickId: shopRedemptionsTable.kickId,
         kickUsername: shopRedemptionsTable.kickUsername,
+        stakeUsername: shopRedemptionsTable.stakeUsername,
+        slotName: shopRedemptionsTable.slotName,
         status: shopRedemptionsTable.status,
         createdAt: shopRedemptionsTable.createdAt,
         completedAt: shopRedemptionsTable.completedAt,
@@ -189,6 +241,67 @@ router.get("/admin/shop/redemptions", async (req, res) => {
 });
 
 // Admin: mark redemption complete
+router.patch("/admin/shop/redemptions/:id/complete", async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
+  const id = Number(req.params.id);
+  try {
+    const rows = await db
+      .update(shopRedemptionsTable)
+      .set({ status: "completed", completedAt: new Date() })
+      .where(eq(shopRedemptionsTable.id, id))
+      .returning();
+    res.json(rows[0]);
+  } catch (err) {
+    req.log.error({ err }, "Failed to complete redemption");
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// Admin: decline redemption (refund points)
+router.patch("/admin/shop/redemptions/:id/decline", async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
+  const id = Number(req.params.id);
+  try {
+    // Fetch redemption + item cost
+    const rows = await db
+      .select({
+        id: shopRedemptionsTable.id,
+        kickUsername: shopRedemptionsTable.kickUsername,
+        status: shopRedemptionsTable.status,
+        pointsCost: shopItemsTable.pointsCost,
+      })
+      .from(shopRedemptionsTable)
+      .innerJoin(shopItemsTable, eq(shopRedemptionsTable.shopItemId, shopItemsTable.id))
+      .where(eq(shopRedemptionsTable.id, id))
+      .limit(1);
+
+    const redemption = rows[0];
+    if (!redemption) return res.status(404).json({ error: "Redemption not found" });
+    if (redemption.status !== "pending") {
+      return res.status(400).json({ error: "Only pending redemptions can be declined" });
+    }
+
+    // Refund points
+    await db
+      .update(viewerPointsTable)
+      .set({ points: sql`${viewerPointsTable.points} + ${redemption.pointsCost}` })
+      .where(eq(viewerPointsTable.username, redemption.kickUsername));
+
+    // Mark declined
+    const updated = await db
+      .update(shopRedemptionsTable)
+      .set({ status: "declined", completedAt: new Date() })
+      .where(eq(shopRedemptionsTable.id, id))
+      .returning();
+
+    res.json(updated[0]);
+  } catch (err) {
+    req.log.error({ err }, "Failed to decline redemption");
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// Keep backward compat with old PATCH /admin/shop/redemptions/:id
 router.patch("/admin/shop/redemptions/:id", async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
   const id = Number(req.params.id);
