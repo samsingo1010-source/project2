@@ -1,0 +1,142 @@
+import { Router } from "express";
+import crypto from "crypto";
+
+declare module "express-session" {
+  interface SessionData {
+    kickState?: string;
+    kickCodeVerifier?: string;
+    user?: {
+      id: string | number;
+      username: string;
+      profilePic: string | null;
+    };
+  }
+}
+
+const router = Router();
+
+const KICK_CLIENT_ID = process.env.KICK_CLIENT_ID!;
+const KICK_CLIENT_SECRET = process.env.KICK_CLIENT_SECRET!;
+const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
+const KICK_TOKEN_URL = "https://id.kick.com/oauth/token";
+const KICK_USERS_URL = "https://api.kick.com/public/v1/users";
+
+function getCallbackUrl(req: import("express").Request): string {
+  const domains = process.env.REPLIT_DOMAINS?.split(",")[0];
+  if (domains) return `https://${domains}/api/auth/kick/callback`;
+  const proto = (req.headers["x-forwarded-proto"] as string) || "http";
+  const host = req.headers.host || "localhost";
+  return `${proto}://${host}/api/auth/kick/callback`;
+}
+
+function generateCodeVerifier(): string {
+  return crypto.randomBytes(32).toString("base64url");
+}
+
+function generateCodeChallenge(verifier: string): string {
+  return crypto.createHash("sha256").update(verifier).digest("base64url");
+}
+
+router.get("/auth/kick", (req, res) => {
+  const codeVerifier = generateCodeVerifier();
+  const codeChallenge = generateCodeChallenge(codeVerifier);
+  const state = crypto.randomBytes(16).toString("hex");
+
+  req.session.kickState = state;
+  req.session.kickCodeVerifier = codeVerifier;
+
+  const callbackUrl = getCallbackUrl(req);
+
+  const params = new URLSearchParams({
+    client_id: KICK_CLIENT_ID,
+    redirect_uri: callbackUrl,
+    response_type: "code",
+    scope: "user:read",
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
+  });
+
+  res.redirect(`${KICK_AUTH_URL}?${params}`);
+});
+
+router.get("/auth/kick/callback", async (req, res) => {
+  const { code, state, error } = req.query as Record<string, string>;
+
+  if (error || !code) {
+    return res.redirect("/?auth=error");
+  }
+
+  if (state !== req.session.kickState) {
+    return res.redirect("/?auth=error");
+  }
+
+  const codeVerifier = req.session.kickCodeVerifier!;
+  delete req.session.kickState;
+  delete req.session.kickCodeVerifier;
+
+  const callbackUrl = getCallbackUrl(req);
+
+  try {
+    const tokenRes = await fetch(KICK_TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: KICK_CLIENT_ID,
+        client_secret: KICK_CLIENT_SECRET,
+        redirect_uri: callbackUrl,
+        code,
+        code_verifier: codeVerifier,
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      req.log.error({ status: tokenRes.status }, "Kick token exchange failed");
+      return res.redirect("/?auth=error");
+    }
+
+    const tokenData = (await tokenRes.json()) as { access_token: string };
+    const accessToken = tokenData.access_token;
+
+    const userRes = await fetch(KICK_USERS_URL, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    if (!userRes.ok) {
+      req.log.error({ status: userRes.status }, "Kick user fetch failed");
+      return res.redirect("/?auth=error");
+    }
+
+    const userData = (await userRes.json()) as {
+      data?: Array<{ user_id?: number; username?: string; profile_pic?: string }>;
+    };
+    const user = userData.data?.[0] ?? ({} as Record<string, unknown>);
+
+    req.session.user = {
+      id: (user as any).user_id ?? (user as any).id ?? "",
+      username: (user as any).username ?? (user as any).name ?? "Unknown",
+      profilePic: (user as any).profile_pic ?? (user as any).profile_picture ?? null,
+    };
+
+    return res.redirect("/");
+  } catch (err) {
+    req.log.error({ err }, "Kick OAuth error");
+    return res.redirect("/?auth=error");
+  }
+});
+
+router.get("/auth/me", (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+  return res.json(req.session.user);
+});
+
+router.post("/auth/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.json({ success: true });
+  });
+});
+
+export default router;

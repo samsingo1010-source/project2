@@ -1,12 +1,15 @@
 import { Link, useLocation } from "wouter";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
+import { LogOut } from "lucide-react";
 import GalaxyBackground from "./galaxy-background";
 import CursorGlow from "./cursor-glow";
 import KickOverlay from "./kick-overlay";
+import { useAuth } from "@/hooks/use-auth";
 import logoSrc from "@assets/Rekz_1781970501715.png";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { user, isLoading, login, logout } = useAuth();
 
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">
@@ -14,7 +17,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <CursorGlow />
       
       <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto px-4 md:px-6 h-16 flex items-center relative">
+        <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group shrink-0">
             <img src={logoSrc} alt="rekztv" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-header" />
             <span className="hidden sm:inline font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
@@ -22,7 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <nav className="absolute left-1/2 -translate-x-1/2 flex items-center gap-6">
+          <nav className="flex items-center gap-6">
             <Link
               href="/rewards"
               className={`text-sm font-medium transition-colors hover:text-primary ${location === '/rewards' ? 'text-primary' : 'text-muted-foreground'}`}
@@ -37,7 +40,36 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </Link>
           </nav>
 
-          <div className="shrink-0 w-[120px]" />
+          <div className="shrink-0 flex items-center">
+            {!isLoading && !user && (
+              <button
+                onClick={login}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#53FC18]/10 border border-[#53FC18]/30 hover:bg-[#53FC18]/20 hover:border-[#53FC18]/60 transition-all text-sm font-semibold text-[#53FC18]"
+              >
+                <SiKick className="w-4 h-4" />
+                Login with Kick
+              </button>
+            )}
+            {!isLoading && user && (
+              <div className="flex items-center gap-2">
+                {user.profilePic ? (
+                  <img src={user.profilePic} alt={user.username} className="w-7 h-7 rounded-full object-cover border border-[#53FC18]/40" />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-[#53FC18]/20 border border-[#53FC18]/40 flex items-center justify-center">
+                    <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
+                  </div>
+                )}
+                <span className="text-sm font-medium text-foreground hidden sm:inline">{user.username}</span>
+                <button
+                  onClick={logout}
+                  className="ml-1 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
+                  title="Logout"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
