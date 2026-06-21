@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { usersTable } from "@workspace/db/schema";
-import { or, ilike, sql } from "drizzle-orm";
+import { usersTable, viewerPointsTable } from "@workspace/db/schema";
+import { or, ilike, sql, desc, asc } from "drizzle-orm";
 
 const router = Router();
 
@@ -19,19 +19,35 @@ router.get("/admin/users", async (req, res) => {
 
   try {
     const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const sort = typeof req.query.sort === "string" ? req.query.sort : "points";
 
-    const rows = search
-      ? await db
-          .select()
-          .from(usersTable)
-          .where(
-            or(
-              ilike(usersTable.kickUsername, `%${search}%`),
-              ilike(sql`coalesce(${usersTable.stakeUsername}, '')`, `%${search}%`),
-            ),
-          )
-          .orderBy(usersTable.lastSeenAt)
-      : await db.select().from(usersTable).orderBy(usersTable.lastSeenAt);
+    const pointsCol = sql<number>`coalesce(${viewerPointsTable.points}, 0)`.as("points");
+
+    const orderBy = sort === "name"
+      ? asc(usersTable.kickUsername)
+      : desc(pointsCol);
+
+    const whereClause = search
+      ? or(
+          ilike(usersTable.kickUsername, `%${search}%`),
+          ilike(sql`coalesce(${usersTable.stakeUsername}, '')`, `%${search}%`),
+        )
+      : undefined;
+
+    const rows = await db
+      .select({
+        kickId: usersTable.kickId,
+        kickUsername: usersTable.kickUsername,
+        profilePic: usersTable.profilePic,
+        stakeUsername: usersTable.stakeUsername,
+        firstSeenAt: usersTable.firstSeenAt,
+        lastSeenAt: usersTable.lastSeenAt,
+        points: pointsCol,
+      })
+      .from(usersTable)
+      .leftJoin(viewerPointsTable, ilike(viewerPointsTable.username, usersTable.kickUsername))
+      .where(whereClause)
+      .orderBy(orderBy);
 
     return res.json({ users: rows, total: rows.length });
   } catch (err) {

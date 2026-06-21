@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle } from "lucide-react";
+import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle, ArrowDownUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { SiKick } from "react-icons/si";
 
@@ -12,6 +12,7 @@ interface SiteUser {
   stakeUsername: string | null;
   firstSeenAt: string;
   lastSeenAt: string;
+  points: number;
 }
 
 interface ShopItem {
@@ -42,9 +43,12 @@ interface Redemption {
 
 // ─── Users Panel ─────────────────────────────────────────────────────────────
 
+type UserSort = "points" | "name";
+
 function UsersPanel() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [sort, setSort] = useState<UserSort>("points");
   const [users, setUsers] = useState<SiteUser[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -54,11 +58,13 @@ function UsersPanel() {
     return () => clearTimeout(t);
   }, [search]);
 
-  const fetchUsers = useCallback(async (q: string) => {
+  const fetchUsers = useCallback(async (q: string, s: UserSort) => {
     setLoading(true);
     try {
-      const params = q ? `?search=${encodeURIComponent(q)}` : "";
-      const res = await fetch(`/api/admin/users${params}`, { credentials: "include" });
+      const params = new URLSearchParams();
+      if (q) params.set("search", q);
+      params.set("sort", s);
+      const res = await fetch(`/api/admin/users?${params.toString()}`, { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as { users: SiteUser[]; total: number };
         setUsers(data.users);
@@ -69,15 +75,15 @@ function UsersPanel() {
     }
   }, []);
 
-  useEffect(() => { fetchUsers(debouncedSearch); }, [debouncedSearch, fetchUsers]);
+  useEffect(() => { fetchUsers(debouncedSearch, sort); }, [debouncedSearch, sort, fetchUsers]);
 
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="relative flex-1 min-w-48">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
             value={search}
@@ -85,6 +91,24 @@ function UsersPanel() {
             placeholder="Search Kick or Stake username…"
             className="w-full pl-9 pr-4 py-2 rounded-lg bg-white/5 border border-white/10 focus:border-primary/50 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all"
           />
+        </div>
+        <div className="flex items-center gap-1 p-1 bg-white/5 border border-white/8 rounded-lg">
+          <button
+            onClick={() => setSort("points")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+              sort === "points" ? "bg-primary/15 text-primary border border-primary/25" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Coins className="w-3.5 h-3.5" /> Points
+          </button>
+          <button
+            onClick={() => setSort("name")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+              sort === "name" ? "bg-primary/15 text-primary border border-primary/25" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <ArrowDownUp className="w-3.5 h-3.5" /> A–Z
+          </button>
         </div>
         <span className="text-sm text-muted-foreground tabular-nums shrink-0">
           {total} {total === 1 ? "user" : "users"}
@@ -98,7 +122,7 @@ function UsersPanel() {
                 <th className="py-3 px-4 font-semibold text-muted-foreground">Kick Username</th>
                 <th className="py-3 px-4 font-semibold text-muted-foreground">Kick ID</th>
                 <th className="py-3 px-4 font-semibold text-muted-foreground">Stake Username</th>
-                <th className="py-3 px-4 font-semibold text-muted-foreground whitespace-nowrap">First Seen</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground text-right whitespace-nowrap">Points</th>
                 <th className="py-3 px-4 font-semibold text-muted-foreground whitespace-nowrap">Last Seen</th>
               </tr>
             </thead>
@@ -129,7 +153,12 @@ function UsersPanel() {
                       ? <span className="text-amber-400 font-medium">{u.stakeUsername}</span>
                       : <span className="text-muted-foreground/40 text-xs">—</span>}
                   </td>
-                  <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{fmt(u.firstSeenAt)}</td>
+                  <td className="py-3 px-4 text-right">
+                    <span className="inline-flex items-center gap-1 font-bold tabular-nums text-primary">
+                      <Coins className="w-3.5 h-3.5" />
+                      {(u.points ?? 0).toLocaleString()}
+                    </span>
+                  </td>
                   <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{fmt(u.lastSeenAt)}</td>
                 </tr>
               ))}
