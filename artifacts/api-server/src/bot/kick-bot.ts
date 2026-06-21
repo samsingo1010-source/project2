@@ -1,23 +1,47 @@
 import WebSocket from "ws";
 import { db } from "@workspace/db";
-import { viewerPointsTable } from "@workspace/db/schema";
+import { viewerPointsTable, settingsTable } from "@workspace/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
-const PUSHER_KEY = process.env.KICK_PUSHER_KEY ?? "eb1d5f283081a78b932c";
+const PUSHER_KEY = process.env.KICK_PUSHER_KEY ?? "32cbd69e4b950bf97679";
 const PUSHER_HOST = process.env.KICK_WS_HOST ?? "ws-us2.pusher.com";
 
 function pusherUrl(): string {
-  return `wss://${PUSHER_HOST}/app/${PUSHER_KEY}?protocol=7&client=js&version=7.6.0&flash=false`;
+  return `wss://${PUSHER_HOST}/app/${PUSHER_KEY}?protocol=7&client=js&version=8.5.0&flash=false`;
 }
 const CHANNEL_NAME = process.env.KICK_CHANNEL ?? "rekztv";
 const POINTS_PER_INTERVAL = 10;
 const INTERVAL_MS = 5 * 60 * 1000;
+const TOKEN_REFRESH_MS = 30 * 60 * 1000;
 
 let chatroomId: number | null = null;
 let ws: WebSocket | null = null;
 let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const currentChatters = new Set<string>();
+let cachedBotToken: string | null = null;
+
+async function getBotToken(): Promise<string | null> {
+  if (cachedBotToken) return cachedBotToken;
+  const envToken = process.env.KICK_BOT_TOKEN;
+  if (envToken) {
+    cachedBotToken = envToken;
+    return envToken;
+  }
+  try {
+    const rows = await db
+      .select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, "kick_bot_token"));
+    if (rows[0]?.value) {
+      cachedBotToken = rows[0].value;
+      return cachedBotToken;
+    }
+  } catch (err) {
+    logger.warn({ err }, "Failed to fetch bot token from DB");
+  }
+  return null;
+}
 
 async function fetchChatroomId(): Promise<number> {
   const envId = process.env.KICK_CHATROOM_ID;
@@ -57,7 +81,7 @@ async function fetchChatroomId(): Promise<number> {
 }
 
 async function sendChatMessage(message: string): Promise<void> {
-  const token = process.env.KICK_BOT_TOKEN;
+  const token = await getBotToken();
   if (!token || !chatroomId) return;
   try {
     const res = await fetch(
@@ -75,6 +99,10 @@ async function sendChatMessage(message: string): Promise<void> {
     if (!res.ok) {
       const body = await res.text();
       logger.warn({ status: res.status, body }, "Failed to send chat message");
+      if (res.status === 401) {
+        cachedBotToken = null;
+        logger.warn("Bot token expired — clearing cache. Re-authorize at /api/auth/kick/bot");
+      }
     }
   } catch (err) {
     logger.warn({ err }, "Error sending chat message");
@@ -212,13 +240,15 @@ export async function startKickBot(): Promise<void> {
 
     connect();
     setInterval(awardPoints, INTERVAL_MS);
+    setInterval(() => { cachedBotToken = null; }, TOKEN_REFRESH_MS);
 
+    const token = await getBotToken();
     logger.info(
       {
         channel: CHANNEL_NAME,
         pointsPerInterval: POINTS_PER_INTERVAL,
         intervalMinutes: INTERVAL_MS / 60000,
-        chatReplies: !!process.env.KICK_BOT_TOKEN,
+        chatReplies: !!token,
       },
       "Kick bot started",
     );

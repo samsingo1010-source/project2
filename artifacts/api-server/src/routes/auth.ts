@@ -1,10 +1,15 @@
 import { Router } from "express";
 import crypto from "crypto";
+import { db } from "@workspace/db";
+import { settingsTable } from "@workspace/db/schema";
+import { eq } from "drizzle-orm";
 
 declare module "express-session" {
   interface SessionData {
     kickState?: string;
     kickCodeVerifier?: string;
+    kickBotState?: string;
+    kickBotCodeVerifier?: string;
     user?: {
       id: string | number;
       username: string;
@@ -27,6 +32,14 @@ function getCallbackUrl(req: import("express").Request): string {
   const proto = (req.headers["x-forwarded-proto"] as string) || "http";
   const host = req.headers.host || "localhost";
   return `${proto}://${host}/api/auth/kick/callback`;
+}
+
+function getBotCallbackUrl(req: import("express").Request): string {
+  const domains = process.env.REPLIT_DOMAINS?.split(",")[0];
+  if (domains) return `https://${domains}/api/auth/kick/bot/callback`;
+  const proto = (req.headers["x-forwarded-proto"] as string) || "http";
+  const host = req.headers.host || "localhost";
+  return `${proto}://${host}/api/auth/kick/bot/callback`;
 }
 
 function generateCodeVerifier(): string {
@@ -137,6 +150,119 @@ router.post("/auth/logout", (req, res) => {
   req.session.destroy(() => {
     res.json({ success: true });
   });
+});
+
+router.get("/auth/kick/bot", (req, res) => {
+  const codeVerifier = generateCodeVerifier();
+  const codeChallenge = generateCodeChallenge(codeVerifier);
+  const state = crypto.randomBytes(16).toString("hex");
+
+  req.session.kickBotState = state;
+  req.session.kickBotCodeVerifier = codeVerifier;
+
+  const callbackUrl = getBotCallbackUrl(req);
+
+  const params = new URLSearchParams({
+    client_id: KICK_CLIENT_ID,
+    redirect_uri: callbackUrl,
+    response_type: "code",
+    scope: "user:read chat:write",
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
+  });
+
+  res.redirect(`${KICK_AUTH_URL}?${params}`);
+});
+
+router.get("/auth/kick/bot/callback", async (req, res) => {
+  const { code, state, error } = req.query as Record<string, string>;
+
+  if (error || !code) {
+    return res.status(400).send("Bot auth failed: " + (error ?? "no code"));
+  }
+
+  if (state !== req.session.kickBotState) {
+    return res.status(400).send("Bot auth failed: state mismatch");
+  }
+
+  const codeVerifier = req.session.kickBotCodeVerifier!;
+  delete req.session.kickBotState;
+  delete req.session.kickBotCodeVerifier;
+
+  const callbackUrl = getBotCallbackUrl(req);
+
+  try {
+    const tokenRes = await fetch(KICK_TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: KICK_CLIENT_ID,
+        client_secret: KICK_CLIENT_SECRET,
+        redirect_uri: callbackUrl,
+        code,
+        code_verifier: codeVerifier,
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      const body = await tokenRes.text();
+      req.log.error({ status: tokenRes.status, body }, "Bot token exchange failed");
+      return res.status(500).send("Token exchange failed");
+    }
+
+    const tokenData = (await tokenRes.json()) as {
+      access_token: string;
+      refresh_token?: string;
+      expires_in?: number;
+    };
+
+    await db
+      .insert(settingsTable)
+      .values({ key: "kick_bot_token", value: tokenData.access_token })
+      .onConflictDoUpdate({
+        target: settingsTable.key,
+        set: { value: tokenData.access_token, updatedAt: new Date() },
+      });
+
+    if (tokenData.refresh_token) {
+      await db
+        .insert(settingsTable)
+        .values({ key: "kick_bot_refresh_token", value: tokenData.refresh_token })
+        .onConflictDoUpdate({
+          target: settingsTable.key,
+          set: { value: tokenData.refresh_token!, updatedAt: new Date() },
+        });
+    }
+
+    req.log.info("Bot token saved to database — chat replies enabled");
+
+    return res.send(`
+      <html><body style="font-family:sans-serif;padding:2rem;background:#111;color:#fff">
+        <h2 style="color:#10b981">✅ Bot authorized!</h2>
+        <p>The chat bot can now reply to <strong>!points</strong> commands in your Kick chat.</p>
+        <p><a href="/" style="color:#10b981">← Back to site</a></p>
+      </body></html>
+    `);
+  } catch (err) {
+    req.log.error({ err }, "Bot OAuth error");
+    return res.status(500).send("Internal error");
+  }
+});
+
+router.get("/auth/kick/bot/status", async (req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, "kick_bot_token"));
+    const hasToken = rows.length > 0;
+    const updatedAt = rows[0]?.updatedAt ?? null;
+    return res.json({ authorized: hasToken, updatedAt });
+  } catch {
+    return res.json({ authorized: false, updatedAt: null });
+  }
 });
 
 export default router;
