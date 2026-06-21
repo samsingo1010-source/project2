@@ -96,6 +96,8 @@ function PodiumCard({
       <div className={`flex flex-col items-center justify-center text-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}>
         <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? "bg-amber-400/60" : position === 2 ? "bg-slate-400/40" : "bg-orange-500/40"}`} />
 
+        <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-50 mb-3" />
+
         <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
           {position === 1 ? <Crown className="w-3 h-3" /> : null}
           {cfg.label}
@@ -213,9 +215,6 @@ export default function Leaderboard() {
 
       {/* ── PODIUM ─────────────────────────────── */}
       <div className="container mx-auto px-4 md:px-6 mt-10">
-        <div className="flex justify-center mb-6">
-          <img src={stakeLogo} alt="Stake.com" className="h-6 opacity-60" />
-        </div>
         {loadingEntries ? (
           <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
             {[0, 1, 2].map((i) => <Skeleton key={i} className={`rounded-2xl ${i === 1 ? "h-56" : "h-44"}`} />)}
