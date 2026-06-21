@@ -181,7 +181,7 @@ export default function Leaderboard() {
           {!loadingEntries && dataUpdatedAt > 0 && (
             <p className="text-xs text-muted-foreground/60">
               Last updated:{" "}
-              {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+              {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short" })}
             </p>
           )}
 
