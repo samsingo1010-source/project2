@@ -18,6 +18,7 @@ export const shopRedemptionsTable = pgTable("shop_redemptions", {
   stakeUsername: text("stake_username"),
   slotName: text("slot_name"),
   status: text("status").notNull().default("pending"),
+  payoutAmount: numeric("payout_amount", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });

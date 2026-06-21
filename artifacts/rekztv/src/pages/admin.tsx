@@ -32,6 +32,7 @@ interface Redemption {
   stakeUsername: string | null;
   slotName: string | null;
   status: "pending" | "completed" | "declined";
+  payoutAmount: string | null;
   createdAt: string;
   completedAt: string | null;
   itemId: number;
@@ -340,6 +341,8 @@ function ShopRedemptionsPanel() {
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<number | null>(null);
+  const [payoutPrompt, setPayoutPrompt] = useState<Redemption | null>(null);
+  const [payoutInput, setPayoutInput] = useState("");
 
   const fetchRedemptions = useCallback(async () => {
     setLoading(true);
@@ -351,12 +354,33 @@ function ShopRedemptionsPanel() {
 
   useEffect(() => { fetchRedemptions(); }, [fetchRedemptions]);
 
-  const markComplete = async (id: number) => {
+  const markComplete = async (id: number, payoutAmount?: string) => {
     setActing(id);
     try {
-      await fetch(`/api/admin/shop/redemptions/${id}/complete`, { method: "PATCH", credentials: "include" });
+      await fetch(`/api/admin/shop/redemptions/${id}/complete`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payoutAmount: payoutAmount ?? null }),
+      });
       fetchRedemptions();
     } catch { /* ignore */ } finally { setActing(null); }
+  };
+
+  const handleDone = (r: Redemption) => {
+    if (r.itemType === "slot_call") {
+      setPayoutInput("");
+      setPayoutPrompt(r);
+    } else {
+      void markComplete(r.id);
+    }
+  };
+
+  const confirmPayout = async () => {
+    if (!payoutPrompt) return;
+    const amt = payoutInput.trim();
+    setPayoutPrompt(null);
+    await markComplete(payoutPrompt.id, amt || undefined);
   };
 
   const markDeclined = async (id: number) => {
@@ -405,7 +429,7 @@ function ShopRedemptionsPanel() {
       <td className="py-3 px-4 text-muted-foreground text-xs whitespace-nowrap">{fmt(r.createdAt)}</td>
       <td className="py-3 px-4">
         <div className="flex items-center gap-2">
-          <button onClick={() => markComplete(r.id)} disabled={acting === r.id}
+          <button onClick={() => handleDone(r)} disabled={acting === r.id}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-semibold hover:bg-green-500/20 transition-all disabled:opacity-50">
             {acting === r.id ? "…" : <><Check className="w-3.5 h-3.5" />Done</>}
           </button>
@@ -437,7 +461,14 @@ function ShopRedemptionsPanel() {
           )}
         </div>
       </td>
-      <td className="py-3 px-4 font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</td>
+      <td className="py-3 px-4">
+        <div className="space-y-0.5">
+          <span className="font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</span>
+          {r.status === "completed" && r.payoutAmount && (
+            <p className="text-xs text-green-400 font-semibold">Paid: ${Number(r.payoutAmount).toFixed(2)}</p>
+          )}
+        </div>
+      </td>
       <td className="py-3 px-4">
         <span className="flex items-center gap-1 text-primary text-sm font-semibold">
           <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()}
@@ -472,6 +503,43 @@ function ShopRedemptionsPanel() {
   );
 
   return (
+    <>
+    {/* Payout prompt modal */}
+    {payoutPrompt && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md">
+        <div className="w-full max-w-sm mx-4 rounded-2xl border border-white/12 bg-[#0d1224] p-6 shadow-2xl space-y-4">
+          <div>
+            <p className="text-xs text-purple-300 font-semibold uppercase tracking-widest mb-1">Slot Call — {payoutPrompt.kickUsername}</p>
+            <h3 className="text-lg font-black">🎰 {payoutPrompt.slotName ?? payoutPrompt.itemLabel}</h3>
+            <p className="text-sm text-muted-foreground mt-1">How much did this slot pay out?</p>
+          </div>
+          <div className="relative">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
+            <input
+              autoFocus
+              type="number"
+              min="0"
+              step="0.01"
+              value={payoutInput}
+              onChange={(e) => setPayoutInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") void confirmPayout(); if (e.key === "Escape") setPayoutPrompt(null); }}
+              placeholder="0.00"
+              className="w-full pl-8 pr-4 py-3 rounded-xl bg-white/5 border border-white/12 focus:border-green-500/50 outline-none text-foreground placeholder:text-muted-foreground/40 transition-all"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button onClick={() => setPayoutPrompt(null)}
+              className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+              Cancel
+            </button>
+            <button onClick={() => void confirmPayout()}
+              className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-bold hover:bg-green-500/25 transition-all">
+              Confirm Done
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     <div className="space-y-6">
       {/* Pending */}
       <div>
@@ -535,6 +603,7 @@ function ShopRedemptionsPanel() {
         </div>
       )}
     </div>
+    </>
   );
 }
 

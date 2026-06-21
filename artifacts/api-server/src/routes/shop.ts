@@ -115,6 +115,7 @@ router.get("/shop/my-redemptions", async (req, res) => {
         status: shopRedemptionsTable.status,
         slotName: shopRedemptionsTable.slotName,
         stakeUsername: shopRedemptionsTable.stakeUsername,
+        payoutAmount: shopRedemptionsTable.payoutAmount,
         createdAt: shopRedemptionsTable.createdAt,
         completedAt: shopRedemptionsTable.completedAt,
         itemLabel: shopItemsTable.label,
@@ -222,6 +223,7 @@ router.get("/admin/shop/redemptions", async (req, res) => {
         stakeUsername: shopRedemptionsTable.stakeUsername,
         slotName: shopRedemptionsTable.slotName,
         status: shopRedemptionsTable.status,
+        payoutAmount: shopRedemptionsTable.payoutAmount,
         createdAt: shopRedemptionsTable.createdAt,
         completedAt: shopRedemptionsTable.completedAt,
         itemId: shopItemsTable.id,
@@ -244,10 +246,11 @@ router.get("/admin/shop/redemptions", async (req, res) => {
 router.patch("/admin/shop/redemptions/:id/complete", async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
   const id = Number(req.params.id);
+  const payoutAmount = req.body?.payoutAmount != null ? String(req.body.payoutAmount) : null;
   try {
     const rows = await db
       .update(shopRedemptionsTable)
-      .set({ status: "completed", completedAt: new Date() })
+      .set({ status: "completed", completedAt: new Date(), ...(payoutAmount ? { payoutAmount } : {}) })
       .where(eq(shopRedemptionsTable.id, id))
       .returning();
     res.json(rows[0]);

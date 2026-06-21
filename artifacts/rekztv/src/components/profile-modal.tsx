@@ -216,6 +216,7 @@ interface MyRedemption {
   status: "pending" | "completed" | "declined";
   slotName: string | null;
   stakeUsername: string | null;
+  payoutAmount: string | null;
   createdAt: string;
   itemLabel: string;
   itemType: "money_tip" | "slot_call";
@@ -265,6 +266,9 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
             <p className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</p>
             {r.slotName && (
               <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
+            )}
+            {r.status === "completed" && r.payoutAmount && (
+              <p className="text-xs text-green-400 font-semibold mt-0.5">💰 Paid out: ${Number(r.payoutAmount).toFixed(2)}</p>
             )}
             <p className="text-xs text-muted-foreground mt-0.5">{fmt(r.createdAt)}</p>
           </div>
