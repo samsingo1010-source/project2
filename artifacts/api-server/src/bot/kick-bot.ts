@@ -1,0 +1,228 @@
+import WebSocket from "ws";
+import { db } from "@workspace/db";
+import { viewerPointsTable } from "@workspace/db/schema";
+import { eq, sql } from "drizzle-orm";
+import { logger } from "../lib/logger";
+
+const PUSHER_KEY = process.env.KICK_PUSHER_KEY ?? "eb1d5f283081a78b932c";
+const PUSHER_HOST = process.env.KICK_WS_HOST ?? "ws-us2.pusher.com";
+
+function pusherUrl(): string {
+  return `wss://${PUSHER_HOST}/app/${PUSHER_KEY}?protocol=7&client=js&version=7.6.0&flash=false`;
+}
+const CHANNEL_NAME = process.env.KICK_CHANNEL ?? "rekztv";
+const POINTS_PER_INTERVAL = 10;
+const INTERVAL_MS = 5 * 60 * 1000;
+
+let chatroomId: number | null = null;
+let ws: WebSocket | null = null;
+let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
+const currentChatters = new Set<string>();
+
+async function fetchChatroomId(): Promise<number> {
+  const envId = process.env.KICK_CHATROOM_ID;
+  if (envId) {
+    const parsed = Number(envId);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+
+  const urls = [
+    `https://kick.com/api/v2/channels/${CHANNEL_NAME}`,
+    `https://kick.com/api/v1/channels/${CHANNEL_NAME}`,
+  ];
+
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+          "Accept-Language": "en-US,en;q=0.9",
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          Referer: "https://kick.com/",
+          Origin: "https://kick.com",
+        },
+      });
+      if (!res.ok) continue;
+      const data = (await res.json()) as { chatroom?: { id?: number } };
+      if (data.chatroom?.id) return data.chatroom.id;
+    } catch {
+      continue;
+    }
+  }
+
+  throw new Error(
+    "Could not fetch chatroom ID. Set KICK_CHATROOM_ID env var to bypass.",
+  );
+}
+
+async function sendChatMessage(message: string): Promise<void> {
+  const token = process.env.KICK_BOT_TOKEN;
+  if (!token || !chatroomId) return;
+  try {
+    const res = await fetch(
+      `https://kick.com/api/v2/messages/send/${chatroomId}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ content: message, type: "message" }),
+      },
+    );
+    if (!res.ok) {
+      const body = await res.text();
+      logger.warn({ status: res.status, body }, "Failed to send chat message");
+    }
+  } catch (err) {
+    logger.warn({ err }, "Error sending chat message");
+  }
+}
+
+async function handleCommand(username: string, command: string): Promise<void> {
+  if (command === "!points") {
+    const rows = await db
+      .select()
+      .from(viewerPointsTable)
+      .where(eq(viewerPointsTable.username, username))
+      .limit(1);
+    const pts = rows[0]?.points ?? 0;
+    await sendChatMessage(`@${username} you have ${pts} points! rekzPoints`);
+  }
+}
+
+async function awardPoints(): Promise<void> {
+  if (currentChatters.size === 0) return;
+  const chatters = [...currentChatters];
+  currentChatters.clear();
+
+  try {
+    for (const username of chatters) {
+      await db
+        .insert(viewerPointsTable)
+        .values({
+          username,
+          points: POINTS_PER_INTERVAL,
+          lastSeenAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: viewerPointsTable.username,
+          set: {
+            points: sql`${viewerPointsTable.points} + ${POINTS_PER_INTERVAL}`,
+            lastSeenAt: new Date(),
+          },
+        });
+    }
+    logger.info({ count: chatters.length, each: POINTS_PER_INTERVAL }, "Awarded points");
+  } catch (err) {
+    logger.error({ err }, "Failed to award points");
+  }
+}
+
+interface PusherMessage {
+  event: string;
+  data: string;
+  channel?: string;
+}
+
+interface ChatMessageData {
+  content: string;
+  sender: { username: string; id: number };
+}
+
+function connect(): void {
+  if (reconnectTimeout) {
+    clearTimeout(reconnectTimeout);
+    reconnectTimeout = null;
+  }
+
+  const url = pusherUrl();
+  logger.info({ url: url.split("?")[0] }, "Kick bot connecting");
+  ws = new WebSocket(url);
+
+  ws.on("open", () => {
+    logger.info("Kick bot WebSocket connected");
+    ws!.send(
+      JSON.stringify({
+        event: "pusher:subscribe",
+        data: { auth: "", channel: `chatrooms.${chatroomId}.v2` },
+      }),
+    );
+  });
+
+  ws.on("message", (raw) => {
+    let msg: PusherMessage;
+    try {
+      msg = JSON.parse(raw.toString()) as PusherMessage;
+    } catch {
+      return;
+    }
+
+    if (msg.event === "pusher:subscription_succeeded") {
+      logger.info({ channel: `chatrooms.${chatroomId}.v2` }, "Subscribed to Kick chatroom");
+      return;
+    }
+
+    if (msg.event === "App\\Events\\ChatMessageEvent") {
+      let data: ChatMessageData;
+      try {
+        data = JSON.parse(msg.data) as ChatMessageData;
+      } catch {
+        return;
+      }
+
+      const username = data.sender.username;
+      const content = data.content.trim();
+
+      currentChatters.add(username);
+
+      const lower = content.toLowerCase();
+      if (lower === "!points") {
+        handleCommand(username, "!points").catch((err) =>
+          logger.warn({ err }, "Failed to handle !points command"),
+        );
+      }
+    }
+  });
+
+  ws.on("close", (code, reason) => {
+    const reasonStr = reason.toString();
+    if (code === 4001) {
+      logger.error(
+        { code, reason: reasonStr },
+        "Kick bot: wrong Pusher host/key (4001). Set KICK_WS_HOST and/or KICK_PUSHER_KEY env vars with the correct values and restart.",
+      );
+    } else {
+      logger.warn({ code, reason: reasonStr }, "Kick bot WebSocket closed, reconnecting in 5s");
+      reconnectTimeout = setTimeout(connect, 5000);
+    }
+  });
+
+  ws.on("error", (err) => {
+    logger.error({ err }, "Kick bot WebSocket error");
+  });
+}
+
+export async function startKickBot(): Promise<void> {
+  try {
+    chatroomId = await fetchChatroomId();
+    logger.info({ chatroomId, channel: CHANNEL_NAME }, "Kick bot: chatroom ID fetched");
+
+    connect();
+    setInterval(awardPoints, INTERVAL_MS);
+
+    logger.info(
+      {
+        channel: CHANNEL_NAME,
+        pointsPerInterval: POINTS_PER_INTERVAL,
+        intervalMinutes: INTERVAL_MS / 60000,
+        chatReplies: !!process.env.KICK_BOT_TOKEN,
+      },
+      "Kick bot started",
+    );
+  } catch (err) {
+    logger.error({ err }, "Failed to start Kick bot — will not retry");
+  }
+}
