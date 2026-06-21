@@ -9,6 +9,7 @@ import Leaderboard from "@/pages/leaderboard";
 import Admin from "@/pages/admin";
 import Bonuses from "@/pages/bonuses";
 import PreviousResults from "@/pages/previous-results";
+import Shop from "@/pages/shop";
 import PageTransition from "@/components/page-transition";
 import { useEffect } from "react";
 
@@ -31,6 +32,7 @@ function Router() {
           <Route path="/leaderboard" component={Leaderboard} />
           <Route path="/previous-results" component={PreviousResults} />
           <Route path="/rewards" component={Bonuses} />
+          <Route path="/shop" component={Shop} />
           <Route path="/admin" component={Admin} />
           <Route component={NotFound} />
         </Switch>

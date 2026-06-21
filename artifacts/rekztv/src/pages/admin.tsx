@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Search, ShieldCheck } from "lucide-react";
+import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { SiKick } from "react-icons/si";
 
@@ -14,8 +14,33 @@ interface SiteUser {
   lastSeenAt: string;
 }
 
-export default function Admin() {
-  const { user, isLoading } = useAuth();
+interface ShopItem {
+  id: number;
+  type: "money_tip" | "slot_call";
+  label: string;
+  value: string;
+  pointsCost: number;
+  active: boolean;
+  createdAt: string;
+}
+
+interface Redemption {
+  id: number;
+  kickId: string;
+  kickUsername: string;
+  status: "pending" | "completed";
+  createdAt: string;
+  completedAt: string | null;
+  itemId: number;
+  itemLabel: string;
+  itemType: "money_tip" | "slot_call";
+  itemValue: string;
+  itemPointsCost: number;
+}
+
+// ─── Users Panel ─────────────────────────────────────────────────────────────
+
+function UsersPanel() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [users, setUsers] = useState<SiteUser[]>([]);
@@ -37,28 +62,388 @@ export default function Admin() {
         setUsers(data.users);
         setTotal(data.total);
       }
-    } catch {
-      // ignore
-    } finally {
+    } catch { /* ignore */ } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    if (user && ADMIN_USERNAMES.includes(user.username.toLowerCase())) {
-      fetchUsers(debouncedSearch);
-    }
-  }, [debouncedSearch, fetchUsers, user]);
+  useEffect(() => { fetchUsers(debouncedSearch); }, [debouncedSearch, fetchUsers]);
 
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-  if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">
-        Loading…
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search Kick or Stake username…"
+            className="w-full pl-9 pr-4 py-2 rounded-lg bg-white/5 border border-white/10 focus:border-primary/50 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all"
+          />
+        </div>
+        <span className="text-sm text-muted-foreground tabular-nums shrink-0">
+          {total} {total === 1 ? "user" : "users"}
+        </span>
       </div>
-    );
+      <div className="bg-card border border-white/10 rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-background/50 border-b border-white/5">
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Kick Username</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Kick ID</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Stake Username</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground whitespace-nowrap">First Seen</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground whitespace-nowrap">Last Seen</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {loading ? (
+                <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">Loading…</td></tr>
+              ) : users.length === 0 ? (
+                <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">
+                  {search ? "No users match your search." : "No users have signed in yet."}
+                </td></tr>
+              ) : users.map((u) => (
+                <tr key={u.kickId} className="hover:bg-white/[0.025] transition-colors">
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-2.5">
+                      {u.profilePic ? (
+                        <img src={u.profilePic} alt={u.kickUsername} className="w-7 h-7 rounded-full object-cover border border-white/10 shrink-0" />
+                      ) : (
+                        <div className="w-7 h-7 rounded-full bg-[#53FC18]/10 border border-[#53FC18]/20 flex items-center justify-center shrink-0">
+                          <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
+                        </div>
+                      )}
+                      <span className="font-semibold text-foreground">{u.kickUsername}</span>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4 font-mono text-muted-foreground text-xs">{u.kickId}</td>
+                  <td className="py-3 px-4">
+                    {u.stakeUsername
+                      ? <span className="text-amber-400 font-medium">{u.stakeUsername}</span>
+                      : <span className="text-muted-foreground/40 text-xs">—</span>}
+                  </td>
+                  <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{fmt(u.firstSeenAt)}</td>
+                  <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{fmt(u.lastSeenAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Shop Panel ───────────────────────────────────────────────────────────────
+
+function TypeBadge({ type }: { type: "money_tip" | "slot_call" }) {
+  return type === "money_tip"
+    ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold"><DollarSign className="w-3 h-3" />Money Tip</span>
+    : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold"><Tv2 className="w-3 h-3" />Slot Call</span>;
+}
+
+function ShopListingsPanel() {
+  const [items, setItems] = useState<ShopItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ type: "money_tip" as "money_tip" | "slot_call", label: "", value: "", pointsCost: "" });
+  const [saving, setSaving] = useState(false);
+
+  const fetchItems = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/shop/items", { credentials: "include" });
+      if (res.ok) setItems(await res.json());
+    } catch { /* ignore */ } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchItems(); }, [fetchItems]);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.label || !form.value || !form.pointsCost) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/shop/items", {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: form.type, label: form.label, value: Number(form.value), pointsCost: Number(form.pointsCost) }),
+      });
+      if (res.ok) {
+        setForm({ type: "money_tip", label: "", value: "", pointsCost: "" });
+        setShowForm(false);
+        fetchItems();
+      }
+    } catch { /* ignore */ } finally { setSaving(false); }
+  };
+
+  const toggleActive = async (item: ShopItem) => {
+    await fetch(`/api/admin/shop/items/${item.id}`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ active: !item.active }),
+    });
+    fetchItems();
+  };
+
+  const deleteItem = async (id: number) => {
+    if (!confirm("Delete this listing?")) return;
+    await fetch(`/api/admin/shop/items/${id}`, { method: "DELETE", credentials: "include" });
+    fetchItems();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-muted-foreground">{items.length} listing{items.length !== 1 ? "s" : ""}</span>
+        <button
+          onClick={() => setShowForm((v) => !v)}
+          className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/25 text-primary text-sm font-semibold hover:bg-primary/20 transition-all"
+        >
+          {showForm ? <><X className="w-4 h-4" />Cancel</> : <><Plus className="w-4 h-4" />Add Listing</>}
+        </button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleCreate} className="bg-white/3 border border-white/10 rounded-xl p-5 space-y-4">
+          <h3 className="font-semibold text-sm">New Listing</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2 space-y-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Type</label>
+              <div className="flex gap-2">
+                {(["money_tip", "slot_call"] as const).map((t) => (
+                  <button key={t} type="button" onClick={() => setForm((f) => ({ ...f, type: t }))}
+                    className={`flex-1 py-2 rounded-lg text-sm font-semibold border transition-all ${
+                      form.type === t ? "bg-primary/15 border-primary/40 text-primary" : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8"
+                    }`}>
+                    {t === "money_tip" ? "Money Tip" : "Slot Call"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="col-span-2 space-y-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Label</label>
+              <input value={form.label} onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))} placeholder="e.g. $5 Tip" required
+                className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 transition-all" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Value ($)</label>
+              <input value={form.value} onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))} type="number" step="0.01" min="0" placeholder="5.00" required
+                className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 transition-all" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Points Cost</label>
+              <input value={form.pointsCost} onChange={(e) => setForm((f) => ({ ...f, pointsCost: e.target.value }))} type="number" min="1" placeholder="500" required
+                className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 transition-all" />
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <button type="submit" disabled={saving}
+              className="px-4 py-2 rounded-lg bg-primary/15 border border-primary/30 text-primary font-semibold text-sm hover:bg-primary/25 transition-all disabled:opacity-50">
+              {saving ? "Adding…" : "Add Listing"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="bg-card border border-white/10 rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-background/50 border-b border-white/5">
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Type</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Label</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Value</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Cost</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Status</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {loading ? (
+                <tr><td colSpan={6} className="py-10 text-center text-muted-foreground">Loading…</td></tr>
+              ) : items.length === 0 ? (
+                <tr><td colSpan={6} className="py-10 text-center text-muted-foreground">No listings yet. Add one above.</td></tr>
+              ) : items.map((item) => (
+                <tr key={item.id} className="hover:bg-white/[0.025] transition-colors">
+                  <td className="py-3 px-4"><TypeBadge type={item.type} /></td>
+                  <td className="py-3 px-4 font-medium">{item.label}</td>
+                  <td className="py-3 px-4 text-foreground">${Number(item.value).toFixed(2)}</td>
+                  <td className="py-3 px-4">
+                    <span className="flex items-center gap-1 text-primary font-semibold">
+                      <Coins className="w-3.5 h-3.5" />{item.pointsCost.toLocaleString()}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4">
+                    <button onClick={() => toggleActive(item)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
+                        item.active ? "bg-green-500/10 border-green-500/25 text-green-400 hover:bg-green-500/20" : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10"
+                      }`}>
+                      {item.active ? "Active" : "Inactive"}
+                    </button>
+                  </td>
+                  <td className="py-3 px-4 text-right">
+                    <button onClick={() => deleteItem(item.id)}
+                      className="p-1.5 rounded-lg hover:bg-red-500/10 text-muted-foreground hover:text-red-400 transition-all">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShopRedemptionsPanel() {
+  const [redemptions, setRedemptions] = useState<Redemption[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [completing, setCompleting] = useState<number | null>(null);
+
+  const fetchRedemptions = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/shop/redemptions", { credentials: "include" });
+      if (res.ok) setRedemptions(await res.json());
+    } catch { /* ignore */ } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { fetchRedemptions(); }, [fetchRedemptions]);
+
+  const markComplete = async (id: number) => {
+    setCompleting(id);
+    try {
+      await fetch(`/api/admin/shop/redemptions/${id}`, { method: "PATCH", credentials: "include" });
+      fetchRedemptions();
+    } catch { /* ignore */ } finally { setCompleting(null); }
+  };
+
+  const pending = redemptions.filter((r) => r.status === "pending");
+  const completed = redemptions.filter((r) => r.status === "completed");
+
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+  const Row = ({ r }: { r: Redemption }) => (
+    <tr className="hover:bg-white/[0.025] transition-colors">
+      <td className="py-3 px-4">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-foreground">{r.kickUsername}</span>
+        </div>
+      </td>
+      <td className="py-3 px-4">
+        <div className="space-y-0.5">
+          <TypeBadge type={r.itemType} />
+          <p className="text-xs text-muted-foreground mt-1">{r.itemLabel}</p>
+        </div>
+      </td>
+      <td className="py-3 px-4 font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</td>
+      <td className="py-3 px-4">
+        <span className="flex items-center gap-1 text-primary text-sm font-semibold">
+          <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()}
+        </span>
+      </td>
+      <td className="py-3 px-4 text-muted-foreground text-xs whitespace-nowrap">{fmt(r.createdAt)}</td>
+      <td className="py-3 px-4">
+        {r.status === "pending" ? (
+          <button onClick={() => markComplete(r.id)} disabled={completing === r.id}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-semibold hover:bg-green-500/20 transition-all disabled:opacity-50">
+            {completing === r.id ? "…" : <><Check className="w-3.5 h-3.5" />Mark Done</>}
+          </button>
+        ) : (
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Check className="w-3.5 h-3.5 text-green-500" />Done
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Pending */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <Clock className="w-4 h-4 text-amber-400" />
+          <h3 className="font-semibold text-sm">Pending <span className="text-amber-400">({pending.length})</span></h3>
+        </div>
+        <div className="bg-card border border-white/10 rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-background/50 border-b border-white/5">
+                  <th className="py-3 px-4 font-semibold text-muted-foreground">User</th>
+                  <th className="py-3 px-4 font-semibold text-muted-foreground">Item</th>
+                  <th className="py-3 px-4 font-semibold text-muted-foreground">Value</th>
+                  <th className="py-3 px-4 font-semibold text-muted-foreground">Cost</th>
+                  <th className="py-3 px-4 font-semibold text-muted-foreground">Purchased</th>
+                  <th className="py-3 px-4 font-semibold text-muted-foreground">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {loading ? (
+                  <tr><td colSpan={6} className="py-8 text-center text-muted-foreground">Loading…</td></tr>
+                ) : pending.length === 0 ? (
+                  <tr><td colSpan={6} className="py-8 text-center text-muted-foreground">No pending redemptions.</td></tr>
+                ) : pending.map((r) => <Row key={r.id} r={r} />)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Completed */}
+      {completed.length > 0 && (
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <Check className="w-4 h-4 text-green-500" />
+            <h3 className="font-semibold text-sm">Completed <span className="text-muted-foreground">({completed.length})</span></h3>
+          </div>
+          <div className="bg-card border border-white/10 rounded-xl overflow-hidden opacity-70">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-background/50 border-b border-white/5">
+                    <th className="py-3 px-4 font-semibold text-muted-foreground">User</th>
+                    <th className="py-3 px-4 font-semibold text-muted-foreground">Item</th>
+                    <th className="py-3 px-4 font-semibold text-muted-foreground">Value</th>
+                    <th className="py-3 px-4 font-semibold text-muted-foreground">Cost</th>
+                    <th className="py-3 px-4 font-semibold text-muted-foreground">Purchased</th>
+                    <th className="py-3 px-4 font-semibold text-muted-foreground">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {completed.map((r) => <Row key={r.id} r={r} />)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main Admin Page ──────────────────────────────────────────────────────────
+
+type AdminTab = "users" | "shop-listings" | "shop-redemptions";
+
+export default function Admin() {
+  const { user, isLoading } = useAuth();
+  const [activeTab, setActiveTab] = useState<AdminTab>("shop-redemptions");
+
+  if (isLoading) {
+    return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading…</div>;
   }
 
   const isAdmin = user && ADMIN_USERNAMES.includes(user.username.toLowerCase());
@@ -75,89 +460,35 @@ export default function Admin() {
     );
   }
 
+  const tabs: { id: AdminTab; label: string }[] = [
+    { id: "shop-redemptions", label: "Redemptions" },
+    { id: "shop-listings", label: "Shop Listings" },
+    { id: "users", label: "Users" },
+  ];
+
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl">
       <div className="flex items-center gap-3 mb-8">
         <ShieldCheck className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">Admin — Users</h1>
+        <h1 className="text-2xl font-bold">Admin Panel</h1>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Kick or Stake username…"
-              className="w-full pl-9 pr-4 py-2 rounded-lg bg-white/5 border border-white/10 focus:border-primary/50 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all"
-            />
-          </div>
-          <span className="text-sm text-muted-foreground tabular-nums shrink-0">
-            {total} {total === 1 ? "user" : "users"}
-          </span>
-        </div>
-
-        <div className="bg-card border border-white/10 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="bg-background/50 border-b border-white/5">
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Kick Username</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Kick ID</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground">Stake Username</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground whitespace-nowrap">First Seen</th>
-                  <th className="py-3 px-4 font-semibold text-muted-foreground whitespace-nowrap">Last Seen</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {loading ? (
-                  <tr>
-                    <td colSpan={5} className="py-10 text-center text-muted-foreground">Loading…</td>
-                  </tr>
-                ) : users.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-10 text-center text-muted-foreground">
-                      {search ? "No users match your search." : "No users have signed in yet."}
-                    </td>
-                  </tr>
-                ) : (
-                  users.map((u) => (
-                    <tr key={u.kickId} className="hover:bg-white/[0.025] transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          {u.profilePic ? (
-                            <img
-                              src={u.profilePic}
-                              alt={u.kickUsername}
-                              className="w-7 h-7 rounded-full object-cover border border-white/10 shrink-0"
-                            />
-                          ) : (
-                            <div className="w-7 h-7 rounded-full bg-[#53FC18]/10 border border-[#53FC18]/20 flex items-center justify-center shrink-0">
-                              <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
-                            </div>
-                          )}
-                          <span className="font-semibold text-foreground">{u.kickUsername}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-muted-foreground text-xs">{u.kickId}</td>
-                      <td className="py-3 px-4">
-                        {u.stakeUsername ? (
-                          <span className="text-amber-400 font-medium">{u.stakeUsername}</span>
-                        ) : (
-                          <span className="text-muted-foreground/40 text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{fmt(u.firstSeenAt)}</td>
-                      <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{fmt(u.lastSeenAt)}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <div className="flex gap-1 p-1 bg-white/5 border border-white/8 rounded-xl w-fit mb-8">
+        {tabs.map(({ id, label }) => (
+          <button key={id} onClick={() => setActiveTab(id)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              activeTab === id
+                ? "bg-primary/15 text-primary border border-primary/25"
+                : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+            }`}>
+            {label}
+          </button>
+        ))}
       </div>
+
+      {activeTab === "users" && <UsersPanel />}
+      {activeTab === "shop-listings" && <ShopListingsPanel />}
+      {activeTab === "shop-redemptions" && <ShopRedemptionsPanel />}
     </div>
   );
 }

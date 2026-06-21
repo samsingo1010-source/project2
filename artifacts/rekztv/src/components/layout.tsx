@@ -50,6 +50,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             >
               Leaderboard
             </Link>
+            <Link
+              href="/shop"
+              className={`text-sm font-medium transition-colors hover:text-primary ${location === '/shop' ? 'text-primary' : 'text-muted-foreground'}`}
+            >
+              Shop
+            </Link>
           </nav>
 
           <div className="shrink-0 flex items-center">
