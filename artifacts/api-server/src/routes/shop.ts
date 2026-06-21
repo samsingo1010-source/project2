@@ -198,11 +198,12 @@ router.patch("/admin/shop/items/:id", async (req, res) => {
   }
 });
 
-// Admin: delete shop item
+// Admin: delete shop item (cascades through redemptions)
 router.delete("/admin/shop/items/:id", async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
   const id = Number(req.params.id);
   try {
+    await db.delete(shopRedemptionsTable).where(eq(shopRedemptionsTable.shopItemId, id));
     await db.delete(shopItemsTable).where(eq(shopItemsTable.id, id));
     res.json({ success: true });
   } catch (err) {
