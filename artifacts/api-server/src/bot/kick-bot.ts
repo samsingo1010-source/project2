@@ -202,12 +202,17 @@ function connect(): void {
   });
 
   ws.on("message", (raw) => {
+    const rawStr = raw.toString();
     let msg: PusherMessage;
     try {
-      msg = JSON.parse(raw.toString()) as PusherMessage;
+      msg = JSON.parse(rawStr) as PusherMessage;
     } catch {
+      logger.warn({ raw: rawStr.slice(0, 500) }, "WS: unparseable message");
       return;
     }
+
+    // Log every event so we can see exactly what Kick sends
+    logger.info({ event: msg.event, channel: msg.channel }, "WS: event received");
 
     if (msg.event === "pusher:subscription_succeeded") {
       logger.info({ channel: `chatrooms.${chatroomId}.v2` }, "Subscribed to Kick chatroom");
