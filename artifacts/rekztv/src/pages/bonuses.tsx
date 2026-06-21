@@ -54,7 +54,7 @@ function FloatingMoney() {
   }));
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
       <style>{`
         @keyframes floatUpLeft {
           0%   { transform: translateY(0) translateX(0); opacity: 0; }
@@ -74,11 +74,11 @@ function FloatingMoney() {
       {particles.map((p) => (
         <span
           key={p.id}
-          className="absolute select-none font-black tabular-nums"
+          className="absolute bottom-0 select-none font-black tabular-nums"
           style={{
             left: p.left,
-            bottom: p.bottom,
             opacity: p.opacity,
+            zIndex: 0,
             fontSize: p.fontSize,
             color: "#eab308",
             animation: `${p.drift} ${p.duration} ${p.delay} ease-in-out infinite`,
