@@ -83,29 +83,44 @@ async function fetchChatroomId(): Promise<number> {
 async function sendChatMessage(message: string): Promise<void> {
   const token = await getBotToken();
   if (!token || !chatroomId) return;
-  try {
-    const res = await fetch(
-      `https://kick.com/api/v2/messages/send/${chatroomId}`,
-      {
+
+  // Try official public API first, fall back to v2
+  const attempts = [
+    {
+      url: "https://api.kick.com/public/v1/chat",
+      body: JSON.stringify({ chatroom_id: chatroomId, content: message, type: "message" }),
+    },
+    {
+      url: `https://kick.com/api/v2/messages/send/${chatroomId}`,
+      body: JSON.stringify({ content: message, type: "message" }),
+    },
+  ];
+
+  for (const attempt of attempts) {
+    try {
+      const res = await fetch(attempt.url, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({ content: message, type: "message" }),
-      },
-    );
-    if (!res.ok) {
+        body: attempt.body,
+      });
+      if (res.ok) {
+        logger.info({ url: attempt.url }, "Chat message sent");
+        return;
+      }
       const body = await res.text();
-      logger.warn({ status: res.status, body }, "Failed to send chat message");
+      logger.warn({ status: res.status, body, url: attempt.url }, "Chat message attempt failed");
       if (res.status === 401) {
         cachedBotToken = null;
-        logger.warn("Bot token expired — clearing cache. Re-authorize at /api/auth/kick/bot");
+        logger.warn("Bot token expired — re-authorize at /api/auth/kick/bot");
+        return;
       }
+    } catch (err) {
+      logger.warn({ err, url: attempt.url }, "Error sending chat message");
     }
-  } catch (err) {
-    logger.warn({ err }, "Error sending chat message");
   }
 }
 
@@ -117,6 +132,12 @@ async function handleCommand(username: string, command: string): Promise<void> {
       .where(eq(viewerPointsTable.username, username))
       .limit(1);
     const pts = rows[0]?.points ?? 0;
+    const hasToken = !!(await getBotToken());
+    logger.info({ username, pts, willReply: hasToken }, "!points command received");
+    if (!hasToken) {
+      logger.warn("No bot token — cannot reply. Authorize at /api/auth/kick/bot");
+      return;
+    }
     await sendChatMessage(`@${username} you have ${pts} points! rekzPoints`);
   }
 }
