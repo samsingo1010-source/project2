@@ -1,6 +1,13 @@
 import { Link, useLocation } from "wouter";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
-import { LogOut } from "lucide-react";
+import { LogOut, User, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import GalaxyBackground from "./galaxy-background";
 import CursorGlow from "./cursor-glow";
 import KickOverlay from "./kick-overlay";
@@ -51,23 +58,32 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </button>
             )}
             {!isLoading && user && (
-              <div className="flex items-center gap-2">
-                {user.profilePic ? (
-                  <img src={user.profilePic} alt={user.username} className="w-7 h-7 rounded-full object-cover border border-[#53FC18]/40" />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-[#53FC18]/20 border border-[#53FC18]/40 flex items-center justify-center">
-                    <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
-                  </div>
-                )}
-                <span className="text-sm font-medium text-foreground hidden sm:inline">{user.username}</span>
-                <button
-                  onClick={logout}
-                  className="ml-1 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
-                  title="Logout"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-all outline-none">
+                    {user.profilePic ? (
+                      <img src={user.profilePic} alt={user.username} className="w-7 h-7 rounded-full object-cover border border-[#53FC18]/40" />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-[#53FC18]/20 border border-[#53FC18]/40 flex items-center justify-center">
+                        <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
+                      </div>
+                    )}
+                    <span className="text-sm font-medium text-foreground hidden sm:inline">{user.username}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuItem className="gap-2 cursor-pointer">
+                    <User className="w-4 h-4" />
+                    Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout} className="gap-2 cursor-pointer text-red-400 focus:text-red-400">
+                    <LogOut className="w-4 h-4" />
+                    Log Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         </div>
