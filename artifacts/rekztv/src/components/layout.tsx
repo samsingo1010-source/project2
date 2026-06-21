@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { motion } from "framer-motion";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import { LogOut, User, ChevronDown } from "lucide-react";
 import {
@@ -38,24 +39,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           <nav className="flex items-center gap-6">
-            <Link
-              href="/rewards"
-              className={`text-sm font-medium transition-colors hover:text-primary ${location === '/rewards' ? 'text-primary' : 'text-muted-foreground'}`}
-            >
-              Rewards
-            </Link>
-            <Link 
-              href="/leaderboard" 
-              className={`text-sm font-medium transition-colors hover:text-primary ${location === '/leaderboard' ? 'text-primary' : 'text-muted-foreground'}`}
-            >
-              Leaderboard
-            </Link>
-            <Link
-              href="/shop"
-              className={`text-sm font-medium transition-colors hover:text-primary ${location === '/shop' ? 'text-primary' : 'text-muted-foreground'}`}
-            >
-              Shop
-            </Link>
+            {[
+              { href: "/rewards", label: "Rewards", active: location === "/rewards" },
+              { href: "/leaderboard", label: "Leaderboard", active: location === "/leaderboard" || location === "/previous-results" },
+              { href: "/shop", label: "Shop", active: location === "/shop" },
+            ].map(({ href, label, active }) => (
+              <Link
+                key={href}
+                href={href}
+                className={`relative pb-0.5 text-sm font-medium transition-colors hover:text-primary ${active ? "text-primary" : "text-muted-foreground"}`}
+              >
+                {label}
+                {active && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className="absolute inset-x-0 -bottom-[3px] h-[2px] rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link>
+            ))}
           </nav>
 
           <div className="shrink-0 flex items-center">
