@@ -29,7 +29,7 @@ export default function Home() {
     <div className="w-full">
 
       {/* ── HERO ─────────────────────────────────────────── */}
-      <section className="relative pt-20 pb-28 md:pt-28 md:pb-36 overflow-hidden">
+      <section className="relative pt-20 pb-12 md:pt-28 md:pb-16 overflow-hidden">
         <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">
 
           {/* headline */}
