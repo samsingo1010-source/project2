@@ -42,6 +42,7 @@ const PODIUM_CONFIG = {
     badgeBg: "bg-amber-500/20 border-amber-500/40",
     badgeText: "text-amber-300",
     height: "pt-14",
+    order: "order-1 md:order-2",
   },
   2: {
     label: "2nd Place",
@@ -54,6 +55,7 @@ const PODIUM_CONFIG = {
     badgeBg: "bg-slate-400/15 border-slate-400/30",
     badgeText: "text-slate-300",
     height: "pt-10",
+    order: "order-2 md:order-1",
   },
   3: {
     label: "3rd Place",
@@ -66,6 +68,7 @@ const PODIUM_CONFIG = {
     badgeBg: "bg-orange-600/15 border-orange-600/30",
     badgeText: "text-orange-300",
     height: "pt-10",
+    order: "order-3 md:order-3",
   },
 } as const;
 
@@ -84,7 +87,7 @@ function PodiumCard({
 }) {
   const cfg = PODIUM_CONFIG[position];
   return (
-    <div className="relative pt-6" data-testid={`card-podium-${position}`}>
+    <div className={`relative pt-6 ${cfg.order}`} data-testid={`card-podium-${position}`}>
       {/* Overlapping trophy icon */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full bg-card border border-white/10 shadow-lg">
         {TROPHY_ICONS[position]}
