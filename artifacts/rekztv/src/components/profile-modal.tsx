@@ -334,7 +334,12 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
                 {r.kenoVolatility} volatility
               </p>
             )}
-            {r.status === "completed" && r.payoutAmount && (
+            {r.status === "completed" && r.payoutAmount !== null && r.itemType === "bj_hand" && (
+              Number(r.payoutAmount) >= 1
+                ? <p className="text-xs text-green-400 font-bold mt-0.5">🃏 Won!</p>
+                : <p className="text-xs text-red-400 font-semibold mt-0.5">🃏 Lost</p>
+            )}
+            {r.status === "completed" && r.payoutAmount && r.itemType !== "bj_hand" && (
               <p className="text-xs text-green-400 font-semibold mt-0.5">💰 Paid out: ${Number(r.payoutAmount).toFixed(2)}</p>
             )}
             <p className="text-xs text-muted-foreground mt-0.5">{fmt(r.createdAt)}</p>

@@ -550,7 +550,7 @@ function ShopRedemptionsPanel() {
   };
 
   const handleDone = (r: Redemption) => {
-    if (r.itemType === "slot_call") {
+    if (r.itemType === "slot_call" || r.itemType === "keno_call" || r.itemType === "bj_hand") {
       setPayoutInput("");
       setPayoutPrompt(r);
     } else {
@@ -558,11 +558,18 @@ function ShopRedemptionsPanel() {
     }
   };
 
-  const confirmPayout = async () => {
+  const confirmPayout = async (bjResult?: "won" | "lost") => {
     if (!payoutPrompt) return;
-    const amt = payoutInput.trim();
+    const type = payoutPrompt.itemType;
+    let payoutValue: string | undefined;
+    if (type === "bj_hand") {
+      payoutValue = bjResult === "won" ? "1" : "0";
+    } else {
+      const amt = payoutInput.trim();
+      payoutValue = amt || undefined;
+    }
     setPayoutPrompt(null);
-    await markComplete(payoutPrompt.id, amt || undefined);
+    await markComplete(payoutPrompt.id, payoutValue);
   };
 
   const markDeclined = async (id: number) => {
@@ -680,7 +687,12 @@ function ShopRedemptionsPanel() {
       <td className="py-3 px-4">
         <div className="space-y-0.5">
           <span className="font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</span>
-          {r.status === "completed" && r.payoutAmount && (
+          {r.status === "completed" && r.payoutAmount !== null && r.itemType === "bj_hand" && (
+            Number(r.payoutAmount) >= 1
+              ? <p className="text-xs text-green-400 font-bold">Won ✓</p>
+              : <p className="text-xs text-red-400 font-bold">Lost ✗</p>
+          )}
+          {r.status === "completed" && r.payoutAmount && r.itemType !== "bj_hand" && (
             <p className="text-xs text-green-400 font-semibold">Paid: ${Number(r.payoutAmount).toFixed(2)}</p>
           )}
         </div>
@@ -720,39 +732,98 @@ function ShopRedemptionsPanel() {
 
   return (
     <>
-    {/* Payout prompt modal */}
+    {/* Completion prompt modal */}
     {payoutPrompt && (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md">
         <div className="w-full max-w-sm mx-4 rounded-2xl border border-white/12 bg-[#0d1224] p-6 shadow-2xl space-y-4">
-          <div>
-            <p className="text-xs text-purple-300 font-semibold uppercase tracking-widest mb-1">Slot Call — {payoutPrompt.kickUsername}</p>
-            <h3 className="text-lg font-black">🎰 {payoutPrompt.slotName ?? payoutPrompt.itemLabel}</h3>
-            <p className="text-sm text-muted-foreground mt-1">How much did this slot pay out?</p>
-          </div>
-          <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
-            <input
-              autoFocus
-              type="number"
-              min="0"
-              step="0.01"
-              value={payoutInput}
-              onChange={(e) => setPayoutInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") void confirmPayout(); if (e.key === "Escape") setPayoutPrompt(null); }}
-              placeholder="0.00"
-              className="w-full pl-8 pr-4 py-3 rounded-xl bg-white/5 border border-white/12 focus:border-green-500/50 outline-none text-foreground placeholder:text-muted-foreground/40 transition-all"
-            />
-          </div>
-          <div className="flex gap-2">
-            <button onClick={() => setPayoutPrompt(null)}
-              className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
-              Cancel
-            </button>
-            <button onClick={() => void confirmPayout()}
-              className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-bold hover:bg-green-500/25 transition-all">
-              Confirm Done
-            </button>
-          </div>
+
+          {/* ── BJ Hand ── */}
+          {payoutPrompt.itemType === "bj_hand" && (
+            <>
+              <div>
+                <p className="text-xs text-red-400 font-semibold uppercase tracking-widest mb-1">BJ Hand — {payoutPrompt.kickUsername}</p>
+                <h3 className="text-lg font-black">🃏 {payoutPrompt.itemLabel}</h3>
+                <p className="text-sm text-muted-foreground mt-1">Did the hand win or lose?</p>
+              </div>
+              <div className="flex gap-3">
+                <button onClick={() => setPayoutPrompt(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+                  Cancel
+                </button>
+                <button onClick={() => void confirmPayout("lost")}
+                  className="flex-1 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-sm font-bold hover:bg-red-500/25 transition-all">
+                  Lost ✗
+                </button>
+                <button onClick={() => void confirmPayout("won")}
+                  className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-bold hover:bg-green-500/25 transition-all">
+                  Won ✓
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* ── Keno Call ── */}
+          {payoutPrompt.itemType === "keno_call" && (
+            <>
+              <div>
+                <p className="text-xs text-cyan-400 font-semibold uppercase tracking-widest mb-1">Keno Call — {payoutPrompt.kickUsername}</p>
+                <h3 className="text-lg font-black">🎱 {payoutPrompt.itemLabel}</h3>
+                <p className="text-sm text-muted-foreground mt-1">How much profit was made / tipped?</p>
+              </div>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
+                <input
+                  autoFocus type="number" min="0" step="0.01"
+                  value={payoutInput} onChange={(e) => setPayoutInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") void confirmPayout(); if (e.key === "Escape") setPayoutPrompt(null); }}
+                  placeholder="0.00"
+                  className="w-full pl-8 pr-4 py-3 rounded-xl bg-white/5 border border-white/12 focus:border-cyan-500/50 outline-none text-foreground placeholder:text-muted-foreground/40 transition-all"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => setPayoutPrompt(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+                  Cancel
+                </button>
+                <button onClick={() => void confirmPayout()}
+                  className="flex-1 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-sm font-bold hover:bg-cyan-500/25 transition-all">
+                  Confirm Done
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* ── Slot Call ── */}
+          {payoutPrompt.itemType === "slot_call" && (
+            <>
+              <div>
+                <p className="text-xs text-purple-300 font-semibold uppercase tracking-widest mb-1">Slot Call — {payoutPrompt.kickUsername}</p>
+                <h3 className="text-lg font-black">🎰 {payoutPrompt.slotName ?? payoutPrompt.itemLabel}</h3>
+                <p className="text-sm text-muted-foreground mt-1">How much did this slot pay out?</p>
+              </div>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
+                <input
+                  autoFocus type="number" min="0" step="0.01"
+                  value={payoutInput} onChange={(e) => setPayoutInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") void confirmPayout(); if (e.key === "Escape") setPayoutPrompt(null); }}
+                  placeholder="0.00"
+                  className="w-full pl-8 pr-4 py-3 rounded-xl bg-white/5 border border-white/12 focus:border-green-500/50 outline-none text-foreground placeholder:text-muted-foreground/40 transition-all"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => setPayoutPrompt(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+                  Cancel
+                </button>
+                <button onClick={() => void confirmPayout()}
+                  className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-bold hover:bg-green-500/25 transition-all">
+                  Confirm Done
+                </button>
+              </div>
+            </>
+          )}
+
         </div>
       </div>
     )}
