@@ -38,7 +38,7 @@ const bonuses = [
   {
     icon: CalendarDays,
     title: "Double Weekly Bonuses",
-    description: "Your weekly Stake bonuses, doubled.",
+    description: "Your weekly Stake bonuses, doubled. $500 max cap.",
     badge: "2×",
     badgeClass: "bg-primary/20 text-primary border border-primary/30",
     iconBg: "bg-primary/10 border border-primary/20",
@@ -47,7 +47,7 @@ const bonuses = [
   {
     icon: Calendar,
     title: "Double Monthly Bonuses",
-    description: "Every monthly bonus Stake sends you, doubled.",
+    description: "Every monthly bonus Stake sends you, doubled. $500 max cap.",
     badge: "2×",
     badgeClass: "bg-primary/20 text-primary border border-primary/30",
     iconBg: "bg-primary/10 border border-primary/20",
