@@ -17,6 +17,8 @@ export const shopRedemptionsTable = pgTable("shop_redemptions", {
   kickUsername: text("kick_username").notNull(),
   stakeUsername: text("stake_username"),
   slotName: text("slot_name"),
+  kenoNumbers: text("keno_numbers"),
+  kenoVolatility: text("keno_volatility"),
   status: text("status").notNull().default("pending"),
   payoutAmount: numeric("payout_amount", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

@@ -34,9 +34,11 @@ interface SiteUser {
   points: number;
 }
 
+type ItemType = "money_tip" | "slot_call" | "bj_hand" | "keno_call";
+
 interface ShopItem {
   id: number;
-  type: "money_tip" | "slot_call";
+  type: ItemType;
   label: string;
   value: string;
   pointsCost: number;
@@ -50,13 +52,15 @@ interface Redemption {
   kickUsername: string;
   stakeUsername: string | null;
   slotName: string | null;
+  kenoNumbers: string | null;
+  kenoVolatility: string | null;
   status: "pending" | "completed" | "declined";
   payoutAmount: string | null;
   createdAt: string;
   completedAt: string | null;
   itemId: number;
   itemLabel: string;
-  itemType: "money_tip" | "slot_call";
+  itemType: ItemType;
   itemValue: string;
   itemPointsCost: number;
 }
@@ -329,17 +333,18 @@ function UsersPanel() {
 
 // ─── Shop Panel ───────────────────────────────────────────────────────────────
 
-function TypeBadge({ type }: { type: "money_tip" | "slot_call" }) {
-  return type === "money_tip"
-    ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold"><DollarSign className="w-3 h-3" />Money Tip</span>
-    : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold"><Tv2 className="w-3 h-3" />Slot Call</span>;
+function TypeBadge({ type }: { type: ItemType }) {
+  if (type === "money_tip") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold"><DollarSign className="w-3 h-3" />Money Tip</span>;
+  if (type === "bj_hand") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold">🃏 BJ Hand</span>;
+  if (type === "keno_call") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold">🎱 Keno Call</span>;
+  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold"><Tv2 className="w-3 h-3" />Slot Call</span>;
 }
 
 function ShopListingsPanel() {
   const [items, setItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ type: "money_tip" as "money_tip" | "slot_call", label: "", value: "", pointsCost: "" });
+  const [form, setForm] = useState({ type: "money_tip" as ItemType, label: "", value: "", pointsCost: "" });
   const [saving, setSaving] = useState(false);
 
   const fetchItems = useCallback(async () => {
@@ -405,13 +410,18 @@ function ShopListingsPanel() {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2 space-y-1.5">
               <label className="text-xs text-muted-foreground font-medium">Type</label>
-              <div className="flex gap-2">
-                {(["money_tip", "slot_call"] as const).map((t) => (
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  ["money_tip", "Money Tip"],
+                  ["slot_call", "Slot Call"],
+                  ["bj_hand", "BJ Hand"],
+                  ["keno_call", "Keno Call"],
+                ] as const).map(([t, label]) => (
                   <button key={t} type="button" onClick={() => setForm((f) => ({ ...f, type: t }))}
-                    className={`flex-1 py-2 rounded-lg text-sm font-semibold border transition-all ${
+                    className={`py-2 rounded-lg text-sm font-semibold border transition-all ${
                       form.type === t ? "bg-primary/15 border-primary/40 text-primary" : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8"
                     }`}>
-                    {t === "money_tip" ? "Money Tip" : "Slot Call"}
+                    {label}
                   </button>
                 ))}
               </div>
@@ -577,6 +587,23 @@ function ShopRedemptionsPanel() {
           {r.slotName && (
             <CopyText text={r.slotName} className="text-xs font-medium text-purple-300" />
           )}
+          {r.kenoNumbers && (() => {
+            const nums: number[] = JSON.parse(r.kenoNumbers);
+            return (
+              <div className="flex flex-wrap gap-0.5 mt-1">
+                {nums.map((n) => (
+                  <span key={n} className="w-5 h-5 rounded flex items-center justify-center bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tabular-nums">{n}</span>
+                ))}
+                {r.kenoVolatility && (
+                  <span className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    r.kenoVolatility === "high" ? "bg-red-500/15 text-red-400" :
+                    r.kenoVolatility === "medium" ? "bg-amber-500/15 text-amber-400" :
+                    "bg-green-500/15 text-green-400"
+                  }`}>{r.kenoVolatility}</span>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </td>
       <td className="py-3 px-4 font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</td>
@@ -618,6 +645,23 @@ function ShopRedemptionsPanel() {
           {r.slotName && (
             <CopyText text={r.slotName} className="text-xs font-medium text-purple-300" />
           )}
+          {r.kenoNumbers && (() => {
+            const nums: number[] = JSON.parse(r.kenoNumbers);
+            return (
+              <div className="flex flex-wrap gap-0.5 mt-1">
+                {nums.map((n) => (
+                  <span key={n} className="w-5 h-5 rounded flex items-center justify-center bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tabular-nums">{n}</span>
+                ))}
+                {r.kenoVolatility && (
+                  <span className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    r.kenoVolatility === "high" ? "bg-red-500/15 text-red-400" :
+                    r.kenoVolatility === "medium" ? "bg-amber-500/15 text-amber-400" :
+                    "bg-green-500/15 text-green-400"
+                  }`}>{r.kenoVolatility}</span>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </td>
       <td className="py-3 px-4">

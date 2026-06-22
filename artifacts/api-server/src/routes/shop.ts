@@ -33,7 +33,12 @@ router.post("/shop/redeem", async (req, res) => {
     return res.status(401).json({ error: "Not authenticated" });
   }
 
-  const { itemId, slotName } = req.body as { itemId?: number; slotName?: string };
+  const { itemId, slotName, kenoNumbers, kenoVolatility } = req.body as {
+    itemId?: number;
+    slotName?: string;
+    kenoNumbers?: number[];
+    kenoVolatility?: string;
+  };
   if (!itemId) return res.status(400).json({ error: "itemId required" });
 
   const kickId = String(req.session.user.id);
@@ -54,6 +59,18 @@ router.post("/shop/redeem", async (req, res) => {
 
     if (item.type === "slot_call" && !slotName?.trim()) {
       return res.status(400).json({ error: "slotName required for slot calls" });
+    }
+
+    if (item.type === "keno_call") {
+      if (!Array.isArray(kenoNumbers) || kenoNumbers.length < 3 || kenoNumbers.length > 10) {
+        return res.status(400).json({ error: "Pick between 3 and 10 keno numbers" });
+      }
+      if (!kenoNumbers.every((n) => Number.isInteger(n) && n >= 1 && n <= 40)) {
+        return res.status(400).json({ error: "Keno numbers must be integers between 1 and 40" });
+      }
+      if (!["low", "medium", "high"].includes(kenoVolatility ?? "")) {
+        return res.status(400).json({ error: "kenoVolatility must be low, medium, or high" });
+      }
     }
 
     // Fetch user's stake username
@@ -95,6 +112,8 @@ router.post("/shop/redeem", async (req, res) => {
         kickUsername,
         stakeUsername,
         slotName: slotName?.trim() ?? null,
+        kenoNumbers: kenoNumbers ? JSON.stringify(kenoNumbers.sort((a, b) => a - b)) : null,
+        kenoVolatility: kenoVolatility ?? null,
         status: "pending",
       })
       .returning();
@@ -118,6 +137,8 @@ router.get("/shop/my-redemptions", async (req, res) => {
         id: shopRedemptionsTable.id,
         status: shopRedemptionsTable.status,
         slotName: shopRedemptionsTable.slotName,
+        kenoNumbers: shopRedemptionsTable.kenoNumbers,
+        kenoVolatility: shopRedemptionsTable.kenoVolatility,
         stakeUsername: shopRedemptionsTable.stakeUsername,
         payoutAmount: shopRedemptionsTable.payoutAmount,
         createdAt: shopRedemptionsTable.createdAt,
@@ -162,8 +183,8 @@ router.post("/admin/shop/items", async (req, res) => {
   if (!type || !label || value == null || pointsCost == null) {
     return res.status(400).json({ error: "type, label, value, pointsCost required" });
   }
-  if (!["money_tip", "slot_call"].includes(type)) {
-    return res.status(400).json({ error: "type must be money_tip or slot_call" });
+  if (!["money_tip", "slot_call", "bj_hand", "keno_call"].includes(type)) {
+    return res.status(400).json({ error: "type must be money_tip, slot_call, bj_hand, or keno_call" });
   }
   try {
     const rows = await db
@@ -227,6 +248,8 @@ router.get("/admin/shop/redemptions", async (req, res) => {
         kickUsername: shopRedemptionsTable.kickUsername,
         stakeUsername: shopRedemptionsTable.stakeUsername,
         slotName: shopRedemptionsTable.slotName,
+        kenoNumbers: shopRedemptionsTable.kenoNumbers,
+        kenoVolatility: shopRedemptionsTable.kenoVolatility,
         status: shopRedemptionsTable.status,
         payoutAmount: shopRedemptionsTable.payoutAmount,
         createdAt: shopRedemptionsTable.createdAt,

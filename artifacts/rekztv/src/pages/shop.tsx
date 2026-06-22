@@ -4,21 +4,34 @@ import { SiKick } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
 
+type ItemType = "money_tip" | "slot_call" | "bj_hand" | "keno_call";
+
 interface ShopItem {
   id: number;
-  type: "money_tip" | "slot_call";
+  type: ItemType;
   label: string;
   value: string;
   pointsCost: number;
   active: boolean;
 }
 
-function TypeBadge({ type }: { type: ShopItem["type"] }) {
-  return type === "money_tip" ? (
+function TypeBadge({ type }: { type: ItemType }) {
+  if (type === "money_tip") return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
       <DollarSign className="w-3 h-3" /> Money Tip
     </span>
-  ) : (
+  );
+  if (type === "bj_hand") return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold">
+      🃏 BJ Hand
+    </span>
+  );
+  if (type === "keno_call") return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold">
+      🎱 Keno Call
+    </span>
+  );
+  return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">
       <Tv2 className="w-3 h-3" /> Slot Call
     </span>
@@ -36,22 +49,15 @@ function SlotPrompt({ item, onConfirm, onCancel }: SlotPromptProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/75 backdrop-blur-md">
-      {/* Close */}
-      <button
-        onClick={onCancel}
-        className="absolute top-5 right-5 p-2 rounded-xl hover:bg-white/8 text-muted-foreground hover:text-foreground transition-all"
-      >
+      <button onClick={onCancel} className="absolute top-5 right-5 p-2 rounded-xl hover:bg-white/8 text-muted-foreground hover:text-foreground transition-all">
         <X className="w-5 h-5" />
       </button>
-
-      {/* Content */}
       <div className="w-full max-w-lg px-6 flex flex-col items-center gap-6 text-center">
         <div className="space-y-2">
           <TypeBadge type={item.type} />
           <h2 className="text-2xl font-black mt-3">{item.label}</h2>
           <p className="text-muted-foreground">Which slot would you like called?</p>
         </div>
-
         <input
           autoFocus
           value={slotName}
@@ -63,12 +69,8 @@ function SlotPrompt({ item, onConfirm, onCancel }: SlotPromptProps) {
           placeholder="e.g. Book of Dead, Gates of Olympus…"
           className="w-full px-5 py-4 rounded-2xl bg-white/6 border border-purple-500/30 focus:border-purple-500/70 focus:bg-purple-500/5 outline-none text-lg text-center text-foreground placeholder:text-muted-foreground/40 transition-all shadow-lg shadow-purple-900/20"
         />
-
         <div className="flex gap-3 w-full">
-          <button
-            onClick={onCancel}
-            className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-muted-foreground font-semibold hover:bg-white/8 transition-all"
-          >
+          <button onClick={onCancel} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-muted-foreground font-semibold hover:bg-white/8 transition-all">
             Cancel
           </button>
           <button
@@ -77,6 +79,126 @@ function SlotPrompt({ item, onConfirm, onCancel }: SlotPromptProps) {
             className="flex-1 py-3 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold hover:bg-purple-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Redeem · {item.pointsCost.toLocaleString()} pts
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const VOLATILITY_OPTIONS = [
+  { value: "low", label: "Low", desc: "Safer, smaller swings", color: "green" },
+  { value: "medium", label: "Medium", desc: "Balanced risk", color: "amber" },
+  { value: "high", label: "High", desc: "Extreme variance", color: "red" },
+] as const;
+
+interface KenoPromptProps {
+  item: ShopItem;
+  onConfirm: (numbers: number[], volatility: string) => void;
+  onCancel: () => void;
+}
+
+function KenoPrompt({ item, onConfirm, onCancel }: KenoPromptProps) {
+  const [selected, setSelected] = useState<number[]>([]);
+  const [volatility, setVolatility] = useState<"low" | "medium" | "high" | "">("");
+
+  const toggle = (n: number) => {
+    setSelected((prev) =>
+      prev.includes(n)
+        ? prev.filter((x) => x !== n)
+        : prev.length < 10
+          ? [...prev, n]
+          : prev
+    );
+  };
+
+  const canConfirm = selected.length >= 3 && selected.length <= 10 && volatility !== "";
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md overflow-y-auto py-6">
+      <button onClick={onCancel} className="absolute top-5 right-5 p-2 rounded-xl hover:bg-white/8 text-muted-foreground hover:text-foreground transition-all">
+        <X className="w-5 h-5" />
+      </button>
+
+      <div className="w-full max-w-lg px-6 flex flex-col items-center gap-6">
+        <div className="text-center space-y-2">
+          <TypeBadge type={item.type} />
+          <h2 className="text-2xl font-black mt-3">{item.label}</h2>
+          <p className="text-muted-foreground text-sm">
+            Pick <span className="text-cyan-400 font-bold">3–10 numbers</span> from 1–40
+          </p>
+          <div className={`text-xs font-semibold transition-colors ${
+            selected.length < 3 ? "text-muted-foreground/50" :
+            selected.length <= 10 ? "text-cyan-400" : "text-red-400"
+          }`}>
+            {selected.length} selected {selected.length > 0 && `· ${selected.slice().sort((a,b)=>a-b).join(", ")}`}
+          </div>
+        </div>
+
+        {/* Number grid */}
+        <div className="grid grid-cols-8 gap-1.5 w-full">
+          {Array.from({ length: 40 }, (_, i) => i + 1).map((n) => {
+            const isSelected = selected.includes(n);
+            const isDisabled = !isSelected && selected.length >= 10;
+            return (
+              <button
+                key={n}
+                onClick={() => !isDisabled && toggle(n)}
+                disabled={isDisabled}
+                className={`aspect-square rounded-lg text-sm font-bold tabular-nums transition-all ${
+                  isSelected
+                    ? "bg-cyan-500/30 border-2 border-cyan-400 text-cyan-300 scale-105"
+                    : isDisabled
+                      ? "bg-white/3 border border-white/5 text-muted-foreground/20 cursor-not-allowed"
+                      : "bg-white/5 border border-white/10 text-muted-foreground hover:bg-cyan-500/10 hover:border-cyan-500/40 hover:text-cyan-300"
+                }`}
+              >
+                {n}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Volatility selector */}
+        <div className="w-full space-y-2">
+          <p className="text-sm font-semibold text-center text-muted-foreground">Choose volatility</p>
+          <div className="grid grid-cols-3 gap-2">
+            {VOLATILITY_OPTIONS.map(({ value, label, desc, color }) => (
+              <button
+                key={value}
+                onClick={() => setVolatility(value)}
+                className={`flex flex-col items-center gap-1 py-3 px-2 rounded-xl border text-center transition-all ${
+                  volatility === value
+                    ? color === "green"
+                      ? "bg-green-500/15 border-green-500/50 text-green-300"
+                      : color === "amber"
+                        ? "bg-amber-500/15 border-amber-500/50 text-amber-300"
+                        : "bg-red-500/15 border-red-500/50 text-red-300"
+                    : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8"
+                }`}
+              >
+                <span className="font-bold text-sm">{label}</span>
+                <span className="text-[10px] opacity-70 leading-tight">{desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-3 w-full">
+          <button onClick={onCancel} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-muted-foreground font-semibold hover:bg-white/8 transition-all">
+            Cancel
+          </button>
+          <button
+            onClick={() => canConfirm && onConfirm(selected, volatility)}
+            disabled={!canConfirm}
+            className="flex-1 py-3 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold hover:bg-cyan-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            {!canConfirm
+              ? selected.length < 3
+                ? `Pick ${3 - selected.length} more`
+                : "Choose volatility"
+              : `Redeem · ${item.pointsCost.toLocaleString()} pts`}
           </button>
         </div>
       </div>
@@ -94,6 +216,7 @@ export default function Shop() {
   const [error, setError] = useState<string | null>(null);
   const [localPoints, setLocalPoints] = useState<number | null>(null);
   const [slotPrompt, setSlotPrompt] = useState<ShopItem | null>(null);
+  const [kenoPrompt, setKenoPrompt] = useState<ShopItem | null>(null);
 
   useEffect(() => {
     setLocalPoints(points);
@@ -114,7 +237,7 @@ export default function Shop() {
     fetchItems();
   }, [fetchItems]);
 
-  const doPurchase = async (item: ShopItem, slotName?: string) => {
+  const doPurchase = async (item: ShopItem, opts?: { slotName?: string; kenoNumbers?: number[]; kenoVolatility?: string }) => {
     setPurchasing(item.id);
     setError(null);
     try {
@@ -122,7 +245,7 @@ export default function Shop() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId: item.id, slotName }),
+        body: JSON.stringify({ itemId: item.id, ...opts }),
       });
       const data = await res.json() as { error?: string; pointsSpent?: number };
       if (!res.ok) {
@@ -160,9 +283,21 @@ export default function Shop() {
     }
     if (item.type === "slot_call") {
       setSlotPrompt(item);
+    } else if (item.type === "keno_call") {
+      setKenoPrompt(item);
     } else {
       void doPurchase(item);
     }
+  };
+
+  const itemValueDisplay = (item: ShopItem) => {
+    if (item.type === "money_tip" || item.type === "bj_hand") {
+      return <span className={item.type === "bj_hand" ? "text-red-400" : "text-amber-400"}>${Number(item.value).toFixed(2)}</span>;
+    }
+    if (item.type === "keno_call") {
+      return <span className="text-cyan-400">${Number(item.value).toFixed(2)} keno</span>;
+    }
+    return <span className="text-purple-400">${Number(item.value).toFixed(2)} spin</span>;
   };
 
   return (
@@ -172,9 +307,19 @@ export default function Shop() {
           item={slotPrompt}
           onConfirm={(slotName) => {
             setSlotPrompt(null);
-            void doPurchase(slotPrompt, slotName);
+            void doPurchase(slotPrompt, { slotName });
           }}
           onCancel={() => setSlotPrompt(null)}
+        />
+      )}
+      {kenoPrompt && (
+        <KenoPrompt
+          item={kenoPrompt}
+          onConfirm={(kenoNumbers, kenoVolatility) => {
+            setKenoPrompt(null);
+            void doPurchase(kenoPrompt, { kenoNumbers, kenoVolatility });
+          }}
+          onCancel={() => setKenoPrompt(null)}
         />
       )}
 
@@ -311,11 +456,7 @@ export default function Shop() {
                           <TypeBadge type={item.type} />
                           <h3 className="text-base font-bold mt-2 truncate">{item.label}</h3>
                           <p className="text-2xl font-black mt-1 text-foreground">
-                            {item.type === "money_tip" ? (
-                              <span className="text-amber-400">${Number(item.value).toFixed(2)}</span>
-                            ) : (
-                              <span className="text-purple-400">${Number(item.value).toFixed(2)} spin</span>
-                            )}
+                            {itemValueDisplay(item)}
                           </p>
                         </div>
                         <div className="text-right shrink-0">
@@ -338,7 +479,11 @@ export default function Shop() {
                             : !hasStake
                               ? "bg-amber-500/5 border border-amber-500/20 text-amber-500/40 cursor-not-allowed"
                               : canAfford
-                                ? "bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 hover:border-primary/50"
+                                ? item.type === "keno_call"
+                                  ? "bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-500/50"
+                                  : item.type === "bj_hand"
+                                    ? "bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 hover:border-red-500/50"
+                                    : "bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 hover:border-primary/50"
                                 : "bg-white/5 border border-white/10 text-muted-foreground/40 cursor-not-allowed"
                           }`}
                       >
