@@ -1,5 +1,5 @@
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781971184835.svg";
-import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight, DollarSign, Gift } from "lucide-react";
+import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight, DollarSign, Gift, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 function CountUp({ target, duration = 2000 }: { target: number; duration?: number }) {
@@ -38,7 +38,7 @@ const bonuses = [
   {
     icon: CalendarDays,
     title: "Double Weekly Bonuses",
-    description: "Your weekly Stake bonuses, doubled. Automatically.",
+    description: "Your weekly Stake bonuses, doubled.",
     badge: "2×",
     badgeClass: "bg-primary/20 text-primary border border-primary/30",
     iconBg: "bg-primary/10 border border-primary/20",
@@ -56,11 +56,20 @@ const bonuses = [
   {
     icon: Percent,
     title: "3.5% Deposit Bonus",
-    description: "Instant 3.5% added to every deposit you make.",
+    description: "3.5% of your biggest deposit in the past 7 days — up to a $500 max cap.",
     badge: "3.5%",
     badgeClass: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
     iconBg: "bg-amber-500/10 border border-amber-500/20",
     iconColor: "text-amber-400",
+  },
+  {
+    icon: RotateCcw,
+    title: "10% Weekly Lossback",
+    description: "Get 10% of your weekly losses back every week.",
+    badge: "10%",
+    badgeClass: "bg-rose-500/20 text-rose-400 border border-rose-500/30",
+    iconBg: "bg-rose-500/10 border border-rose-500/20",
+    iconColor: "text-rose-400",
   },
   {
     icon: TrendingUp,
@@ -85,7 +94,7 @@ export default function Bonuses() {
             <h1 className="text-3xl font-black tracking-tight">Exclusive Rewards</h1>
           </div>
           <p className="text-muted-foreground text-sm">
-            Sign up on Stake.com with code <strong className="text-foreground">rekz</strong> to unlock all of these rewards automatically.
+            Sign up on Stake.com with code <strong className="text-foreground">rekz</strong> to unlock all of these rewards.
           </p>
         </div>
         <a
