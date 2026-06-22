@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -16,7 +16,18 @@ import { useEffect } from "react";
 
 const queryClient = new QueryClient();
 
-// Force dark mode
+const SITE = "rekzrewards.com";
+
+const PAGE_TITLES: Record<string, string> = {
+  "/": SITE,
+  "/leaderboard": `Leaderboard - ${SITE}`,
+  "/previous-results": `Previous Results - ${SITE}`,
+  "/rewards": `Rewards - ${SITE}`,
+  "/shop": `Points Shop - ${SITE}`,
+  "/admin": `Admin - ${SITE}`,
+};
+
+// Force dark mode + dynamic page title
 function ForceDarkMode() {
   useEffect(() => {
     document.documentElement.classList.add("dark");
@@ -24,9 +35,18 @@ function ForceDarkMode() {
   return null;
 }
 
+function PageTitle() {
+  const [location] = useLocation();
+  useEffect(() => {
+    document.title = PAGE_TITLES[location] ?? SITE;
+  }, [location]);
+  return null;
+}
+
 function Router() {
   return (
     <Layout>
+      <PageTitle />
       <PageTransition>
         <Switch>
           <Route path="/" component={Home} />
