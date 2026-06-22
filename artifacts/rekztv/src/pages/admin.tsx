@@ -346,6 +346,7 @@ function ShopListingsPanel() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ type: "money_tip" as ItemType, label: "", value: "", pointsCost: "" });
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
@@ -362,6 +363,7 @@ function ShopListingsPanel() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.label || !form.value || !form.pointsCost) return;
+    setFormError(null);
     setSaving(true);
     try {
       const res = await fetch("/api/admin/shop/items", {
@@ -369,12 +371,20 @@ function ShopListingsPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: form.type, label: form.label, value: Number(form.value), pointsCost: Number(form.pointsCost) }),
       });
+      const data = await res.json() as { error?: string };
       if (res.ok) {
         setForm({ type: "money_tip", label: "", value: "", pointsCost: "" });
+        setFormError(null);
         setShowForm(false);
         fetchItems();
+      } else {
+        setFormError(data.error ?? `Error ${res.status}`);
       }
-    } catch { /* ignore */ } finally { setSaving(false); }
+    } catch (err) {
+      setFormError("Network error — could not reach server.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const toggleActive = async (item: ShopItem) => {
@@ -442,6 +452,9 @@ function ShopListingsPanel() {
                 className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 transition-all" />
             </div>
           </div>
+          {formError && (
+            <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{formError}</p>
+          )}
           <div className="flex justify-end">
             <button type="submit" disabled={saving}
               className="px-4 py-2 rounded-lg bg-primary/15 border border-primary/30 text-primary font-semibold text-sm hover:bg-primary/25 transition-all disabled:opacity-50">
