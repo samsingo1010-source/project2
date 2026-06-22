@@ -1,4 +1,5 @@
-import { pgTable, serial, text, numeric, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, numeric, integer, boolean, timestamp, check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const shopItemsTable = pgTable("shop_items", {
   id: serial("id").primaryKey(),
@@ -8,7 +9,9 @@ export const shopItemsTable = pgTable("shop_items", {
   pointsCost: integer("points_cost").notNull(),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [
+  check("shop_items_type_check", sql`${table.type} in ('money_tip', 'slot_call', 'bj_hand', 'keno_call')`),
+]);
 
 export const shopRedemptionsTable = pgTable("shop_redemptions", {
   id: serial("id").primaryKey(),
