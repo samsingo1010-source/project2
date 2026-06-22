@@ -151,11 +151,20 @@ router.get("/auth/kick/callback", async (req, res) => {
   }
 });
 
-router.get("/auth/me", (req, res) => {
+router.get("/auth/me", async (req, res) => {
   if (!req.session.user) {
     return res.status(401).json({ error: "Not authenticated" });
   }
-  return res.json(req.session.user);
+  try {
+    const rows = await db
+      .select({ stakeUsername: usersTable.stakeUsername })
+      .from(usersTable)
+      .where(eq(usersTable.kickId, String(req.session.user.id)))
+      .limit(1);
+    return res.json({ ...req.session.user, stakeUsername: rows[0]?.stakeUsername ?? null });
+  } catch {
+    return res.json({ ...req.session.user, stakeUsername: null });
+  }
 });
 
 router.post("/auth/logout", (req, res) => {

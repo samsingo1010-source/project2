@@ -4,6 +4,7 @@ export interface KickUser {
   id: string | number;
   username: string;
   profilePic: string | null;
+  stakeUsername: string | null;
 }
 
 export function useAuth() {
