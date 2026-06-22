@@ -55,11 +55,11 @@ async function getBotToken(): Promise<string | null> {
   return null;
 }
 
-async function fetchChatroomId(): Promise<number> {
-  const envId = process.env.KICK_CHATROOM_ID;
-  if (envId) {
-    const parsed = Number(envId);
-    if (!Number.isNaN(parsed)) return parsed;
+async function fetchChannelInfo(): Promise<{ chatroomId: number; userId: number | null }> {
+  const envChatroomId = process.env.KICK_CHATROOM_ID;
+  const envUserId = process.env.KICK_BROADCASTER_USER_ID;
+  if (envChatroomId && envUserId) {
+    return { chatroomId: Number(envChatroomId), userId: Number(envUserId) };
   }
 
   const urls = [
@@ -73,23 +73,29 @@ async function fetchChatroomId(): Promise<number> {
         headers: {
           Accept: "application/json",
           "Accept-Language": "en-US,en;q=0.9",
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
           Referer: "https://kick.com/",
           Origin: "https://kick.com",
         },
       });
       if (!res.ok) continue;
-      const data = (await res.json()) as { chatroom?: { id?: number } };
-      if (data.chatroom?.id) return data.chatroom.id;
+      const data = (await res.json()) as {
+        id?: number;
+        user_id?: number;
+        user?: { id?: number };
+        chatroom?: { id?: number };
+      };
+      logger.info({ data: JSON.stringify(data).slice(0, 300) }, "Channel API response (truncated)");
+      const roomId = data.chatroom?.id;
+      if (!roomId) continue;
+      const userId = data.user_id ?? data.user?.id ?? data.id ?? null;
+      return { chatroomId: roomId, userId: userId ?? null };
     } catch {
       continue;
     }
   }
 
-  throw new Error(
-    "Could not fetch chatroom ID. Set KICK_CHATROOM_ID env var to bypass.",
-  );
+  throw new Error("Could not fetch chatroom ID. Set KICK_CHATROOM_ID env var to bypass.");
 }
 
 async function sendChatMessage(message: string): Promise<void> {
@@ -97,15 +103,18 @@ async function sendChatMessage(message: string): Promise<void> {
   if (!token || !chatroomId) return;
 
   const userId = await getBotUserId();
+  logger.info({ userId, chatroomId }, "sendChatMessage: resolved IDs");
 
   const attempts: Array<{ url: string; body: string }> = [];
 
-  // v1 public API requires broadcaster_user_id
+  // v1 public API requires broadcaster_user_id (the channel owner's user ID)
   if (userId) {
     attempts.push({
       url: "https://api.kick.com/public/v1/chat",
       body: JSON.stringify({ broadcaster_user_id: userId, content: message, type: "message" }),
     });
+  } else {
+    logger.warn("sendChatMessage: no broadcaster_user_id — skipping v1 attempt");
   }
 
   // v2 fallback
@@ -300,8 +309,10 @@ function connect(): void {
 
 export async function startKickBot(): Promise<void> {
   try {
-    chatroomId = await fetchChatroomId();
-    logger.info({ chatroomId, channel: CHANNEL_NAME }, "Kick bot: chatroom ID fetched");
+    const info = await fetchChannelInfo();
+    chatroomId = info.chatroomId;
+    if (info.userId) botUserId = info.userId;
+    logger.info({ chatroomId, botUserId, channel: CHANNEL_NAME }, "Kick bot: channel info fetched");
 
     connect();
     setInterval(awardPoints, INTERVAL_MS);

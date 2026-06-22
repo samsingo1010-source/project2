@@ -274,10 +274,15 @@ router.get("/auth/kick/bot/callback", async (req, res) => {
               target: settingsTable.key,
               set: { value: String(userId), updatedAt: new Date() },
             });
+          req.log.info({ userId }, "Bot broadcaster user ID saved");
+        } else {
+          req.log.warn({ userData: JSON.stringify(userData).slice(0, 200) }, "Could not extract user_id from Kick users response");
         }
+      } else {
+        req.log.warn({ status: userRes.status }, "Failed to fetch bot user info from Kick");
       }
-    } catch {
-      // non-fatal — send will fall back to v2
+    } catch (err) {
+      req.log.warn({ err }, "Non-fatal: failed to save bot user ID");
     }
 
     req.log.info("Bot token saved to database — chat replies enabled");
