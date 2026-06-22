@@ -308,11 +308,13 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   const kenoNums = r.kenoNumbers
-    ? r.kenoNumbers.split(",").map(Number).sort((a, b) => a - b).join(" · ")
+    ? r.kenoNumbers.split(",").map(Number).sort((a, b) => a - b)
     : null;
-  const volatilityColor = r.kenoVolatility === "high"
-    ? "text-red-400" : r.kenoVolatility === "medium"
-    ? "text-amber-400" : "text-green-400";
+  const volatilityStyle = r.kenoVolatility === "high"
+    ? "bg-red-500/15 border-red-500/30 text-red-400"
+    : r.kenoVolatility === "medium"
+    ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+    : "bg-green-500/15 border-green-500/30 text-green-400";
 
   return (
     <div className={`rounded-xl border px-4 py-3 flex items-start gap-3 ${
@@ -327,12 +329,21 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
               <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
             )}
             {kenoNums && (
-              <p className="text-xs text-cyan-400 mt-0.5 break-all">{kenoNums}</p>
-            )}
-            {r.kenoVolatility && (
-              <p className={`text-xs font-semibold mt-0.5 capitalize ${volatilityColor}`}>
-                {r.kenoVolatility} volatility
-              </p>
+              <div className="mt-1.5 space-y-1.5">
+                <div className="flex flex-wrap gap-1">
+                  {kenoNums.map((n) => (
+                    <span key={n}
+                      className="w-6 h-6 rounded flex items-center justify-center bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tabular-nums">
+                      {n}
+                    </span>
+                  ))}
+                </div>
+                {r.kenoVolatility && (
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wide ${volatilityStyle}`}>
+                    {r.kenoVolatility} volatility
+                  </span>
+                )}
+              </div>
             )}
             {r.status === "completed" && r.payoutAmount !== null && r.itemType === "bj_hand" && (
               Number(r.payoutAmount) >= 1
