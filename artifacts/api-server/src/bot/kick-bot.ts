@@ -16,10 +16,22 @@ const INTERVAL_MS = 5 * 60 * 1000;
 const TOKEN_REFRESH_MS = 30 * 60 * 1000;
 
 let chatroomId: number | null = null;
+let botUserId: number | null = null;
 let ws: WebSocket | null = null;
 let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const currentChatters = new Set<string>();
 let cachedBotToken: string | null = null;
+
+async function getBotUserId(): Promise<number | null> {
+  if (botUserId) return botUserId;
+  const envId = process.env.KICK_BOT_USER_ID;
+  if (envId) { botUserId = Number(envId); return botUserId; }
+  try {
+    const rows = await db.select().from(settingsTable).where(eq(settingsTable.key, "kick_bot_user_id"));
+    if (rows[0]?.value) { botUserId = Number(rows[0].value); return botUserId; }
+  } catch { /* ignore */ }
+  return null;
+}
 
 async function getBotToken(): Promise<string | null> {
   if (cachedBotToken) return cachedBotToken;
@@ -84,17 +96,23 @@ async function sendChatMessage(message: string): Promise<void> {
   const token = await getBotToken();
   if (!token || !chatroomId) return;
 
-  // Try official public API first, fall back to v2
-  const attempts = [
-    {
+  const userId = await getBotUserId();
+
+  const attempts: Array<{ url: string; body: string }> = [];
+
+  // v1 public API requires broadcaster_user_id
+  if (userId) {
+    attempts.push({
       url: "https://api.kick.com/public/v1/chat",
-      body: JSON.stringify({ chatroom_id: chatroomId, content: message, type: "message" }),
-    },
-    {
-      url: `https://kick.com/api/v2/messages/send/${chatroomId}`,
-      body: JSON.stringify({ content: message, type: "message" }),
-    },
-  ];
+      body: JSON.stringify({ broadcaster_user_id: userId, content: message, type: "message" }),
+    });
+  }
+
+  // v2 fallback
+  attempts.push({
+    url: `https://kick.com/api/v2/messages/send/${chatroomId}`,
+    body: JSON.stringify({ content: message, type: "message" }),
+  });
 
   for (const attempt of attempts) {
     try {

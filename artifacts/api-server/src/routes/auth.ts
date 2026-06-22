@@ -258,6 +258,28 @@ router.get("/auth/kick/bot/callback", async (req, res) => {
         });
     }
 
+    // Fetch the bot account's user ID — needed for broadcaster_user_id in chat send
+    try {
+      const userRes = await fetch(KICK_USERS_URL, {
+        headers: { Authorization: `Bearer ${tokenData.access_token}`, Accept: "application/json" },
+      });
+      if (userRes.ok) {
+        const userData = (await userRes.json()) as { data?: Array<{ user_id?: number }> };
+        const userId = userData.data?.[0]?.user_id;
+        if (userId) {
+          await db
+            .insert(settingsTable)
+            .values({ key: "kick_bot_user_id", value: String(userId) })
+            .onConflictDoUpdate({
+              target: settingsTable.key,
+              set: { value: String(userId), updatedAt: new Date() },
+            });
+        }
+      }
+    } catch {
+      // non-fatal — send will fall back to v2
+    }
+
     req.log.info("Bot token saved to database — chat replies enabled");
 
     return res.send(`
