@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import { ShoppingBag, Coins, DollarSign, Tv2, CheckCircle, Loader2, LogIn, X, MessageSquare } from "lucide-react";
+import { ShoppingBag, Coins, DollarSign, Tv2, CheckCircle, Loader2, LogIn, MessageSquare } from "lucide-react";
 import { SiKick } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 type ItemType = "money_tip" | "slot_call" | "bj_hand" | "keno_call";
 
@@ -48,41 +49,55 @@ function SlotPrompt({ item, onConfirm, onCancel }: SlotPromptProps) {
   const [slotName, setSlotName] = useState("");
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/75 backdrop-blur-md">
-      <button onClick={onCancel} className="absolute top-5 right-5 p-2 rounded-xl hover:bg-white/8 text-muted-foreground hover:text-foreground transition-all">
-        <X className="w-5 h-5" />
-      </button>
-      <div className="w-full max-w-lg px-6 flex flex-col items-center gap-6 text-center">
-        <div className="space-y-2">
-          <TypeBadge type={item.type} />
-          <h2 className="text-2xl font-black mt-3">{item.label}</h2>
-          <p className="text-muted-foreground">Which slot would you like called?</p>
+    <Dialog open onOpenChange={(v) => !v && onCancel()}>
+      <DialogContent
+        className="max-w-md w-[calc(100vw-2rem)] sm:w-full p-0 overflow-hidden border border-white/10 gap-0"
+        style={{ background: "rgba(8,12,24,0.97)", backdropFilter: "blur(24px)" }}
+      >
+        {/* Header */}
+        <div className="px-5 pt-5 pb-4 border-b border-white/8">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/25 flex items-center justify-center shrink-0">
+              <Tv2 className="w-5 h-5 text-purple-400" />
+            </div>
+            <div className="min-w-0">
+              <div className="mb-1"><TypeBadge type={item.type} /></div>
+              <h2 className="text-base font-bold text-foreground leading-tight truncate">{item.label}</h2>
+            </div>
+          </div>
         </div>
-        <input
-          autoFocus
-          value={slotName}
-          onChange={(e) => setSlotName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && slotName.trim()) onConfirm(slotName.trim());
-            if (e.key === "Escape") onCancel();
-          }}
-          placeholder="e.g. Book of Dead, Gates of Olympus…"
-          className="w-full px-5 py-4 rounded-2xl bg-white/6 border border-purple-500/30 focus:border-purple-500/70 focus:bg-purple-500/5 outline-none text-lg text-center text-foreground placeholder:text-muted-foreground/40 transition-all shadow-lg shadow-purple-900/20"
-        />
-        <div className="flex gap-3 w-full">
-          <button onClick={onCancel} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-muted-foreground font-semibold hover:bg-white/8 transition-all">
-            Cancel
-          </button>
-          <button
-            onClick={() => slotName.trim() && onConfirm(slotName.trim())}
-            disabled={!slotName.trim()}
-            className="flex-1 py-3 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold hover:bg-purple-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            Redeem · {item.pointsCost.toLocaleString()} pts
-          </button>
+
+        {/* Body */}
+        <div className="p-5 space-y-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Slot name</p>
+            <input
+              autoFocus
+              value={slotName}
+              onChange={(e) => setSlotName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && slotName.trim()) onConfirm(slotName.trim());
+              }}
+              placeholder="e.g. Book of Dead, Gates of Olympus…"
+              className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500/50 focus:bg-purple-500/5 outline-none text-sm text-foreground placeholder:text-muted-foreground/40 transition-all"
+            />
+          </div>
+
+          <div className="flex gap-2.5 pt-1">
+            <button onClick={onCancel}
+              className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+              Cancel
+            </button>
+            <button
+              onClick={() => slotName.trim() && onConfirm(slotName.trim())}
+              disabled={!slotName.trim()}
+              className="flex-1 py-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 text-sm font-bold hover:bg-purple-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+              Redeem · {item.pointsCost.toLocaleString()} pts
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -115,94 +130,121 @@ function KenoPrompt({ item, onConfirm, onCancel }: KenoPromptProps) {
   const canConfirm = selected.length >= 3 && selected.length <= 10 && volatility !== "";
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md overflow-y-auto py-6">
-      <button onClick={onCancel} className="absolute top-5 right-5 p-2 rounded-xl hover:bg-white/8 text-muted-foreground hover:text-foreground transition-all">
-        <X className="w-5 h-5" />
-      </button>
-
-      <div className="w-full max-w-lg px-6 flex flex-col items-center gap-6">
-        <div className="text-center space-y-2">
-          <TypeBadge type={item.type} />
-          <h2 className="text-2xl font-black mt-3">{item.label}</h2>
-          <p className="text-muted-foreground text-sm">
-            Pick <span className="text-cyan-400 font-bold">3–10 numbers</span> from 1–40
-          </p>
-          <div className={`text-xs font-semibold transition-colors ${
-            selected.length < 3 ? "text-muted-foreground/50" :
-            selected.length <= 10 ? "text-cyan-400" : "text-red-400"
-          }`}>
-            {selected.length} selected {selected.length > 0 && `· ${selected.slice().sort((a,b)=>a-b).join(", ")}`}
+    <Dialog open onOpenChange={(v) => !v && onCancel()}>
+      <DialogContent
+        className="max-w-lg w-[calc(100vw-2rem)] sm:w-full p-0 overflow-hidden border border-white/10 gap-0 max-h-[90vh] flex flex-col"
+        style={{ background: "rgba(8,12,24,0.97)", backdropFilter: "blur(24px)" }}
+      >
+        {/* Header */}
+        <div className="px-5 pt-5 pb-4 border-b border-white/8 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center shrink-0 text-lg">
+              🎱
+            </div>
+            <div className="min-w-0">
+              <div className="mb-1"><TypeBadge type={item.type} /></div>
+              <h2 className="text-base font-bold text-foreground leading-tight truncate">{item.label}</h2>
+            </div>
           </div>
         </div>
 
-        {/* Number grid */}
-        <div className="grid grid-cols-8 gap-1.5 w-full">
-          {Array.from({ length: 40 }, (_, i) => i + 1).map((n) => {
-            const isSelected = selected.includes(n);
-            const isDisabled = !isSelected && selected.length >= 10;
-            return (
-              <button
-                key={n}
-                onClick={() => !isDisabled && toggle(n)}
-                disabled={isDisabled}
-                className={`aspect-square rounded-lg text-sm font-bold tabular-nums transition-all ${
-                  isSelected
-                    ? "bg-cyan-500/30 border-2 border-cyan-400 text-cyan-300 scale-105"
-                    : isDisabled
-                      ? "bg-white/3 border border-white/5 text-muted-foreground/20 cursor-not-allowed"
-                      : "bg-white/5 border border-white/10 text-muted-foreground hover:bg-cyan-500/10 hover:border-cyan-500/40 hover:text-cyan-300"
-                }`}
-              >
-                {n}
-              </button>
-            );
-          })}
-        </div>
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          {/* Pick numbers */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Pick 3–10 numbers
+              </p>
+              <span className={`text-xs font-semibold tabular-nums transition-colors ${
+                selected.length === 0 ? "text-muted-foreground/40" :
+                selected.length < 3 ? "text-amber-400" :
+                "text-cyan-400"
+              }`}>
+                {selected.length}/10 selected
+              </span>
+            </div>
 
-        {/* Volatility selector */}
-        <div className="w-full space-y-2">
-          <p className="text-sm font-semibold text-center text-muted-foreground">Choose volatility</p>
-          <div className="grid grid-cols-3 gap-2">
-            {VOLATILITY_OPTIONS.map(({ value, label, desc, color }) => (
-              <button
-                key={value}
-                onClick={() => setVolatility(value)}
-                className={`flex flex-col items-center gap-1 py-3 px-2 rounded-xl border text-center transition-all ${
-                  volatility === value
-                    ? color === "green"
-                      ? "bg-green-500/15 border-green-500/50 text-green-300"
-                      : color === "amber"
-                        ? "bg-amber-500/15 border-amber-500/50 text-amber-300"
-                        : "bg-red-500/15 border-red-500/50 text-red-300"
-                    : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8"
-                }`}
-              >
-                <span className="font-bold text-sm">{label}</span>
-                <span className="text-[10px] opacity-70 leading-tight">{desc}</span>
-              </button>
-            ))}
+            {/* Selected numbers preview */}
+            <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-2.5 mb-3 min-h-[36px] flex items-center">
+              {selected.length === 0
+                ? <span className="text-xs text-muted-foreground/40">No numbers selected yet</span>
+                : <span className="text-xs text-cyan-400 font-semibold tracking-wide">
+                    {selected.slice().sort((a, b) => a - b).join(" · ")}
+                  </span>
+              }
+            </div>
+
+            <div className="grid grid-cols-8 gap-1.5">
+              {Array.from({ length: 40 }, (_, i) => i + 1).map((n) => {
+                const isSelected = selected.includes(n);
+                const isDisabled = !isSelected && selected.length >= 10;
+                return (
+                  <button
+                    key={n}
+                    onClick={() => !isDisabled && toggle(n)}
+                    disabled={isDisabled}
+                    className={`aspect-square rounded-lg text-xs font-bold tabular-nums transition-all ${
+                      isSelected
+                        ? "bg-cyan-500/25 border-2 border-cyan-400/70 text-cyan-300"
+                        : isDisabled
+                          ? "bg-white/3 border border-white/5 text-muted-foreground/20 cursor-not-allowed"
+                          : "bg-white/5 border border-white/8 text-muted-foreground hover:bg-cyan-500/10 hover:border-cyan-500/30 hover:text-cyan-300"
+                    }`}
+                  >
+                    {n}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Volatility */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Volatility</p>
+            <div className="grid grid-cols-3 gap-2">
+              {VOLATILITY_OPTIONS.map(({ value, label, desc, color }) => (
+                <button
+                  key={value}
+                  onClick={() => setVolatility(value)}
+                  className={`flex flex-col items-center gap-1 py-3 px-2 rounded-xl border text-center transition-all ${
+                    volatility === value
+                      ? color === "green"
+                        ? "bg-green-500/15 border-green-500/40 text-green-300"
+                        : color === "amber"
+                          ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
+                          : "bg-red-500/15 border-red-500/40 text-red-300"
+                      : "bg-white/3 border-white/8 text-muted-foreground hover:bg-white/6"
+                  }`}
+                >
+                  <span className="font-bold text-sm">{label}</span>
+                  <span className="text-[10px] opacity-60 leading-tight">{desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-2.5">
+            <button onClick={onCancel}
+              className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+              Cancel
+            </button>
+            <button
+              onClick={() => canConfirm && onConfirm(selected, volatility)}
+              disabled={!canConfirm}
+              className="flex-1 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-sm font-bold hover:bg-cyan-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              {!canConfirm
+                ? selected.length < 3
+                  ? `Pick ${3 - selected.length} more`
+                  : "Choose volatility"
+                : `Redeem · ${item.pointsCost.toLocaleString()} pts`}
+            </button>
           </div>
         </div>
-
-        {/* Actions */}
-        <div className="flex gap-3 w-full">
-          <button onClick={onCancel} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-muted-foreground font-semibold hover:bg-white/8 transition-all">
-            Cancel
-          </button>
-          <button
-            onClick={() => canConfirm && onConfirm(selected, volatility)}
-            disabled={!canConfirm}
-            className="flex-1 py-3 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold hover:bg-cyan-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            {!canConfirm
-              ? selected.length < 3
-                ? `Pick ${3 - selected.length} more`
-                : "Choose volatility"
-              : `Redeem · ${item.pointsCost.toLocaleString()} pts`}
-          </button>
-        </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
