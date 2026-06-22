@@ -1,5 +1,5 @@
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781971184835.svg";
-import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight, DollarSign } from "lucide-react";
+import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight, DollarSign, Gift } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 function CountUp({ target, duration = 2000 }: { target: number; duration?: number }) {
@@ -31,62 +31,7 @@ function CountUp({ target, duration = 2000 }: { target: number; duration?: numbe
     return () => observer.disconnect();
   }, [target, duration]);
 
-  return (
-    <span ref={ref}>
-      ${value.toLocaleString()}
-    </span>
-  );
-}
-
-const AMOUNTS = [5,10,15,20,25,30,35,40,50,60,75,100,8,12,18,22,45,55,70,90];
-const TRAVEL = [60,80,90,110,75,95,65,85,100,70];
-const DRIFT_X = [10,14,8,16,12];
-
-function FloatingMoney() {
-  const particles = Array.from({ length: 14 }, (_, i) => ({
-    id: i,
-    amount: AMOUNTS[i % AMOUNTS.length],
-    left: `${4 + (i * 6.5) % 90}%`,
-    delay: `${(i * 1.1) % 7}s`,
-    duration: `${4.5 + (i * 0.4) % 2}s`,
-    travel: TRAVEL[i % TRAVEL.length],
-    driftX: (i % 2 === 0 ? -1 : 1) * DRIFT_X[i % DRIFT_X.length],
-    opacity: i % 3 === 0 ? 0.5 : i % 3 === 1 ? 0.32 : 0.2,
-    fontSize: i % 3 === 0 ? "0.95rem" : i % 3 === 1 ? "0.8rem" : "0.68rem",
-  }));
-
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-      <style>{`
-        ${particles.map((p) => `
-          @keyframes floatP${p.id} {
-            0%   { transform: translateY(0) translateX(0); opacity: 0; }
-            10%  { opacity: 1; }
-            70%  { transform: translateY(-${Math.round(p.travel * 0.7)}px) translateX(${p.driftX}px); opacity: 0.6; }
-            100% { transform: translateY(-${p.travel}px) translateX(${Math.round(p.driftX * 0.4)}px); opacity: 0; }
-          }
-        `).join("")}
-      `}</style>
-      {particles.map((p) => (
-        <span
-          key={p.id}
-          className="absolute bottom-0 select-none font-black tabular-nums"
-          style={{
-            left: p.left,
-            opacity: p.opacity,
-            zIndex: 0,
-            fontSize: p.fontSize,
-            color: "#eab308",
-            animation: `floatP${p.id} ${p.duration} ${p.delay} ease-in-out infinite backwards`,
-            textShadow: "0 0 8px rgba(234,179,8,0.6)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          +${p.amount}
-        </span>
-      ))}
-    </div>
-  );
+  return <span ref={ref}>${value.toLocaleString()}</span>;
 }
 
 const bonuses = [
@@ -95,11 +40,8 @@ const bonuses = [
     title: "Double Weekly Bonuses",
     description: "Your weekly Stake bonuses, doubled. Automatically.",
     badge: "2×",
-    accentColor: "#3b82f6",
-    accentColorMuted: "rgba(59,130,246,0.12)",
-    borderGlow: "rgba(59,130,246,0.35)",
     badgeClass: "bg-primary/20 text-primary border border-primary/30",
-    iconBg: "bg-primary/10",
+    iconBg: "bg-primary/10 border border-primary/20",
     iconColor: "text-primary",
   },
   {
@@ -107,11 +49,8 @@ const bonuses = [
     title: "Double Monthly Bonuses",
     description: "Every monthly bonus Stake sends you, doubled.",
     badge: "2×",
-    accentColor: "#3b82f6",
-    accentColorMuted: "rgba(59,130,246,0.12)",
-    borderGlow: "rgba(59,130,246,0.35)",
     badgeClass: "bg-primary/20 text-primary border border-primary/30",
-    iconBg: "bg-primary/10",
+    iconBg: "bg-primary/10 border border-primary/20",
     iconColor: "text-primary",
   },
   {
@@ -119,198 +58,117 @@ const bonuses = [
     title: "3.5% Deposit Bonus",
     description: "Instant 3.5% added to every deposit you make.",
     badge: "3.5%",
-    accentColor: "#eab308",
-    accentColorMuted: "rgba(234,179,8,0.10)",
-    borderGlow: "rgba(234,179,8,0.35)",
-    badgeClass: "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30",
-    iconBg: "bg-yellow-500/10",
-    iconColor: "text-yellow-400",
+    badgeClass: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
+    iconBg: "bg-amber-500/10 border border-amber-500/20",
+    iconColor: "text-amber-400",
   },
   {
     icon: TrendingUp,
     title: "Double Rank Up Rewards",
     description: "Hit a new rank? Your reward is doubled.",
     badge: "2×",
-    accentColor: "#a855f7",
-    accentColorMuted: "rgba(168,85,247,0.10)",
-    borderGlow: "rgba(168,85,247,0.35)",
     badgeClass: "bg-purple-500/20 text-purple-400 border border-purple-500/30",
-    iconBg: "bg-purple-500/10",
+    iconBg: "bg-purple-500/10 border border-purple-500/20",
     iconColor: "text-purple-400",
   },
 ];
 
 export default function Bonuses() {
   return (
-    <div className="w-full pb-24">
+    <div className="container mx-auto px-4 py-12 max-w-4xl">
+
       {/* Header */}
-      <div className="pt-12 pb-12" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.6) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
-        <div className="container mx-auto px-4 md:px-6 text-center">
-          <a
-            href="https://stake.com/?c=rekztv"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
-          >
-            <img src={stakeLogo} alt="Stake.com" className="h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
-            <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
-              Use code <strong className="text-foreground">rekztv</strong>
-            </span>
-          </a>
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-3">
-            Exclusive <span className="text-primary">Rewards</span>
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Sign up on Stake.com with code{" "}
-            <strong className="text-foreground">rekztv</strong> to unlock all of
-            these rewards automatically.
+      <div className="flex items-start justify-between mb-10 gap-4 flex-wrap">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <Gift className="w-7 h-7 text-primary" />
+            <h1 className="text-3xl font-black tracking-tight">Exclusive Rewards</h1>
+          </div>
+          <p className="text-muted-foreground text-sm">
+            Sign up on Stake.com with code <strong className="text-foreground">rekztv</strong> to unlock all of these rewards automatically.
           </p>
         </div>
+        <a
+          href="https://stake.com/?c=rekztv"
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group shrink-0"
+        >
+          <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
+          <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
+            Use code <strong className="text-foreground">rekztv</strong>
+          </span>
+        </a>
       </div>
 
-      <div className="container mx-auto px-4 md:px-6 mt-12">
-
-        {/* Total Given Away */}
-        <div
-          className="mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden relative"
-          style={{
-            background: "radial-gradient(ellipse at 50% 0%, rgba(234,179,8,0.22) 0%, rgba(234,179,8,0.06) 50%, transparent 75%), hsl(var(--card))",
-            border: "2px solid rgba(234,179,8,0.55)",
-            boxShadow: "0 0 60px 0 rgba(234,179,8,0.25), inset 0 0 60px 0 rgba(234,179,8,0.05)",
-          }}
-        >
-          <style>{`
-            @keyframes floatUp {
-              0%   { transform: translateY(0)   scale(1);   opacity: 0; }
-              10%  { opacity: 1; }
-              80%  { opacity: 0.6; }
-              100% { transform: translateY(-110px) scale(0.7); opacity: 0; }
-            }
-          `}</style>
-
-          <FloatingMoney />
-
-          <div
-            className="h-1 w-full"
-            style={{ background: "linear-gradient(90deg, transparent, #eab308 30%, #fde047 50%, #eab308 70%, transparent)" }}
-          />
-
-          <div className="relative z-10 p-8 text-center flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-yellow-500/15 border border-yellow-500/25 flex items-center justify-center">
-              <DollarSign className="w-7 h-7 text-yellow-400" />
-            </div>
-
-            <p className="text-sm font-semibold uppercase tracking-widest text-yellow-500/70">
-              Total Given Away
-            </p>
-
-            <div className="text-6xl md:text-7xl font-black tabular-nums text-yellow-400" style={{ textShadow: "0 0 40px rgba(234,179,8,0.5)" }}>
+      {/* Total Given Away */}
+      <div className="mb-10 rounded-2xl border border-amber-500/25 bg-amber-500/[0.04] overflow-hidden">
+        <div className="px-5 py-4 border-b border-amber-500/15 flex items-center gap-2.5">
+          <DollarSign className="w-4 h-4 text-amber-400" />
+          <h2 className="font-bold text-sm text-amber-400">Total Given Away</h2>
+        </div>
+        <div className="px-5 py-6 flex flex-col sm:flex-row items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+            <DollarSign className="w-6 h-6 text-amber-400" />
+          </div>
+          <div className="text-center sm:text-left">
+            <div className="text-4xl font-black tabular-nums text-amber-400">
               <CountUp target={50000} duration={2200} />
-              <span className="text-yellow-300/80">+</span>
+              <span className="text-amber-300/80">+</span>
             </div>
-
-            <p className="text-muted-foreground text-sm max-w-sm">
+            <p className="text-muted-foreground text-sm mt-1">
               Paid out to rekztv community members through bonuses, leaderboard prizes, and giveaways.
             </p>
           </div>
-
-          <div
-            className="h-0.5 w-full"
-            style={{ background: "linear-gradient(90deg, transparent, rgba(234,179,8,0.4), transparent)" }}
-          />
-        </div>
-
-        {/* Exclusive Bonuses subheader */}
-        <div className="mt-12 max-w-6xl mx-auto flex items-center gap-4">
-          <div className="flex-1 h-px bg-white/8" />
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground/60 whitespace-nowrap">
-            Exclusive Bonuses
-          </p>
-          <div className="flex-1 h-px bg-white/8" />
-        </div>
-
-        {/* Bonus Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto mt-6">
-          {bonuses.map(
-            ({
-              icon: Icon,
-              title,
-              description,
-              badge,
-              accentColor,
-              accentColorMuted,
-              borderGlow,
-              badgeClass,
-              iconBg,
-              iconColor,
-            }) => (
-              <div
-                key={title}
-                className="relative rounded-2xl overflow-hidden flex flex-col"
-                style={{
-                  background: `radial-gradient(ellipse at top left, ${accentColorMuted} 0%, transparent 60%), hsl(var(--card))`,
-                  border: `1px solid ${borderGlow}`,
-                  boxShadow: `0 0 24px 0 ${borderGlow}`,
-                }}
-              >
-                <div
-                  className="h-0.5 w-full"
-                  style={{ background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)` }}
-                />
-                <div className="p-6 flex flex-col gap-4 flex-1">
-                  <div className="flex items-start justify-between">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconBg} ${iconColor}`}>
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <span className={`text-sm font-black px-2.5 py-0.5 rounded-full ${badgeClass}`}>{badge}</span>
-                  </div>
-                  <div className="flex-1">
-                    <h2 className="text-base font-bold mb-2 leading-tight">{title}</h2>
-                    <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
-                  </div>
-                </div>
-              </div>
-            )
-          )}
-        </div>
-
-        {/* Claim section */}
-        <div
-          className="mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden"
-          style={{
-            background: "radial-gradient(ellipse at top, rgba(59,130,246,0.08) 0%, transparent 70%), hsl(var(--card))",
-            border: "1px solid rgba(59,130,246,0.25)",
-            boxShadow: "0 0 32px 0 rgba(59,130,246,0.15)",
-          }}
-        >
-          <div
-            className="h-0.5 w-full"
-            style={{
-              background: "linear-gradient(90deg, transparent, #3b82f6, transparent)",
-            }}
-          />
-          <div className="p-8 text-center flex flex-col items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-              <MessageSquare className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold mb-2">How to Claim</h3>
-              <p className="text-muted-foreground text-sm">
-                Signed up with <strong className="text-foreground">rekztv</strong>? Join the Discord and open a ticket.
-              </p>
-            </div>
-            <a
-              href="https://discord.gg/GGE2bxRkCB"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-colors"
-            >
-              Join Discord &amp; Open a Ticket
-              <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
         </div>
       </div>
+
+      {/* Bonus Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+        {bonuses.map(({ icon: Icon, title, description, badge, badgeClass, iconBg, iconColor }) => (
+          <div
+            key={title}
+            className="relative rounded-2xl border border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5 p-5 flex flex-col gap-4 transition-all"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg} ${iconColor}`}>
+                <Icon className="w-5 h-5" />
+              </div>
+              <span className={`text-xs font-black px-2.5 py-0.5 rounded-full ${badgeClass}`}>{badge}</span>
+            </div>
+            <div>
+              <h3 className="text-base font-bold mb-1 leading-tight">{title}</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* How to Claim */}
+      <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] overflow-hidden">
+        <div className="px-5 py-4 border-b border-primary/10 flex items-center gap-2.5">
+          <MessageSquare className="w-4 h-4 text-primary" />
+          <h2 className="font-bold text-sm text-primary">How to Claim</h2>
+        </div>
+        <div className="p-5 flex flex-col sm:flex-row items-center gap-5">
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-foreground font-semibold mb-1">Signed up with <strong>rekztv</strong>?</p>
+            <p className="text-sm text-muted-foreground">
+              Join the Discord and open a ticket — our team will verify your account and apply your rewards.
+            </p>
+          </div>
+          <a
+            href="https://discord.gg/GGE2bxRkCB"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-bold hover:bg-primary/20 hover:border-primary/50 transition-all shrink-0 text-sm"
+          >
+            Join Discord &amp; Open a Ticket
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+
     </div>
   );
 }
