@@ -1,9 +1,27 @@
 import { useState, useEffect, useCallback } from "react";
-import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle, ArrowDownUp, ChevronDown } from "lucide-react";
+import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle, ArrowDownUp, ChevronDown, Copy } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { SiKick, SiX } from "react-icons/si";
 
 const ADMIN_USERNAMES = ["rekztv", "azlo26"];
+
+function CopyText({ text, className = "" }: { text: string; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+  return (
+    <button onClick={copy} title="Copy" className={`group inline-flex items-center gap-1 hover:opacity-80 transition-opacity cursor-pointer ${className}`}>
+      <span>{text}</span>
+      {copied
+        ? <Check className="w-3 h-3 text-green-400 shrink-0" />
+        : <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 shrink-0 transition-opacity" />}
+    </button>
+  );
+}
 
 interface SiteUser {
   kickId: string;
@@ -180,20 +198,24 @@ function UsersPanel() {
                           <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
                         </div>
                       )}
-                      <span className="font-semibold text-foreground">{u.kickUsername}</span>
+                      <CopyText text={u.kickUsername} className="font-semibold text-foreground" />
                     </div>
                   </td>
-                  <td className="py-3 px-4 font-mono text-muted-foreground text-xs">{u.kickId}</td>
+                  <td className="py-3 px-4 font-mono text-muted-foreground text-xs">
+                    <CopyText text={u.kickId} className="text-muted-foreground font-mono text-xs" />
+                  </td>
                   <td className="py-3 px-4">
                     {u.stakeUsername
-                      ? <span className="text-amber-400 font-medium">{u.stakeUsername}</span>
+                      ? <CopyText text={u.stakeUsername} className="text-amber-400 font-medium" />
                       : <span className="text-muted-foreground/40 text-xs">—</span>}
                   </td>
                   <td className="py-3 px-4">
                     {u.xUsername
-                      ? <a href={`https://x.com/${u.xUsername}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sky-400 font-medium hover:text-sky-300 transition-colors">
-                          <SiX className="w-3 h-3 shrink-0" />@{u.xUsername}
-                        </a>
+                      ? <div className="flex items-center gap-1">
+                          <SiX className="w-3 h-3 text-sky-400 shrink-0" />
+                          <CopyText text={u.xUsername} className="text-sky-400 font-medium" />
+                          <a href={`https://x.com/${u.xUsername}`} target="_blank" rel="noreferrer" className="text-sky-400/40 hover:text-sky-400 transition-colors text-xs ml-0.5">↗</a>
+                        </div>
                       : <span className="text-muted-foreground/40 text-xs">—</span>}
                   </td>
                   <td className="py-3 px-4 text-right">
@@ -484,9 +506,9 @@ function ShopRedemptionsPanel() {
     <tr className="hover:bg-white/[0.025] transition-colors">
       <td className="py-3 px-4">
         <div className="space-y-0.5">
-          <p className="font-semibold text-foreground text-sm">{r.kickUsername}</p>
+          <CopyText text={r.kickUsername} className="font-semibold text-foreground text-sm" />
           {r.stakeUsername
-            ? <p className="text-xs text-amber-400">{r.stakeUsername}</p>
+            ? <CopyText text={r.stakeUsername} className="text-xs text-amber-400" />
             : <p className="text-xs text-muted-foreground/40">No Stake name</p>}
         </div>
       </td>
@@ -495,7 +517,7 @@ function ShopRedemptionsPanel() {
           <TypeBadge type={r.itemType} />
           <p className="text-xs text-muted-foreground">{r.itemLabel}</p>
           {r.slotName && (
-            <p className="text-xs font-medium text-purple-300">🎰 {r.slotName}</p>
+            <CopyText text={r.slotName} className="text-xs font-medium text-purple-300" />
           )}
         </div>
       </td>
@@ -525,9 +547,9 @@ function ShopRedemptionsPanel() {
     <tr className="hover:bg-white/[0.025] transition-colors">
       <td className="py-3 px-4">
         <div className="space-y-0.5">
-          <p className="font-semibold text-foreground text-sm">{r.kickUsername}</p>
+          <CopyText text={r.kickUsername} className="font-semibold text-foreground text-sm" />
           {r.stakeUsername
-            ? <p className="text-xs text-amber-400">{r.stakeUsername}</p>
+            ? <CopyText text={r.stakeUsername} className="text-xs text-amber-400" />
             : <p className="text-xs text-muted-foreground/40">No Stake name</p>}
         </div>
       </td>
@@ -536,7 +558,7 @@ function ShopRedemptionsPanel() {
           <TypeBadge type={r.itemType} />
           <p className="text-xs text-muted-foreground">{r.itemLabel}</p>
           {r.slotName && (
-            <p className="text-xs font-medium text-purple-300">🎰 {r.slotName}</p>
+            <CopyText text={r.slotName} className="text-xs font-medium text-purple-300" />
           )}
         </div>
       </td>
