@@ -21,6 +21,7 @@ let ws: WebSocket | null = null;
 let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const currentChatters = new Set<string>();
 let cachedBotToken: string | null = null;
+let lastChatMessageAt: number | null = null; // ms timestamp of most recent chat msg
 
 async function getBotUserId(): Promise<number | null> {
   if (botUserId) return botUserId;
@@ -201,12 +202,20 @@ async function isStreamerLive(): Promise<boolean> {
 async function awardPoints(): Promise<void> {
   if (currentChatters.size === 0) return;
 
-  const live = await isStreamerLive();
+  // Primary: recent chat activity (most reliable — REST API often lags)
+  const CHAT_LIVE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+  const recentChat = lastChatMessageAt !== null && Date.now() - lastChatMessageAt < CHAT_LIVE_WINDOW_MS;
+
+  // Secondary: REST API check (only used if no recent chat)
+  const live = recentChat || await isStreamerLive();
+
   if (!live) {
     logger.info("Streamer offline — skipping point award this interval");
     currentChatters.clear();
     return;
   }
+
+  logger.info({ recentChat, lastChatMessageAt }, "Streamer live — awarding points");
 
   const chatters = [...currentChatters];
   currentChatters.clear();
@@ -294,6 +303,7 @@ function connect(): void {
       const username = data.sender.username;
       const content = data.content.trim();
 
+      lastChatMessageAt = Date.now();
       currentChatters.add(username);
 
       const lower = content.toLowerCase();
