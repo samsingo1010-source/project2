@@ -64,6 +64,10 @@ router.post("/shop/redeem", async (req, res) => {
       .limit(1);
     const stakeUsername = userRows[0]?.stakeUsername ?? null;
 
+    if (!stakeUsername) {
+      return res.status(400).json({ error: "You must connect a Stake username before redeeming." });
+    }
+
     // Fetch user points
     const pointRows = await db
       .select()

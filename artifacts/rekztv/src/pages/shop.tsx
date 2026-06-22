@@ -144,8 +144,15 @@ export default function Shop() {
     }
   };
 
+  const hasStake = !!user?.stakeUsername;
+
   const handleBuy = (item: ShopItem) => {
     if (!user) return;
+    if (!hasStake) {
+      setError("You must connect a Stake username in your profile before redeeming.");
+      setTimeout(() => setError(null), 5000);
+      return;
+    }
     if (localPoints !== null && localPoints < item.pointsCost) {
       setError(`You need ${(item.pointsCost - (localPoints ?? 0)).toLocaleString()} more points to buy this.`);
       setTimeout(() => setError(null), 4000);
@@ -254,6 +261,21 @@ export default function Shop() {
           </div>
         )}
 
+        {/* No Stake username warning */}
+        {user && !hasStake && (
+          <div className="mb-6 flex items-start gap-3 px-4 py-4 rounded-xl bg-amber-500/8 border border-amber-500/25">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center shrink-0 mt-0.5">
+              <span className="text-amber-400 text-sm font-black">!</span>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-amber-300">Stake username required</p>
+              <p className="text-xs text-amber-400/70 mt-0.5">
+                You need to connect your Stake username before you can redeem anything. Open your profile (top right) and add it under <span className="font-semibold text-amber-300">Settings</span>.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Items grid */}
         {user && (
           <>
@@ -309,19 +331,23 @@ export default function Shop() {
 
                       <button
                         onClick={() => handleBuy(item)}
-                        disabled={isBuying || isBought || !canAfford}
+                        disabled={isBuying || isBought || !canAfford || !hasStake}
                         className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2
                           ${isBought
                             ? "bg-primary/20 border border-primary/40 text-primary"
-                            : canAfford
-                              ? "bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 hover:border-primary/50"
-                              : "bg-white/5 border border-white/10 text-muted-foreground/40 cursor-not-allowed"
+                            : !hasStake
+                              ? "bg-amber-500/5 border border-amber-500/20 text-amber-500/40 cursor-not-allowed"
+                              : canAfford
+                                ? "bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 hover:border-primary/50"
+                                : "bg-white/5 border border-white/10 text-muted-foreground/40 cursor-not-allowed"
                           }`}
                       >
                         {isBuying ? (
                           <><Loader2 className="w-4 h-4 animate-spin" /> Purchasing…</>
                         ) : isBought ? (
                           <><CheckCircle className="w-4 h-4" /> Purchased! Pending review</>
+                        ) : !hasStake ? (
+                          <>Connect Stake username to redeem</>
                         ) : canAfford ? (
                           <>Redeem for {item.pointsCost.toLocaleString()} pts</>
                         ) : (
