@@ -170,16 +170,32 @@ async function handleCommand(username: string, command: string): Promise<void> {
 }
 
 async function isStreamerLive(): Promise<boolean> {
-  try {
-    const res = await fetch(`https://kick.com/api/v1/channels/${CHANNEL_NAME}`, {
-      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
-    });
-    if (!res.ok) return false;
-    const data = (await res.json()) as { livestream?: unknown };
-    return !!data.livestream;
-  } catch {
-    return false;
+  const urls = [
+    `https://kick.com/api/v2/channels/${CHANNEL_NAME}`,
+    `https://kick.com/api/v1/channels/${CHANNEL_NAME}`,
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+          "Accept-Language": "en-US,en;q=0.9",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          Referer: "https://kick.com/",
+          Origin: "https://kick.com",
+        },
+      });
+      if (!res.ok) continue;
+      const data = (await res.json()) as Record<string, unknown>;
+      const ls = data.livestream ?? data.live_stream;
+      if (ls && typeof ls === "object") return true;
+      if (data.is_live === true) return true;
+      if (ls === null || data.is_live === false) return false;
+    } catch {
+      continue;
+    }
   }
+  return false;
 }
 
 async function awardPoints(): Promise<void> {
