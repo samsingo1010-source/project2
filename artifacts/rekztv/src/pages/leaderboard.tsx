@@ -119,6 +119,10 @@ function PodiumCard({
   );
 }
 
+// ─── Toggle this to re-enable the leaderboard ────────────────────────────────
+const LEADERBOARD_ACTIVE = false;
+// ─────────────────────────────────────────────────────────────────────────────
+
 export default function Leaderboard() {
   const { data: entries, isLoading: loadingEntries, dataUpdatedAt } = useListLeaderboard();
   const { data: stats, isLoading: loadingStats } = useGetLeaderboardStats();
@@ -130,6 +134,30 @@ export default function Leaderboard() {
   const first = top3.find((e) => e.rank === 1);
   const second = top3.find((e) => e.rank === 2);
   const third = top3.find((e) => e.rank === 3);
+
+  if (!LEADERBOARD_ACTIVE) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
+        <div className="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6">
+          <Trophy className="w-9 h-9 text-muted-foreground/40" />
+        </div>
+        <h1 className="text-3xl font-black uppercase tracking-tight mb-3">
+          No Leaderboard <span className="text-primary">Active</span>
+        </h1>
+        <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">
+          The monthly wager competition hasn't started yet. Check back soon — prizes and rankings will appear here once it kicks off.
+        </p>
+        <a
+          href="https://stake.com/?c=rekztv"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 transition-all text-sm"
+        >
+          Sign up on Stake with code <strong>rekztv</strong>
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full pb-24">
