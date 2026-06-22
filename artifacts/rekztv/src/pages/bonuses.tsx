@@ -85,18 +85,18 @@ export default function Bonuses() {
             <h1 className="text-3xl font-black tracking-tight">Exclusive Rewards</h1>
           </div>
           <p className="text-muted-foreground text-sm">
-            Sign up on Stake.com with code <strong className="text-foreground">rekztv</strong> to unlock all of these rewards automatically.
+            Sign up on Stake.com with code <strong className="text-foreground">rekz</strong> to unlock all of these rewards automatically.
           </p>
         </div>
         <a
-          href="https://stake.com/?c=rekztv"
+          href="https://stake.com/?offer=rekz&c=3eo7TyQF"
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group shrink-0"
         >
           <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
           <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
-            Use code <strong className="text-foreground">rekztv</strong>
+            Use code <strong className="text-foreground">rekz</strong>
           </span>
         </a>
       </div>
@@ -152,7 +152,7 @@ export default function Bonuses() {
         </div>
         <div className="p-5 flex flex-col sm:flex-row items-center gap-5">
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-foreground font-semibold mb-1">Signed up with <strong>rekztv</strong>?</p>
+            <p className="text-sm text-foreground font-semibold mb-1">Signed up with <strong>rekz</strong>?</p>
             <p className="text-sm text-muted-foreground">
               Join the Discord and open a ticket — our team will verify your account and apply your rewards.
             </p>

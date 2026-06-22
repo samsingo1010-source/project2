@@ -86,12 +86,12 @@ function OverviewTab({ user }: { user: KickUser }) {
           <p className="text-sm text-muted-foreground">
             Sign up on Stake with code{" "}
             <a
-              href="https://stake.com/?c=rekztv"
+              href="https://stake.com/?offer=rekz&c=3eo7TyQF"
               target="_blank"
               rel="noreferrer"
               className="text-amber-400 font-bold hover:text-amber-300 transition-colors"
             >
-              rekztv
+              rekz
             </a>{" "}
             to join the monthly leaderboard.
           </p>

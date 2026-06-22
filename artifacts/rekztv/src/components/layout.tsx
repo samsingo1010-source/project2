@@ -164,7 +164,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </a>
               </div>
               <a
-                href="https://stake.com/?c=rekztv"
+                href="https://stake.com/?offer=rekz&c=3eo7TyQF"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"

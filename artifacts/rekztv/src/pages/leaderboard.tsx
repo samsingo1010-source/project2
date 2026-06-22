@@ -145,12 +145,12 @@ export default function Leaderboard() {
           The monthly wager competition hasn't started yet. Check back soon — prizes and rankings will appear here once it kicks off.
         </p>
         <a
-          href="https://stake.com/?c=rekztv"
+          href="https://stake.com/?offer=rekz&c=3eo7TyQF"
           target="_blank"
           rel="noreferrer"
           className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 transition-all text-sm"
         >
-          Sign up on Stake with code <strong>rekztv</strong>
+          Sign up on Stake with code <strong>rekz</strong>
         </a>
       </div>
     );
@@ -167,7 +167,7 @@ export default function Leaderboard() {
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
           <a
-            href="https://stake.com/?c=rekztv"
+            href="https://stake.com/?offer=rekz&c=3eo7TyQF"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
@@ -175,7 +175,7 @@ export default function Leaderboard() {
           >
             <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
             <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
-              Use code <strong className="text-foreground">rekztv</strong>
+              Use code <strong className="text-foreground">rekz</strong>
             </span>
           </a>
 

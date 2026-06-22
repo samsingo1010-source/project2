@@ -22,8 +22,8 @@ export default function Home() {
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText("rekztv");
-    toast({ title: "Copied!", description: "Use code rekztv on Stake.com" });
+    navigator.clipboard.writeText("rekz");
+    toast({ title: "Copied!", description: "Use code rekz on Stake.com" });
   };
 
   return (
@@ -48,7 +48,7 @@ export default function Home() {
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-3 mb-4">
             <a
-              href="https://stake.com/?c=rekztv"
+              href="https://stake.com/?offer=rekz&c=3eo7TyQF"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-lg bg-primary text-primary-foreground font-bold text-lg hover:bg-primary/90 transition-all hover:scale-105"
@@ -169,7 +169,7 @@ export default function Home() {
             <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
               Exclusive <span className="text-primary">Bonuses</span>
             </h2>
-            <p className="text-muted-foreground mt-2 text-sm">Only available when you sign up with code <strong className="text-foreground">rekztv</strong>.</p>
+            <p className="text-muted-foreground mt-2 text-sm">Only available when you sign up with code <strong className="text-foreground">rekz</strong>.</p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto mb-8">
@@ -209,19 +209,19 @@ export default function Home() {
           >
             <div className="h-0.5 w-full absolute top-0 left-0" style={{ background: "linear-gradient(90deg, transparent, #3b82f6, transparent)" }} />
             <div className="text-center md:text-left">
-              <h2 className="text-2xl md:text-3xl font-black mb-1">Enter with code <span className="text-primary">rekztv</span></h2>
+              <h2 className="text-2xl md:text-3xl font-black mb-1">Enter with code <span className="text-primary">rekz</span></h2>
               <p className="text-muted-foreground text-sm">New Stake.com accounts only. Unlocks all bonuses + monthly competition entry.</p>
             </div>
             <div className="flex flex-col items-center gap-2 shrink-0">
               <div className="flex items-center">
                 <div className="h-12 px-6 bg-black/50 border border-r-0 border-white/10 flex items-center justify-center text-lg font-bold tracking-widest text-primary rounded-l-lg">
-                  rekztv
+                  rekz
                 </div>
                 <Button onClick={handleCopyCode} className="h-12 rounded-l-none rounded-r-lg">
                   <Copy className="w-4 h-4 mr-2" /> Copy
                 </Button>
               </div>
-              <a href="https://stake.com/?c=rekztv" target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
+              <a href="https://stake.com/?offer=rekz&c=3eo7TyQF" target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
                 Open Stake.com
               </a>
             </div>
