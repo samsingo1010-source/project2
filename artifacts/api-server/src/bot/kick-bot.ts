@@ -16,23 +16,15 @@ const INTERVAL_MS = 5 * 60 * 1000;
 const TOKEN_REFRESH_MS = 30 * 60 * 1000;
 
 let chatroomId: number | null = null;
-let botUserId: number | null = null;
+let channelId: number | null = null;     // for channel.{channelId} Pusher sub
+let broadcasterUserId: number | null = null; // for chat:write API
+let streamIsLive = false;
 let ws: WebSocket | null = null;
 let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const currentChatters = new Set<string>();
 let cachedBotToken: string | null = null;
-let lastChatMessageAt: number | null = null; // ms timestamp of most recent chat msg
 
-async function getBotUserId(): Promise<number | null> {
-  if (botUserId) return botUserId;
-  const envId = process.env.KICK_BOT_USER_ID;
-  if (envId) { botUserId = Number(envId); return botUserId; }
-  try {
-    const rows = await db.select().from(settingsTable).where(eq(settingsTable.key, "kick_bot_user_id"));
-    if (rows[0]?.value) { botUserId = Number(rows[0].value); return botUserId; }
-  } catch { /* ignore */ }
-  return null;
-}
+// (no longer needed — broadcasterUserId is set at startup from fetchChannelInfo)
 
 async function getBotToken(): Promise<string | null> {
   if (cachedBotToken) return cachedBotToken;
@@ -56,12 +48,16 @@ async function getBotToken(): Promise<string | null> {
   return null;
 }
 
-async function fetchChannelInfo(): Promise<{ chatroomId: number; userId: number | null }> {
+interface ChannelInfo {
+  chatroomId: number;
+  channelId: number | null;       // data.id — used for channel.{channelId} Pusher sub
+  broadcasterUserId: number | null; // data.user_id — used in v1 chat API
+  isLive: boolean;                 // current livestream state from API response
+}
+
+async function fetchChannelInfo(): Promise<ChannelInfo> {
   const envChatroomId = process.env.KICK_CHATROOM_ID;
   const envUserId = process.env.KICK_BROADCASTER_USER_ID;
-  if (envChatroomId && envUserId) {
-    return { chatroomId: Number(envChatroomId), userId: Number(envUserId) };
-  }
 
   const urls = [
     `https://kick.com/api/v2/channels/${CHANNEL_NAME}`,
@@ -85,34 +81,55 @@ async function fetchChannelInfo(): Promise<{ chatroomId: number; userId: number 
         user_id?: number;
         user?: { id?: number };
         chatroom?: { id?: number };
+        livestream?: unknown;
+        live_stream?: unknown;
+        is_live?: boolean;
       };
-      logger.info({ data: JSON.stringify(data).slice(0, 300) }, "Channel API response (truncated)");
-      const roomId = data.chatroom?.id;
+      logger.info({ data: JSON.stringify(data).slice(0, 500) }, "Channel API response (truncated)");
+
+      const roomId = envChatroomId ? Number(envChatroomId) : data.chatroom?.id;
       if (!roomId) continue;
-      const userId = data.user_id ?? data.user?.id ?? data.id ?? null;
-      return { chatroomId: roomId, userId: userId ?? null };
+
+      const chId = data.id ?? null;
+      const bUserId = envUserId
+        ? Number(envUserId)
+        : (data.user_id ?? data.user?.id ?? null);
+
+      const ls = data.livestream ?? data.live_stream;
+      const isLive = (ls !== null && ls !== undefined && typeof ls === "object") || data.is_live === true;
+
+      return { chatroomId: roomId, channelId: chId ?? null, broadcasterUserId: bUserId ?? null, isLive };
     } catch {
       continue;
     }
   }
 
-  throw new Error("Could not fetch chatroom ID. Set KICK_CHATROOM_ID env var to bypass.");
+  if (envChatroomId) {
+    return {
+      chatroomId: Number(envChatroomId),
+      channelId: null,
+      broadcasterUserId: envUserId ? Number(envUserId) : null,
+      isLive: false,
+    };
+  }
+
+  throw new Error("Could not fetch channel info. Set KICK_CHATROOM_ID env var to bypass.");
 }
 
 async function sendChatMessage(message: string): Promise<void> {
   const token = await getBotToken();
   if (!token || !chatroomId) return;
 
-  const userId = await getBotUserId();
-  logger.info({ userId, chatroomId }, "sendChatMessage: resolved IDs");
+  // broadcasterUserId is rekztv's user ID — required by the v1 chat API
+  logger.info({ broadcasterUserId, chatroomId }, "sendChatMessage: resolved IDs");
 
   const attempts: Array<{ url: string; body: string }> = [];
 
-  // v1 public API requires broadcaster_user_id (the channel owner's user ID)
-  if (userId) {
+  // v1 public API requires broadcaster_user_id (the channel owner's Kick user ID)
+  if (broadcasterUserId) {
     attempts.push({
       url: "https://api.kick.com/public/v1/chat",
-      body: JSON.stringify({ broadcaster_user_id: userId, content: message, type: "message" }),
+      body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: message, type: "message" }),
     });
   } else {
     logger.warn("sendChatMessage: no broadcaster_user_id — skipping v1 attempt");
@@ -170,52 +187,18 @@ async function handleCommand(username: string, command: string): Promise<void> {
   }
 }
 
-async function isStreamerLive(): Promise<boolean> {
-  const urls = [
-    `https://kick.com/api/v2/channels/${CHANNEL_NAME}`,
-    `https://kick.com/api/v1/channels/${CHANNEL_NAME}`,
-  ];
-  for (const url of urls) {
-    try {
-      const res = await fetch(url, {
-        headers: {
-          Accept: "application/json",
-          "Accept-Language": "en-US,en;q=0.9",
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-          Referer: "https://kick.com/",
-          Origin: "https://kick.com",
-        },
-      });
-      if (!res.ok) continue;
-      const data = (await res.json()) as Record<string, unknown>;
-      const ls = data.livestream ?? data.live_stream;
-      if (ls && typeof ls === "object") return true;
-      if (data.is_live === true) return true;
-      if (ls === null || data.is_live === false) return false;
-    } catch {
-      continue;
-    }
-  }
-  return false;
-}
-
 async function awardPoints(): Promise<void> {
   if (currentChatters.size === 0) return;
 
-  // Primary: recent chat activity (most reliable — REST API often lags)
-  const CHAT_LIVE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-  const recentChat = lastChatMessageAt !== null && Date.now() - lastChatMessageAt < CHAT_LIVE_WINDOW_MS;
-
-  // Secondary: REST API check (only used if no recent chat)
-  const live = recentChat || await isStreamerLive();
-
-  if (!live) {
+  // streamIsLive is updated in real-time from Kick's channel Pusher events.
+  // It is initialized from the REST API on startup.
+  if (!streamIsLive) {
     logger.info("Streamer offline — skipping point award this interval");
     currentChatters.clear();
     return;
   }
 
-  logger.info({ recentChat, lastChatMessageAt }, "Streamer live — awarding points");
+  logger.info({ streamIsLive }, "Streamer live — awarding points");
 
   const chatters = [...currentChatters];
   currentChatters.clear();
@@ -266,12 +249,25 @@ function connect(): void {
 
   ws.on("open", () => {
     logger.info("Kick bot WebSocket connected");
+    // Subscribe to chat messages
     ws!.send(
       JSON.stringify({
         event: "pusher:subscribe",
         data: { auth: "", channel: `chatrooms.${chatroomId}.v2` },
       }),
     );
+    // Subscribe to channel-level stream lifecycle events (start/stop)
+    if (channelId) {
+      ws!.send(
+        JSON.stringify({
+          event: "pusher:subscribe",
+          data: { auth: "", channel: `channel.${channelId}` },
+        }),
+      );
+      logger.info({ channelId }, "Subscribed to Kick channel events");
+    } else {
+      logger.warn("channelId not available — stream start/stop events will NOT be tracked via Pusher");
+    }
   });
 
   ws.on("message", (raw) => {
@@ -288,10 +284,44 @@ function connect(): void {
     logger.info({ event: msg.event, channel: msg.channel }, "WS: event received");
 
     if (msg.event === "pusher:subscription_succeeded") {
-      logger.info({ channel: `chatrooms.${chatroomId}.v2` }, "Subscribed to Kick chatroom");
+      logger.info({ channel: msg.channel }, "Pusher subscription confirmed");
       return;
     }
 
+    // ── Stream lifecycle events on channel.{channelId} ──────────────────────
+    // Kick fires these when the stream starts or stops.
+    if (
+      msg.event === "App\\Events\\LivestreamUpdated" ||
+      msg.event === "App\\Events\\StreamerIsLive" ||
+      msg.event === "App\\Events\\LivestreamStarted" ||
+      msg.event === "App\\Events\\LivestreamEnded" ||
+      msg.event === "App\\Events\\ChannelUpdated"
+    ) {
+      try {
+        const d = JSON.parse(msg.data) as Record<string, unknown>;
+        // A non-null livestream object means live; null/missing means offline
+        const ch = d.channel as Record<string, unknown> | undefined;
+        const ls = d.livestream ?? d.live_stream ?? ch?.livestream ?? ch?.live_stream;
+        const wasLive = streamIsLive;
+
+        if (msg.event === "App\\Events\\LivestreamStarted" || msg.event === "App\\Events\\StreamerIsLive") {
+          streamIsLive = true;
+        } else if (msg.event === "App\\Events\\LivestreamEnded") {
+          streamIsLive = false;
+        } else if (ls !== undefined) {
+          streamIsLive = ls !== null && typeof ls === "object";
+        }
+
+        if (streamIsLive !== wasLive) {
+          logger.info({ streamIsLive, event: msg.event }, "Stream live status changed");
+        }
+      } catch {
+        // ignore parse errors
+      }
+      return;
+    }
+
+    // ── Chat messages on chatrooms.{chatroomId}.v2 ───────────────────────────
     if (msg.event === "App\\Events\\ChatMessageEvent") {
       let data: ChatMessageData;
       try {
@@ -303,7 +333,6 @@ function connect(): void {
       const username = data.sender.username;
       const content = data.content.trim();
 
-      lastChatMessageAt = Date.now();
       currentChatters.add(username);
 
       const lower = content.toLowerCase();
@@ -337,8 +366,13 @@ export async function startKickBot(): Promise<void> {
   try {
     const info = await fetchChannelInfo();
     chatroomId = info.chatroomId;
-    if (info.userId) botUserId = info.userId;
-    logger.info({ chatroomId, botUserId, channel: CHANNEL_NAME }, "Kick bot: channel info fetched");
+    channelId = info.channelId;
+    broadcasterUserId = info.broadcasterUserId;
+    streamIsLive = info.isLive; // seed from REST API; Pusher events keep it updated
+    logger.info(
+      { chatroomId, channelId, broadcasterUserId, streamIsLive, channel: CHANNEL_NAME },
+      "Kick bot: channel info fetched",
+    );
 
     connect();
     setInterval(awardPoints, INTERVAL_MS);
@@ -351,6 +385,7 @@ export async function startKickBot(): Promise<void> {
         pointsPerInterval: POINTS_PER_INTERVAL,
         intervalMinutes: INTERVAL_MS / 60000,
         chatReplies: !!token,
+        streamIsLive,
       },
       "Kick bot started",
     );
