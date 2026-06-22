@@ -1,5 +1,4 @@
-import { pgTable, serial, text, numeric, integer, boolean, timestamp, check } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
+import { pgTable, serial, text, numeric, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 
 export const shopItemsTable = pgTable("shop_items", {
   id: serial("id").primaryKey(),
@@ -22,9 +21,7 @@ export const shopRedemptionsTable = pgTable("shop_redemptions", {
   payoutAmount: numeric("payout_amount", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
-}, (table) => [
-  check("shop_redemptions_status_check", sql`${table.status} = ANY(ARRAY['pending'::text, 'completed'::text, 'declined'::text])`),
-]);
+});
 
 export type ShopItem = typeof shopItemsTable.$inferSelect;
 export type ShopRedemption = typeof shopRedemptionsTable.$inferSelect;
