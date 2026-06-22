@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
-import { LogOut, User, ChevronDown, Menu, X, Home, Trophy, ShoppingBag, Gift } from "lucide-react";
+import { LogOut, User, ChevronDown, Menu, X, Home, Trophy, ShoppingBag, Gift, ShieldCheck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +18,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
 import logoSrc from "@assets/Rekz_1781970501715.png";
 
+const ADMIN_USERNAMES = ["rekztv", "azlo26"];
+
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
   { href: "/rewards", label: "Rewards", icon: Gift },
@@ -31,6 +33,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { points } = usePointsContext();
+
+  const isAdmin = user ? ADMIN_USERNAMES.includes(user.username.toLowerCase()) : false;
 
   const isActive = (href: string) =>
     href === "/"
@@ -113,6 +117,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                       <User className="w-4 h-4" />
                       Profile
                     </DropdownMenuItem>
+                    {isAdmin && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild className="gap-2 cursor-pointer text-amber-400 focus:text-amber-400">
+                          <Link href="/admin">
+                            <ShieldCheck className="w-4 h-4" />
+                            Admin Panel
+                          </Link>
+                        </DropdownMenuItem>
+                      </>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={logout} className="gap-2 cursor-pointer text-red-400 focus:text-red-400">
                       <LogOut className="w-4 h-4" />
@@ -228,6 +243,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     >
                       <User className="w-4 h-4" /> Profile
                     </button>
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-amber-400 hover:bg-amber-500/5 transition-all"
+                      >
+                        <ShieldCheck className="w-4 h-4" /> Admin Panel
+                      </Link>
+                    )}
                     <button
                       onClick={() => { setMobileOpen(false); logout(); }}
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-400 hover:bg-red-500/5 transition-all"
