@@ -69,9 +69,11 @@ function UsersPanel() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sort, setSort] = useState<UserSort>("points");
+  const [page, setPage] = useState(1);
   const [users, setUsers] = useState<SiteUser[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const PAGE_SIZE = 10;
   const [editingPoints, setEditingPoints] = useState<{ kickId: string; value: string } | null>(null);
   const [savingPoints, setSavingPoints] = useState(false);
 
@@ -103,12 +105,14 @@ function UsersPanel() {
     }
   };
 
-  const fetchUsers = useCallback(async (q: string, s: UserSort) => {
+  const fetchUsers = useCallback(async (q: string, s: UserSort, p: number) => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
       if (q) params.set("search", q);
       params.set("sort", s);
+      params.set("page", String(p));
+      params.set("limit", String(PAGE_SIZE));
       const res = await fetch(`/api/admin/users?${params.toString()}`, { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as { users: SiteUser[]; total: number };
@@ -118,9 +122,13 @@ function UsersPanel() {
     } catch { /* ignore */ } finally {
       setLoading(false);
     }
-  }, []);
+  }, [PAGE_SIZE]);
 
-  useEffect(() => { fetchUsers(debouncedSearch, sort); }, [debouncedSearch, sort, fetchUsers]);
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, sort]);
+
+  useEffect(() => { fetchUsers(debouncedSearch, sort, page); }, [debouncedSearch, sort, page, fetchUsers]);
 
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -265,6 +273,56 @@ function UsersPanel() {
           </table>
         </div>
       </div>
+      {/* Pagination */}
+      {total > PAGE_SIZE && (() => {
+        const totalPages = Math.ceil(total / PAGE_SIZE);
+        const pages: (number | "…")[] = [];
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || (i >= page - 1 && i <= page + 1)) {
+            pages.push(i);
+          } else if (pages[pages.length - 1] !== "…") {
+            pages.push("…");
+          }
+        }
+        return (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, total)} of {total} users
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sm text-muted-foreground hover:bg-white/10 hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              >
+                ←
+              </button>
+              {pages.map((p, i) =>
+                p === "…"
+                  ? <span key={`ellipsis-${i}`} className="px-2 text-muted-foreground/40 text-sm">…</span>
+                  : <button
+                      key={p}
+                      onClick={() => setPage(p)}
+                      className={`min-w-[32px] px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all ${
+                        p === page
+                          ? "bg-primary/15 border-primary/30 text-primary"
+                          : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                      }`}
+                    >
+                      {p}
+                    </button>
+              )}
+              <button
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sm text-muted-foreground hover:bg-white/10 hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

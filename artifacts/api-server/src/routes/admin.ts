@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { usersTable, viewerPointsTable } from "@workspace/db/schema";
-import { or, ilike, sql, desc, asc, eq } from "drizzle-orm";
+import { or, ilike, sql, desc, asc, eq, count } from "drizzle-orm";
 
 const router = Router();
 
@@ -20,6 +20,9 @@ router.get("/admin/users", async (req, res) => {
   try {
     const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
     const sort = typeof req.query.sort === "string" ? req.query.sort : "points";
+    const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 10, 1), 100);
+    const page = Math.max(parseInt(req.query.page as string) || 1, 1);
+    const offset = (page - 1) * limit;
 
     const pointsCol = sql<number>`coalesce(${viewerPointsTable.points}, 0)`.as("points");
 
@@ -37,23 +40,32 @@ router.get("/admin/users", async (req, res) => {
         )
       : undefined;
 
-    const rows = await db
-      .select({
-        kickId: usersTable.kickId,
-        kickUsername: usersTable.kickUsername,
-        profilePic: usersTable.profilePic,
-        stakeUsername: usersTable.stakeUsername,
-        xUsername: usersTable.xUsername,
-        firstSeenAt: usersTable.firstSeenAt,
-        lastSeenAt: usersTable.lastSeenAt,
-        points: pointsCol,
-      })
-      .from(usersTable)
-      .leftJoin(viewerPointsTable, ilike(viewerPointsTable.username, usersTable.kickUsername))
-      .where(whereClause)
-      .orderBy(orderBy);
+    const [totalRows, rows] = await Promise.all([
+      db
+        .select({ count: count() })
+        .from(usersTable)
+        .leftJoin(viewerPointsTable, ilike(viewerPointsTable.username, usersTable.kickUsername))
+        .where(whereClause),
+      db
+        .select({
+          kickId: usersTable.kickId,
+          kickUsername: usersTable.kickUsername,
+          profilePic: usersTable.profilePic,
+          stakeUsername: usersTable.stakeUsername,
+          xUsername: usersTable.xUsername,
+          firstSeenAt: usersTable.firstSeenAt,
+          lastSeenAt: usersTable.lastSeenAt,
+          points: pointsCol,
+        })
+        .from(usersTable)
+        .leftJoin(viewerPointsTable, ilike(viewerPointsTable.username, usersTable.kickUsername))
+        .where(whereClause)
+        .orderBy(orderBy)
+        .limit(limit)
+        .offset(offset),
+    ]);
 
-    return res.json({ users: rows, total: rows.length });
+    return res.json({ users: rows, total: totalRows[0]?.count ?? 0 });
   } catch (err) {
     req.log.error({ err }, "Failed to fetch admin users");
     return res.status(500).json({ error: "Internal error" });
