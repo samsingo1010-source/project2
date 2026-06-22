@@ -307,8 +307,8 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-  const kenoNums = r.kenoNumbers
-    ? r.kenoNumbers.split(",").map(Number).sort((a, b) => a - b)
+  const kenoNums: number[] | null = r.kenoNumbers
+    ? (JSON.parse(r.kenoNumbers) as number[]).slice().sort((a, b) => a - b)
     : null;
   const volatilityStyle = r.kenoVolatility === "high"
     ? "bg-red-500/15 border-red-500/30 text-red-400"
@@ -317,55 +317,61 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
     : "bg-green-500/15 border-green-500/30 text-green-400";
 
   return (
-    <div className={`rounded-xl border px-4 py-3 flex items-start gap-3 ${
+    <div className={`rounded-xl border px-4 py-3 flex flex-col gap-2 ${
       r.status === "declined" ? "border-red-500/15 bg-red-500/[0.04]" : "border-white/8 bg-white/3"
     }`}>
-      <ItemIcon type={r.itemType} />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-2 flex-wrap">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</p>
-            {r.slotName && (
-              <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
-            )}
-            {kenoNums && (
-              <div className="mt-1.5 space-y-1.5">
-                <div className="flex flex-wrap gap-1">
-                  {kenoNums.map((n) => (
-                    <span key={n}
-                      className="w-6 h-6 rounded flex items-center justify-center bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tabular-nums">
-                      {n}
-                    </span>
-                  ))}
-                </div>
-                {r.kenoVolatility && (
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wide ${volatilityStyle}`}>
-                    {r.kenoVolatility} volatility
-                  </span>
-                )}
-              </div>
-            )}
-            {r.status === "completed" && r.payoutAmount !== null && r.itemType === "bj_hand" && (
-              Number(r.payoutAmount) >= 1
-                ? <p className="text-xs text-green-400 font-bold mt-0.5">🃏 Won!</p>
-                : <p className="text-xs text-red-400 font-semibold mt-0.5">🃏 Lost</p>
-            )}
-            {r.status === "completed" && r.payoutAmount && r.itemType !== "bj_hand" && (
-              <p className="text-xs text-green-400 font-semibold mt-0.5">💰 Paid out: ${Number(r.payoutAmount).toFixed(2)}</p>
-            )}
-            <p className="text-xs text-muted-foreground mt-0.5">{fmt(r.createdAt)}</p>
-          </div>
-          <div className="flex flex-col items-end gap-1 shrink-0">
-            <StatusBadge status={r.status} />
-            <span className="flex items-center gap-1 text-xs text-primary font-semibold">
-              <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()} pts
-            </span>
+      {/* Top row: icon + label + status */}
+      <div className="flex items-start gap-3">
+        <ItemIcon type={r.itemType} />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</p>
+              {r.slotName && (
+                <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
+              )}
+              {r.status === "completed" && r.payoutAmount !== null && r.itemType === "bj_hand" && (
+                Number(r.payoutAmount) >= 1
+                  ? <p className="text-xs text-green-400 font-bold mt-0.5">🃏 Won!</p>
+                  : <p className="text-xs text-red-400 font-semibold mt-0.5">🃏 Lost</p>
+              )}
+              {r.status === "completed" && r.payoutAmount && r.itemType !== "bj_hand" && (
+                <p className="text-xs text-green-400 font-semibold mt-0.5">💰 Paid out: ${Number(r.payoutAmount).toFixed(2)}</p>
+              )}
+              <p className="text-xs text-muted-foreground mt-0.5">{fmt(r.createdAt)}</p>
+            </div>
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              <StatusBadge status={r.status} />
+              <span className="flex items-center gap-1 text-xs text-primary font-semibold">
+                <Coins className="w-3 h-3" />{r.itemPointsCost.toLocaleString()} pts
+              </span>
+            </div>
           </div>
         </div>
-        {r.status === "declined" && (
-          <p className="text-xs text-red-400/70 mt-1.5">Points have been refunded to your account.</p>
-        )}
       </div>
+
+      {/* Keno numbers — full-width below */}
+      {kenoNums && (
+        <div className="ml-11 pt-2 border-t border-white/6 space-y-1.5">
+          <div className="flex flex-wrap gap-1">
+            {kenoNums.map((n) => (
+              <span key={n}
+                className="w-6 h-6 rounded flex items-center justify-center bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tabular-nums">
+                {n}
+              </span>
+            ))}
+          </div>
+          {r.kenoVolatility && (
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wide ${volatilityStyle}`}>
+              {r.kenoVolatility} volatility
+            </span>
+          )}
+        </div>
+      )}
+
+      {r.status === "declined" && (
+        <p className="text-xs text-red-400/70 ml-11">Points have been refunded to your account.</p>
+      )}
     </div>
   );
 }
