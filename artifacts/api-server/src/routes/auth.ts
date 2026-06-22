@@ -26,17 +26,17 @@ const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
 const KICK_TOKEN_URL = "https://id.kick.com/oauth/token";
 const KICK_USERS_URL = "https://api.kick.com/public/v1/users";
 
+const PRODUCTION_DOMAIN = "rekzrewards.com";
+
 function getCallbackUrl(req: import("express").Request): string {
-  const domains = process.env.REPLIT_DOMAINS?.split(",")[0];
-  if (domains) return `https://${domains}/api/auth/kick/callback`;
+  if (process.env.NODE_ENV === "production") return `https://${PRODUCTION_DOMAIN}/api/auth/kick/callback`;
   const proto = (req.headers["x-forwarded-proto"] as string) || "http";
   const host = req.headers.host || "localhost";
   return `${proto}://${host}/api/auth/kick/callback`;
 }
 
 function getBotCallbackUrl(req: import("express").Request): string {
-  const domains = process.env.REPLIT_DOMAINS?.split(",")[0];
-  if (domains) return `https://${domains}/api/auth/kick/bot/callback`;
+  if (process.env.NODE_ENV === "production") return `https://${PRODUCTION_DOMAIN}/api/auth/kick/bot/callback`;
   const proto = (req.headers["x-forwarded-proto"] as string) || "http";
   const host = req.headers.host || "localhost";
   return `${proto}://${host}/api/auth/kick/bot/callback`;
