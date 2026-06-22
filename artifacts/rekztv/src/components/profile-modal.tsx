@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ComponentType } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SiKick } from "react-icons/si";
-import { Home, Link2, Copy, Check, ShoppingBag, Clock, XCircle, DollarSign, Tv2, Coins } from "lucide-react";
+import { Home, Link2, Copy, Check, ShoppingBag, Clock, XCircle, DollarSign, Tv2, Coins, ChevronDown } from "lucide-react";
 import type { KickUser } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
@@ -290,6 +290,9 @@ function RedemptionRow({ r }: { r: MyRedemption }) {
 function PurchasesTab() {
   const [redemptions, setRedemptions] = useState<MyRedemption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [collapsedPending, setCollapsedPending] = useState(false);
+  const [collapsedCompleted, setCollapsedCompleted] = useState(false);
+  const [collapsedDeclined, setCollapsedDeclined] = useState(false);
   const { refresh: refreshPoints } = usePointsContext();
 
   useEffect(() => {
@@ -327,32 +330,41 @@ function PurchasesTab() {
   const completed = redemptions.filter((r) => r.status === "completed");
   const declined = redemptions.filter((r) => r.status === "declined");
 
+  type SectionHeaderProps = { label: string; count: number; color: string; icon: ComponentType<{ className?: string }>; collapsed: boolean; onToggle: () => void; };
+  const SectionHeader = ({ label, count, color, icon: Icon, collapsed, onToggle }: SectionHeaderProps) => (
+    <button onClick={onToggle} className="w-full flex items-center gap-1.5 py-1 text-left">
+      <Icon className={`w-3.5 h-3.5 ${color}`} />
+      <span className={`text-xs font-semibold uppercase tracking-widest ${color} flex-1`}>{label} ({count})</span>
+      <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground/50 transition-transform duration-200 ${collapsed ? "-rotate-90" : ""}`} />
+    </button>
+  );
+
   return (
-    <div className="max-h-[340px] overflow-y-auto pr-1 space-y-5 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+    <div className="max-h-[340px] overflow-y-auto pr-1 space-y-3 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
       {pending.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400/80 flex items-center gap-1.5 sticky top-0 bg-[#0d1224] py-1 z-10">
-            <Clock className="w-3.5 h-3.5" /> Pending ({pending.length})
-          </p>
-          {pending.map((r) => <RedemptionRow key={r.id} r={r} />)}
+          <div className="sticky top-0 bg-[#0d1224] py-1 z-10">
+            <SectionHeader label="Pending" count={pending.length} color="text-amber-400/80" icon={Clock} collapsed={collapsedPending} onToggle={() => setCollapsedPending((v) => !v)} />
+          </div>
+          {!collapsedPending && pending.map((r) => <RedemptionRow key={r.id} r={r} />)}
         </div>
       )}
 
       {completed.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-green-400/80 flex items-center gap-1.5 sticky top-0 bg-[#0d1224] py-1 z-10">
-            <Check className="w-3.5 h-3.5" /> Completed ({completed.length})
-          </p>
-          {completed.map((r) => <RedemptionRow key={r.id} r={r} />)}
+          <div className="sticky top-0 bg-[#0d1224] py-1 z-10">
+            <SectionHeader label="Completed" count={completed.length} color="text-green-400/80" icon={Check} collapsed={collapsedCompleted} onToggle={() => setCollapsedCompleted((v) => !v)} />
+          </div>
+          {!collapsedCompleted && completed.map((r) => <RedemptionRow key={r.id} r={r} />)}
         </div>
       )}
 
       {declined.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-red-400/80 flex items-center gap-1.5 sticky top-0 bg-[#0d1224] py-1 z-10">
-            <XCircle className="w-3.5 h-3.5" /> Declined ({declined.length})
-          </p>
-          {declined.map((r) => <RedemptionRow key={r.id} r={r} />)}
+          <div className="sticky top-0 bg-[#0d1224] py-1 z-10">
+            <SectionHeader label="Declined" count={declined.length} color="text-red-400/80" icon={XCircle} collapsed={collapsedDeclined} onToggle={() => setCollapsedDeclined((v) => !v)} />
+          </div>
+          {!collapsedDeclined && declined.map((r) => <RedemptionRow key={r.id} r={r} />)}
         </div>
       )}
     </div>

@@ -396,101 +396,15 @@ function ShopListingsPanel() {
   );
 }
 
-function Sections({ pending, completed, declined, loading, colSpan, PendingRow, DoneRow }: {
-  pending: Redemption[]; completed: Redemption[]; declined: Redemption[];
-  loading: boolean; colSpan: number;
-  PendingRow: (props: { r: Redemption }) => JSX.Element;
-  DoneRow: (props: { r: Redemption }) => JSX.Element;
-}) {
-  const [collapsedPending, setCollapsedPending] = useState(false);
-  const [collapsedCompleted, setCollapsedCompleted] = useState(false);
-  const [collapsedDeclined, setCollapsedDeclined] = useState(false);
-
-  return (
-    <div className="space-y-4">
-      {/* Pending */}
-      <div className="bg-card border border-white/10 rounded-xl overflow-hidden">
-        <button
-          onClick={() => setCollapsedPending((v) => !v)}
-          className="w-full flex items-center gap-2 px-4 py-3 hover:bg-white/[0.03] transition-colors text-left"
-        >
-          <Clock className="w-4 h-4 text-amber-400 shrink-0" />
-          <h3 className="font-semibold text-sm flex-1">Pending <span className="text-amber-400">({pending.length})</span></h3>
-          <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${collapsedPending ? "-rotate-90" : ""}`} />
-        </button>
-        {!collapsedPending && (
-          <div className="border-t border-white/8 overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <TableHead />
-              <tbody className="divide-y divide-white/5">
-                {loading ? (
-                  <tr><td colSpan={colSpan} className="py-8 text-center text-muted-foreground">Loading…</td></tr>
-                ) : pending.length === 0 ? (
-                  <tr><td colSpan={colSpan} className="py-8 text-center text-muted-foreground">No pending redemptions.</td></tr>
-                ) : pending.map((r) => <PendingRow key={r.id} r={r} />)}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Completed */}
-      {completed.length > 0 && (
-        <div className="bg-card border border-white/10 rounded-xl overflow-hidden opacity-80">
-          <button
-            onClick={() => setCollapsedCompleted((v) => !v)}
-            className="w-full flex items-center gap-2 px-4 py-3 hover:bg-white/[0.03] transition-colors text-left"
-          >
-            <Check className="w-4 h-4 text-green-500 shrink-0" />
-            <h3 className="font-semibold text-sm flex-1">Completed <span className="text-muted-foreground">({completed.length})</span></h3>
-            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${collapsedCompleted ? "-rotate-90" : ""}`} />
-          </button>
-          {!collapsedCompleted && (
-            <div className="border-t border-white/8 overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <TableHead />
-                <tbody className="divide-y divide-white/5">
-                  {completed.map((r) => <DoneRow key={r.id} r={r} />)}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Declined */}
-      {declined.length > 0 && (
-        <div className="bg-card border border-white/10 rounded-xl overflow-hidden opacity-70">
-          <button
-            onClick={() => setCollapsedDeclined((v) => !v)}
-            className="w-full flex items-center gap-2 px-4 py-3 hover:bg-white/[0.03] transition-colors text-left"
-          >
-            <XCircle className="w-4 h-4 text-red-400 shrink-0" />
-            <h3 className="font-semibold text-sm flex-1">Declined <span className="text-muted-foreground">({declined.length})</span></h3>
-            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${collapsedDeclined ? "-rotate-90" : ""}`} />
-          </button>
-          {!collapsedDeclined && (
-            <div className="border-t border-white/8 overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <TableHead />
-                <tbody className="divide-y divide-white/5">
-                  {declined.map((r) => <DoneRow key={r.id} r={r} />)}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function ShopRedemptionsPanel() {
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<number | null>(null);
   const [payoutPrompt, setPayoutPrompt] = useState<Redemption | null>(null);
   const [payoutInput, setPayoutInput] = useState("");
+  const [collapsedPending, setCollapsedPending] = useState(false);
+  const [collapsedCompleted, setCollapsedCompleted] = useState(false);
+  const [collapsedDeclined, setCollapsedDeclined] = useState(false);
 
   const fetchRedemptions = useCallback(async () => {
     setLoading(true);
@@ -688,15 +602,81 @@ function ShopRedemptionsPanel() {
         </div>
       </div>
     )}
-    <Sections
-      pending={pending}
-      completed={completed}
-      declined={declined}
-      loading={loading}
-      colSpan={colSpan}
-      PendingRow={PendingRow}
-      DoneRow={DoneRow}
-    />
+    <div className="space-y-4">
+      {/* Pending */}
+      <div className="bg-card border border-white/10 rounded-xl overflow-hidden">
+        <button
+          onClick={() => setCollapsedPending((v) => !v)}
+          className="w-full flex items-center gap-2 px-4 py-3 hover:bg-white/[0.03] transition-colors text-left"
+        >
+          <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+          <h3 className="font-semibold text-sm flex-1">Pending <span className="text-amber-400">({pending.length})</span></h3>
+          <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${collapsedPending ? "-rotate-90" : ""}`} />
+        </button>
+        {!collapsedPending && (
+          <div className="border-t border-white/8 overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <TableHead />
+              <tbody className="divide-y divide-white/5">
+                {loading ? (
+                  <tr><td colSpan={colSpan} className="py-8 text-center text-muted-foreground">Loading…</td></tr>
+                ) : pending.length === 0 ? (
+                  <tr><td colSpan={colSpan} className="py-8 text-center text-muted-foreground">No pending redemptions.</td></tr>
+                ) : pending.map((r) => <PendingRow key={r.id} r={r} />)}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Completed */}
+      {completed.length > 0 && (
+        <div className="bg-card border border-white/10 rounded-xl overflow-hidden opacity-80">
+          <button
+            onClick={() => setCollapsedCompleted((v) => !v)}
+            className="w-full flex items-center gap-2 px-4 py-3 hover:bg-white/[0.03] transition-colors text-left"
+          >
+            <Check className="w-4 h-4 text-green-500 shrink-0" />
+            <h3 className="font-semibold text-sm flex-1">Completed <span className="text-muted-foreground">({completed.length})</span></h3>
+            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${collapsedCompleted ? "-rotate-90" : ""}`} />
+          </button>
+          {!collapsedCompleted && (
+            <div className="border-t border-white/8 overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <TableHead />
+                <tbody className="divide-y divide-white/5">
+                  {completed.map((r) => <DoneRow key={r.id} r={r} />)}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Declined */}
+      {declined.length > 0 && (
+        <div className="bg-card border border-white/10 rounded-xl overflow-hidden opacity-70">
+          <button
+            onClick={() => setCollapsedDeclined((v) => !v)}
+            className="w-full flex items-center gap-2 px-4 py-3 hover:bg-white/[0.03] transition-colors text-left"
+          >
+            <XCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <h3 className="font-semibold text-sm flex-1">Declined <span className="text-muted-foreground">({declined.length})</span></h3>
+            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${collapsedDeclined ? "-rotate-90" : ""}`} />
+          </button>
+          {!collapsedDeclined && (
+            <div className="border-t border-white/8 overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <TableHead />
+                <tbody className="divide-y divide-white/5">
+                  {declined.map((r) => <DoneRow key={r.id} r={r} />)}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
     </>
   );
 }
