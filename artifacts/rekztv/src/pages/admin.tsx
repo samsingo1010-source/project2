@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle, ArrowDownUp, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { SiKick } from "react-icons/si";
+import { SiKick, SiX } from "react-icons/si";
 
 const ADMIN_USERNAMES = ["rekztv", "azlo26"];
 
@@ -10,6 +10,7 @@ interface SiteUser {
   kickUsername: string;
   profilePic: string | null;
   stakeUsername: string | null;
+  xUsername: string | null;
   firstSeenAt: string;
   lastSeenAt: string;
   points: number;
@@ -44,7 +45,7 @@ interface Redemption {
 
 // ─── Users Panel ─────────────────────────────────────────────────────────────
 
-type UserSort = "points" | "name";
+type UserSort = "points" | "name" | "x";
 
 function UsersPanel() {
   const [search, setSearch] = useState("");
@@ -135,6 +136,14 @@ function UsersPanel() {
           >
             <ArrowDownUp className="w-3.5 h-3.5" /> A–Z
           </button>
+          <button
+            onClick={() => setSort("x")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+              sort === "x" ? "bg-primary/15 text-primary border border-primary/25" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <SiX className="w-3 h-3" /> X linked
+          </button>
         </div>
         <span className="text-sm text-muted-foreground tabular-nums shrink-0">
           {total} {total === 1 ? "user" : "users"}
@@ -147,16 +156,17 @@ function UsersPanel() {
               <tr className="bg-background/50 border-b border-white/5">
                 <th className="py-3 px-4 font-semibold text-muted-foreground">Kick Username</th>
                 <th className="py-3 px-4 font-semibold text-muted-foreground">Kick ID</th>
-                <th className="py-3 px-4 font-semibold text-muted-foreground">Stake Username</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">Stake</th>
+                <th className="py-3 px-4 font-semibold text-muted-foreground">X / Twitter</th>
                 <th className="py-3 px-4 font-semibold text-muted-foreground text-right whitespace-nowrap">Points</th>
                 <th className="py-3 px-4 font-semibold text-muted-foreground whitespace-nowrap">Last Seen</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {loading ? (
-                <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">Loading…</td></tr>
+                <tr><td colSpan={6} className="py-10 text-center text-muted-foreground">Loading…</td></tr>
               ) : users.length === 0 ? (
-                <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">
+                <tr><td colSpan={6} className="py-10 text-center text-muted-foreground">
                   {search ? "No users match your search." : "No users have signed in yet."}
                 </td></tr>
               ) : users.map((u) => (
@@ -177,6 +187,13 @@ function UsersPanel() {
                   <td className="py-3 px-4">
                     {u.stakeUsername
                       ? <span className="text-amber-400 font-medium">{u.stakeUsername}</span>
+                      : <span className="text-muted-foreground/40 text-xs">—</span>}
+                  </td>
+                  <td className="py-3 px-4">
+                    {u.xUsername
+                      ? <a href={`https://x.com/${u.xUsername}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sky-400 font-medium hover:text-sky-300 transition-colors">
+                          <SiX className="w-3 h-3 shrink-0" />@{u.xUsername}
+                        </a>
                       : <span className="text-muted-foreground/40 text-xs">—</span>}
                   </td>
                   <td className="py-3 px-4 text-right">

@@ -25,12 +25,15 @@ router.get("/admin/users", async (req, res) => {
 
     const orderBy = sort === "name"
       ? asc(usersTable.kickUsername)
-      : desc(pointsCol);
+      : sort === "x"
+        ? asc(sql`coalesce(${usersTable.xUsername}, 'zzz')`)
+        : desc(pointsCol);
 
     const whereClause = search
       ? or(
           ilike(usersTable.kickUsername, `%${search}%`),
           ilike(sql`coalesce(${usersTable.stakeUsername}, '')`, `%${search}%`),
+          ilike(sql`coalesce(${usersTable.xUsername}, '')`, `%${search}%`),
         )
       : undefined;
 
@@ -40,6 +43,7 @@ router.get("/admin/users", async (req, res) => {
         kickUsername: usersTable.kickUsername,
         profilePic: usersTable.profilePic,
         stakeUsername: usersTable.stakeUsername,
+        xUsername: usersTable.xUsername,
         firstSeenAt: usersTable.firstSeenAt,
         lastSeenAt: usersTable.lastSeenAt,
         points: pointsCol,

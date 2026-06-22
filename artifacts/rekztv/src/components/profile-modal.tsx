@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type ComponentType } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { SiKick } from "react-icons/si";
+import { SiKick, SiX } from "react-icons/si";
 import { Home, Link2, Copy, Check, ShoppingBag, Clock, XCircle, DollarSign, Tv2, Coins, ChevronDown } from "lucide-react";
 import type { KickUser } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
@@ -104,55 +104,75 @@ function OverviewTab({ user }: { user: KickUser }) {
 function ConnectionsTab({ user }: { user: KickUser }) {
   const [stakeInput, setStakeInput] = useState("");
   const [savedStake, setSavedStake] = useState("");
-  const [saved, setSaved] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [savedStakeFlag, setSavedStakeFlag] = useState(false);
+  const [savingStake, setSavingStake] = useState(false);
+
+  const [xInput, setXInput] = useState("");
+  const [savedX, setSavedX] = useState("");
+  const [savedXFlag, setSavedXFlag] = useState(false);
+  const [savingX, setSavingX] = useState(false);
+
+  const stakeRef = useRef<HTMLInputElement>(null);
+  const xRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch("/api/user/me", { credentials: "include" })
       .then((r) => r.ok ? r.json() : null)
       .then((data) => {
-        if (data?.stakeUsername) {
-          setStakeInput(data.stakeUsername);
-          setSavedStake(data.stakeUsername);
-        }
+        if (data?.stakeUsername) { setStakeInput(data.stakeUsername); setSavedStake(data.stakeUsername); }
+        if (data?.xUsername) { setXInput(data.xUsername); setSavedX(data.xUsername); }
       })
       .catch(() => {});
   }, [user.id]);
 
-  const isDirty = stakeInput !== savedStake;
-
-  const handleSave = async () => {
-    if (saving) return;
+  const saveField = async (
+    endpoint: string,
+    body: Record<string, string | null>,
+    onSuccess: (val: string) => void,
+    setSaving: (v: boolean) => void,
+    setSavedFlag: (v: boolean) => void,
+  ) => {
     setSaving(true);
-    const trimmed = stakeInput.trim();
     try {
-      const res = await fetch("/api/user/stake", {
-        method: "PUT",
-        credentials: "include",
+      const res = await fetch(endpoint, {
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stakeUsername: trimmed }),
+        body: JSON.stringify(body),
       });
       if (res.ok) {
-        setSavedStake(trimmed);
-        setStakeInput(trimmed);
-        setSaved(true);
-        setTimeout(() => setSaved(false), 2000);
+        const val = Object.values(body)[0] ?? "";
+        onSuccess(val);
+        setSavedFlag(true);
+        setTimeout(() => setSavedFlag(false), 2000);
       }
-    } catch {
-      // silently fail
-    } finally {
-      setSaving(false);
-    }
+    } catch { /* ignore */ } finally { setSaving(false); }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") handleSave();
-    if (e.key === "Escape") {
-      setStakeInput(savedStake);
-      inputRef.current?.blur();
-    }
+  const handleSaveStake = () => {
+    const trimmed = stakeInput.trim();
+    saveField("/api/user/stake", { stakeUsername: trimmed || "" },
+      (v) => { setSavedStake(v); setStakeInput(v); },
+      setSavingStake, setSavedStakeFlag);
   };
+
+  const handleSaveX = () => {
+    let trimmed = xInput.trim();
+    if (trimmed.startsWith("@")) trimmed = trimmed.slice(1);
+    saveField("/api/user/x", { xUsername: trimmed || "" },
+      (v) => { setSavedX(v); setXInput(v); },
+      setSavingX, setSavedXFlag);
+  };
+
+  const SaveBtn = ({ dirty, saved, saving, onClick }: { dirty: boolean; saved: boolean; saving: boolean; onClick: () => void }) => (
+    <button onClick={onClick} disabled={(!dirty && !saved) || saving}
+      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all shrink-0
+        ${saved ? "bg-[#53FC18]/15 border border-[#53FC18]/40 text-[#53FC18]"
+          : dirty ? "bg-primary/15 border border-primary/40 text-primary hover:bg-primary/25"
+          : "bg-white/5 border border-white/10 text-muted-foreground/30 cursor-not-allowed"}`}
+    >
+      <Check className="w-4 h-4" />
+    </button>
+  );
 
   return (
     <div className="space-y-3">
@@ -184,27 +204,39 @@ function ConnectionsTab({ user }: { user: KickUser }) {
         </div>
         <div className="flex items-center gap-1.5 sm:ml-auto">
           <input
-            ref={inputRef}
+            ref={stakeRef}
             value={stakeInput}
             onChange={(e) => setStakeInput(e.target.value)}
-            onKeyDown={handleKeyDown}
+            onKeyDown={(e) => { if (e.key === "Enter") handleSaveStake(); if (e.key === "Escape") { setStakeInput(savedStake); stakeRef.current?.blur(); } }}
             placeholder="username"
             className="flex-1 sm:w-32 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 focus:border-amber-500/50 focus:bg-amber-500/5 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all min-w-0"
           />
-          <button
-            onClick={handleSave}
-            disabled={(!isDirty && !saved) || saving}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all shrink-0
-              ${saved
-                ? "bg-[#53FC18]/15 border border-[#53FC18]/40 text-[#53FC18]"
-                : isDirty
-                  ? "bg-amber-500/15 border border-amber-500/40 text-amber-400 hover:bg-amber-500/25"
-                  : "bg-white/5 border border-white/10 text-muted-foreground/30 cursor-not-allowed"
-              }`}
-            title={saved ? "Saved!" : saving ? "Saving…" : "Save"}
-          >
-            <Check className="w-4 h-4" />
-          </button>
+          <SaveBtn dirty={stakeInput !== savedStake} saved={savedStakeFlag} saving={savingStake} onClick={handleSaveStake} />
+        </div>
+      </div>
+
+      {/* X / Twitter — editable */}
+      <div className="rounded-xl border border-white/8 bg-white/3 p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-500/10 flex items-center justify-center shrink-0">
+            <SiX className="w-4 h-4 text-sky-400" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">X / Twitter</p>
+            <p className="text-xs text-muted-foreground">Enter your X username</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 sm:ml-auto">
+          <span className="text-muted-foreground/50 text-sm">@</span>
+          <input
+            ref={xRef}
+            value={xInput}
+            onChange={(e) => setXInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") handleSaveX(); if (e.key === "Escape") { setXInput(savedX); xRef.current?.blur(); } }}
+            placeholder="username"
+            className="flex-1 sm:w-32 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 focus:border-sky-500/50 focus:bg-sky-500/5 outline-none text-sm text-foreground placeholder:text-muted-foreground/50 transition-all min-w-0"
+          />
+          <SaveBtn dirty={xInput !== savedX} saved={savedXFlag} saving={savingX} onClick={handleSaveX} />
         </div>
       </div>
     </div>

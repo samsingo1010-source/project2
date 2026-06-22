@@ -157,13 +157,13 @@ router.get("/auth/me", async (req, res) => {
   }
   try {
     const rows = await db
-      .select({ stakeUsername: usersTable.stakeUsername })
+      .select({ stakeUsername: usersTable.stakeUsername, xUsername: usersTable.xUsername })
       .from(usersTable)
       .where(eq(usersTable.kickId, String(req.session.user.id)))
       .limit(1);
-    return res.json({ ...req.session.user, stakeUsername: rows[0]?.stakeUsername ?? null });
+    return res.json({ ...req.session.user, stakeUsername: rows[0]?.stakeUsername ?? null, xUsername: rows[0]?.xUsername ?? null });
   } catch {
-    return res.json({ ...req.session.user, stakeUsername: null });
+    return res.json({ ...req.session.user, stakeUsername: null, xUsername: null });
   }
 });
 
