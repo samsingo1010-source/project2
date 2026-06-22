@@ -121,27 +121,65 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       <KickOverlay />
 
-      <footer className="w-full border-t border-white/5 bg-background/50 py-8 relative z-10 mt-auto">
-        <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col items-center md:items-start gap-1">
-            <div className="flex items-center gap-2 mb-1">
-              <img src={logoSrc} alt="rekztv" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-footer" />
-              <span className="font-bold text-xl tracking-tight uppercase">REKZ<span className="text-primary">TV</span></span>
+      <footer className="w-full border-t border-white/5 bg-background/50 pt-10 pb-6 relative z-10 mt-auto">
+        <div className="container mx-auto px-4 md:px-6 space-y-8">
+
+          {/* Top row */}
+          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8">
+
+            {/* Brand */}
+            <div className="flex flex-col items-center md:items-start gap-2">
+              <div className="flex items-center gap-2">
+                <img src={logoSrc} alt="rekztv" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-footer" />
+                <span className="font-bold text-xl tracking-tight uppercase">REKZ<span className="text-primary">TV</span></span>
+              </div>
+              <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} rekztv. All rights reserved.</span>
             </div>
-            <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} rekztv. All rights reserved.</span>
+
+            {/* Nav links */}
+            <nav className="flex items-center gap-6 flex-wrap justify-center">
+              {[
+                { label: "Home", href: "/" },
+                { label: "Leaderboard", href: "/leaderboard" },
+                { label: "Shop", href: "/shop" },
+                { label: "Rewards", href: "/rewards" },
+              ].map(({ label, href }) => (
+                <Link key={href} href={href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Socials + Partner */}
+            <div className="flex flex-col items-center md:items-end gap-3">
+              <div className="flex items-center gap-4">
+                <a href="https://discord.gg/GGE2bxRkCB" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <SiDiscord className="w-5 h-5" />
+                </a>
+                <a href="https://x.com/rekztvkick" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <SiX className="w-4 h-4" />
+                </a>
+                <a href="https://kick.com/rekztv" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <SiKick className="w-5 h-5" />
+                </a>
+              </div>
+              <a
+                href="https://stake.com/?c=rekztv"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
+              >
+                <span className="text-muted-foreground/50 font-normal">Partner</span>
+                <span className="text-primary font-bold">Stake.com</span>
+              </a>
+            </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <a href="https://discord.gg/GGE2bxRkCB" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
-              <SiDiscord className="w-5 h-5" />
-            </a>
-            <a href="https://x.com/rekztvkick" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
-              <SiX className="w-4 h-4" />
-            </a>
-            <a href="https://kick.com/rekztv" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
-              <SiKick className="w-5 h-5" />
-            </a>
-          </div>
+          {/* Disclaimer */}
+          <p className="text-center text-xs text-muted-foreground/50 leading-relaxed border-t border-white/5 pt-6">
+            We do not take responsibility for any losses from gambling. Gamble responsibly. 18+
+          </p>
+
         </div>
       </footer>
 
