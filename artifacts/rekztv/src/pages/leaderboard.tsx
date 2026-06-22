@@ -4,6 +4,7 @@ import { Trophy, Users, Clock, Crown, Medal, History, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
+import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
 
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -118,10 +119,6 @@ function PodiumCard({
     </div>
   );
 }
-
-// ─── Toggle this to re-enable the leaderboard ────────────────────────────────
-const LEADERBOARD_ACTIVE = false;
-// ─────────────────────────────────────────────────────────────────────────────
 
 export default function Leaderboard() {
   const { data: entries, isLoading: loadingEntries, dataUpdatedAt } = useListLeaderboard();

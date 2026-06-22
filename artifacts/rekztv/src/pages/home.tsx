@@ -6,6 +6,7 @@ import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import { useGetLeaderboardStats, useListLeaderboard } from "@workspace/api-client-react";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 import logoSrc from "@assets/Rekz_1781970501715.png";
+import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
 
 const MEDAL_COLORS = ["#F59E0B", "#94A3B8", "#CD7C2F"];
 const RANK_LABELS = ["1ST", "2ND", "3RD"];
@@ -62,13 +63,22 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold mb-14 mt-4">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-            </span>
-            $5,000 Monthly Leaderboard — Live Now
-          </div>
+          {LEADERBOARD_ACTIVE ? (
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold mb-14 mt-4">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              </span>
+              $5,000 Monthly Leaderboard — Live Now
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-red-400 text-sm font-semibold mb-14 mt-4">
+              <span className="relative flex h-2 w-2">
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+              </span>
+              $5,000 Monthly Leaderboard — Inactive
+            </div>
+          )}
 
           {/* socials */}
           <div className="flex items-center gap-4 mt-10">
@@ -86,51 +96,70 @@ export default function Home() {
       </section>
 
       {/* ── LEADERBOARD PREVIEW ──────────────────────────── */}
-      {top3.length > 0 && (
-        <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="text-center mb-10">
-              <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Live Rankings</p>
-              <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
-                Current <span className="text-primary">Top 3</span>
-              </h2>
-            </div>
+      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="text-center mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Live Rankings</p>
+            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
+              Current <span className="text-primary">Top 3</span>
+            </h2>
+          </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 max-w-3xl mx-auto mb-8">
-              {top3.map((entry, i) => (
+          {LEADERBOARD_ACTIVE && top3.length > 0 ? (
+            <>
+              <div className="flex flex-col sm:flex-row gap-4 max-w-3xl mx-auto mb-8">
+                {top3.map((entry, i) => (
+                  <div
+                    key={entry.id}
+                    className="flex-1 rounded-2xl overflow-hidden"
+                    style={{
+                      background: i === 0
+                        ? "linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0.03) 100%)"
+                        : "hsl(var(--card))",
+                      border: `1px solid ${MEDAL_COLORS[i]}40`,
+                      boxShadow: i === 0 ? `0 0 32px ${MEDAL_COLORS[0]}25` : undefined,
+                    }}
+                  >
+                    <div className="h-0.5 w-full" style={{ background: `linear-gradient(90deg, transparent, ${MEDAL_COLORS[i]}, transparent)` }} />
+                    <div className="p-5 flex flex-col items-center text-center gap-1">
+                      <span className="text-xs font-black tracking-widest" style={{ color: MEDAL_COLORS[i] }}>{RANK_LABELS[i]}</span>
+                      <Crown className="w-5 h-5 mt-1" style={{ color: MEDAL_COLORS[i] }} />
+                      <p className="font-bold text-lg mt-1 truncate w-full">{entry.username}</p>
+                      <p className="text-muted-foreground text-xs">{formatCurrency(entry.wagered)} wagered</p>
+                      <p className="font-black text-xl mt-1" style={{ color: MEDAL_COLORS[i] }}>{formatCurrency(entry.prize)}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="text-center">
+                <Link href="/leaderboard">
+                  <button className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium">
+                    See full leaderboard <ArrowRight className="w-4 h-4" />
+                  </button>
+                </Link>
+              </div>
+            </>
+          ) : (
+            <div className="max-w-3xl mx-auto flex flex-col sm:flex-row gap-4 mb-8">
+              {[0, 1, 2].map((i) => (
                 <div
-                  key={entry.id}
-                  className="flex-1 rounded-2xl overflow-hidden"
-                  style={{
-                    background: i === 0
-                      ? "linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0.03) 100%)"
-                      : "hsl(var(--card))",
-                    border: `1px solid ${MEDAL_COLORS[i]}40`,
-                    boxShadow: i === 0 ? `0 0 32px ${MEDAL_COLORS[0]}25` : undefined,
-                  }}
+                  key={i}
+                  className="flex-1 rounded-2xl overflow-hidden border border-white/8"
+                  style={{ background: "hsl(var(--card))" }}
                 >
-                  <div className="h-0.5 w-full" style={{ background: `linear-gradient(90deg, transparent, ${MEDAL_COLORS[i]}, transparent)` }} />
-                  <div className="p-5 flex flex-col items-center text-center gap-1">
-                    <span className="text-xs font-black tracking-widest" style={{ color: MEDAL_COLORS[i] }}>{RANK_LABELS[i]}</span>
-                    <Crown className="w-5 h-5 mt-1" style={{ color: MEDAL_COLORS[i] }} />
-                    <p className="font-bold text-lg mt-1 truncate w-full">{entry.username}</p>
-                    <p className="text-muted-foreground text-xs">{formatCurrency(entry.wagered)} wagered</p>
-                    <p className="font-black text-xl mt-1" style={{ color: MEDAL_COLORS[i] }}>{formatCurrency(entry.prize)}</p>
+                  <div className="h-0.5 w-full bg-white/5" />
+                  <div className="p-5 flex flex-col items-center text-center gap-2">
+                    <span className="text-xs font-black tracking-widest text-muted-foreground/40">{RANK_LABELS[i]}</span>
+                    <Trophy className="w-5 h-5 mt-1 text-muted-foreground/20" />
+                    <p className="text-muted-foreground/30 text-sm font-semibold mt-1">—</p>
+                    <p className="text-muted-foreground/25 text-xs">No leaderboard active</p>
                   </div>
                 </div>
               ))}
             </div>
-
-            <div className="text-center">
-              <Link href="/leaderboard">
-                <button className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium">
-                  See full leaderboard <ArrowRight className="w-4 h-4" />
-                </button>
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
 
       {/* ── BONUSES TEASER ───────────────────────────────── */}
       <section className="py-20 relative">
