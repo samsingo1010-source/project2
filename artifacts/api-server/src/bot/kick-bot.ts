@@ -58,6 +58,7 @@ interface ChannelInfo {
 async function fetchChannelInfo(): Promise<ChannelInfo> {
   const envChatroomId = process.env.KICK_CHATROOM_ID;
   const envUserId = process.env.KICK_BROADCASTER_USER_ID;
+  const envChannelId = process.env.KICK_CHANNEL_ID;
 
   const urls = [
     `https://kick.com/api/v2/channels/${CHANNEL_NAME}`,
@@ -90,7 +91,7 @@ async function fetchChannelInfo(): Promise<ChannelInfo> {
       const roomId = envChatroomId ? Number(envChatroomId) : data.chatroom?.id;
       if (!roomId) continue;
 
-      const chId = data.id ?? null;
+      const chId = envChannelId ? Number(envChannelId) : (data.id ?? null);
       const bUserId = envUserId
         ? Number(envUserId)
         : (data.user_id ?? data.user?.id ?? null);
@@ -107,7 +108,7 @@ async function fetchChannelInfo(): Promise<ChannelInfo> {
   if (envChatroomId) {
     return {
       chatroomId: Number(envChatroomId),
-      channelId: null,
+      channelId: envChannelId ? Number(envChannelId) : null,
       broadcasterUserId: envUserId ? Number(envUserId) : null,
       isLive: false,
     };
@@ -184,6 +185,34 @@ async function handleCommand(username: string, command: string): Promise<void> {
       return;
     }
     await sendChatMessage(`@${username} you have ${pts} points! rekzPoints`);
+  }
+}
+
+async function syncLiveStatus(): Promise<void> {
+  try {
+    const res = await fetch(`https://kick.com/api/v2/channels/${CHANNEL_NAME}`, {
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": "en-US,en;q=0.9",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        Referer: "https://kick.com/",
+        Origin: "https://kick.com",
+      },
+    });
+    if (!res.ok) return;
+    const data = (await res.json()) as Record<string, unknown>;
+    const ls = data.livestream ?? data.live_stream;
+    const wasLive = streamIsLive;
+    if (ls !== null && ls !== undefined && typeof ls === "object") {
+      streamIsLive = true;
+    } else if (ls === null || data.is_live === false) {
+      streamIsLive = false;
+    }
+    if (streamIsLive !== wasLive) {
+      logger.info({ streamIsLive }, "Stream live status changed (REST sync)");
+    }
+  } catch (err) {
+    logger.warn({ err }, "syncLiveStatus: REST API error — keeping current state");
   }
 }
 
@@ -376,6 +405,7 @@ export async function startKickBot(): Promise<void> {
 
     connect();
     setInterval(awardPoints, INTERVAL_MS);
+    setInterval(syncLiveStatus, 2 * 60 * 1000); // re-sync live state every 2 min
     setInterval(() => { cachedBotToken = null; }, TOKEN_REFRESH_MS);
 
     const token = await getBotToken();
