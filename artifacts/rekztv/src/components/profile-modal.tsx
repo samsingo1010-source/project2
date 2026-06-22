@@ -247,11 +247,13 @@ interface MyRedemption {
   id: number;
   status: "pending" | "completed" | "declined";
   slotName: string | null;
+  kenoNumbers: string | null;
+  kenoVolatility: string | null;
   stakeUsername: string | null;
   payoutAmount: string | null;
   createdAt: string;
   itemLabel: string;
-  itemType: "money_tip" | "slot_call";
+  itemType: "money_tip" | "slot_call" | "bj_hand" | "keno_call";
   itemValue: string;
   itemPointsCost: number;
 }
@@ -278,26 +280,59 @@ function StatusBadge({ status }: { status: MyRedemption["status"] }) {
   );
 }
 
+function ItemIcon({ type }: { type: MyRedemption["itemType"] }) {
+  if (type === "money_tip") return (
+    <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-amber-500/10">
+      <DollarSign className="w-4 h-4 text-amber-400" />
+    </div>
+  );
+  if (type === "bj_hand") return (
+    <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-red-500/10 text-base leading-none">
+      🃏
+    </div>
+  );
+  if (type === "keno_call") return (
+    <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-cyan-500/10 text-base leading-none">
+      🎱
+    </div>
+  );
+  return (
+    <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-purple-500/10">
+      <Tv2 className="w-4 h-4 text-purple-400" />
+    </div>
+  );
+}
+
 function RedemptionRow({ r }: { r: MyRedemption }) {
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+  const kenoNums = r.kenoNumbers
+    ? r.kenoNumbers.split(",").map(Number).sort((a, b) => a - b).join(" · ")
+    : null;
+  const volatilityColor = r.kenoVolatility === "high"
+    ? "text-red-400" : r.kenoVolatility === "medium"
+    ? "text-amber-400" : "text-green-400";
 
   return (
     <div className={`rounded-xl border px-4 py-3 flex items-start gap-3 ${
       r.status === "declined" ? "border-red-500/15 bg-red-500/[0.04]" : "border-white/8 bg-white/3"
     }`}>
-      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-        style={{ background: r.itemType === "money_tip" ? "rgba(245,158,11,0.1)" : "rgba(168,85,247,0.1)" }}>
-        {r.itemType === "money_tip"
-          ? <DollarSign className="w-4 h-4 text-amber-400" />
-          : <Tv2 className="w-4 h-4 text-purple-400" />}
-      </div>
+      <ItemIcon type={r.itemType} />
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2 flex-wrap">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</p>
             {r.slotName && (
               <p className="text-xs text-purple-300 mt-0.5">🎰 {r.slotName}</p>
+            )}
+            {kenoNums && (
+              <p className="text-xs text-cyan-400 mt-0.5 break-all">{kenoNums}</p>
+            )}
+            {r.kenoVolatility && (
+              <p className={`text-xs font-semibold mt-0.5 capitalize ${volatilityColor}`}>
+                {r.kenoVolatility} volatility
+              </p>
             )}
             {r.status === "completed" && r.payoutAmount && (
               <p className="text-xs text-green-400 font-semibold mt-0.5">💰 Paid out: ${Number(r.payoutAmount).toFixed(2)}</p>
