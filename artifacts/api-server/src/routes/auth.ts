@@ -109,7 +109,7 @@ router.get("/auth/kick/callback", async (req, res) => {
       return res.redirect("/?auth=error");
     }
 
-    const tokenData = (await tokenRes.json()) as { access_token: string };
+    const tokenData = (await tokenRes.json()) as { access_token: string; refresh_token?: string };
     const accessToken = tokenData.access_token;
 
     const userRes = await fetch(KICK_USERS_URL, {
@@ -142,6 +142,25 @@ router.get("/auth/kick/callback", async (req, res) => {
         });
     } catch (err) {
       req.log.warn({ err }, "Failed to upsert user on login");
+    }
+
+    // Save broadcaster token so the bot can send messages as rekztv in his own channel
+    if (kickUsername.toLowerCase() === "rekztv") {
+      try {
+        await db
+          .insert(settingsTable)
+          .values({ key: "kick_broadcaster_token", value: accessToken })
+          .onConflictDoUpdate({ target: settingsTable.key, set: { value: accessToken } });
+        if (tokenData.refresh_token) {
+          await db
+            .insert(settingsTable)
+            .values({ key: "kick_broadcaster_refresh_token", value: tokenData.refresh_token })
+            .onConflictDoUpdate({ target: settingsTable.key, set: { value: tokenData.refresh_token } });
+        }
+        req.log.info("Broadcaster token saved for bot use");
+      } catch (err) {
+        req.log.warn({ err }, "Failed to save broadcaster token");
+      }
     }
 
     return res.redirect("/");

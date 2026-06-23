@@ -84,6 +84,31 @@ async function getBotToken(): Promise<string | null> {
   return null;
 }
 
+// Broadcaster token — saved when rekztv logs into rekzrewards.com.
+// The broadcaster always has permission to post in their own chat.
+let cachedBroadcasterToken: string | null = null;
+
+async function getBroadcasterToken(): Promise<string | null> {
+  if (cachedBroadcasterToken) return cachedBroadcasterToken;
+  try {
+    const rows = await db
+      .select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, "kick_broadcaster_token"));
+    if (rows[0]?.value) {
+      cachedBroadcasterToken = rows[0].value;
+      return cachedBroadcasterToken;
+    }
+  } catch (err) {
+    logger.warn({ err }, "Failed to fetch broadcaster token from DB");
+  }
+  return null;
+}
+
+export function clearBroadcasterTokenCache(): void {
+  cachedBroadcasterToken = null;
+}
+
 interface ChannelInfo {
   chatroomId: number;
   channelId: number | null;       // data.id — used for channel.{channelId} Pusher sub
@@ -191,22 +216,24 @@ async function trySendViaToken(token: string, message: string, label: string): P
 async function sendChatMessage(message: string): Promise<void> {
   if (!chatroomId) return;
 
-  // 1. Try app-level token (client_credentials — no user OAuth required)
-  const appToken = await getAppToken();
-  if (appToken) {
-    const ok = await trySendViaToken(appToken, message, "app(client_credentials)");
+  // 1. Broadcaster token — rekztv's own token, always permitted in his channel
+  const broadcasterToken = await getBroadcasterToken();
+  if (broadcasterToken) {
+    const ok = await trySendViaToken(broadcasterToken, message, "broadcaster");
     if (ok) return;
+    // Token may have expired — clear cache so next login refreshes it
+    cachedBroadcasterToken = null;
   }
 
-  // 2. Fall back to user bot token (from OAuth or manual paste)
+  // 2. Bot user token (from /api/auth/kick/bot OAuth or manual paste)
   const botToken = await getBotToken();
   if (!botToken) {
-    logger.warn("sendChatMessage: no bot token — authorize at /api/auth/kick/bot");
+    logger.warn("sendChatMessage: no token available — rekztv should log in at rekzrewards.com");
     return;
   }
   const ok = await trySendViaToken(botToken, message, "bot(user_oauth)");
   if (!ok) {
-    cachedBotToken = null; // force refresh next time
+    cachedBotToken = null;
   }
 }
 
@@ -433,47 +460,56 @@ function connect(): void {
 
 export async function sendTestMessage(): Promise<{ ok: boolean; message: string }> {
   const log: string[] = [];
-
-  const botToken = await getBotToken();
-  if (!botToken) {
-    return { ok: false, message: "No bot token — authorize at /api/auth/kick/bot or paste one in the admin panel" };
-  }
-
   log.push(`IDs: chatroomId=${chatroomId} broadcasterUserId=${broadcasterUserId}`);
 
-  const hdr = { Authorization: `Bearer ${botToken}`, "Content-Type": "application/json", Accept: "application/json" };
   const testMsg = "rekzPoints Bot test!";
 
-  // Try every plausible v1 body shape to find which one Kick accepts
-  const v1Bodies: Array<{ label: string; body: object }> = [
-    { label: "v1[buid+type]", body: { broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" } },
-    { label: "v1[buid]", body: { broadcaster_user_id: broadcasterUserId, content: testMsg } },
-    { label: "v1[cid+type]", body: { chatroom_id: chatroomId, content: testMsg, type: "message" } },
-    { label: "v1[cid]", body: { chatroom_id: chatroomId, content: testMsg } },
-    { label: "v1[chid+type]", body: { channel_id: channelId ?? 15595336, content: testMsg, type: "message" } },
-    { label: "v1[str-buid]", body: { broadcaster_user_id: String(broadcasterUserId), content: testMsg, type: "message" } },
-  ];
-
-  for (const { label, body } of v1Bodies) {
+  async function probe(token: string, label: string): Promise<boolean> {
+    const hdr = { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" };
+    // v1
     try {
       const r = await fetch("https://api.kick.com/public/v1/chat", {
-        method: "POST", headers: hdr, body: JSON.stringify(body),
+        method: "POST", headers: hdr,
+        body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" }),
       });
       const b = await r.text();
-      log.push(`${label}: ${r.status} ${b.slice(0, 120)}`);
-      if (r.ok) return { ok: true, message: `Sent! ${label} worked. Full log: ${log.join(" | ")}` };
-    } catch (err) { log.push(`${label}: err ${String(err)}`); }
+      log.push(`[${label}] v1: ${r.status} ${b.slice(0, 100)}`);
+      if (r.ok) return true;
+    } catch (err) { log.push(`[${label}] v1: err ${String(err)}`); }
+    // v2
+    try {
+      const r = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
+        method: "POST", headers: hdr,
+        body: JSON.stringify({ content: testMsg, type: "message" }),
+      });
+      const b = await r.text();
+      log.push(`[${label}] v2: ${r.status} ${b.slice(0, 100)}`);
+      if (r.ok) return true;
+    } catch (err) { log.push(`[${label}] v2: err ${String(err)}`); }
+    return false;
   }
 
-  // v2 fallback
-  try {
-    const r = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
-      method: "POST", headers: hdr, body: JSON.stringify({ content: testMsg, type: "message" }),
-    });
-    const b = await r.text();
-    log.push(`v2: ${r.status} ${b.slice(0, 120)}`);
-    if (r.ok) return { ok: true, message: `Sent via v2! Log: ${log.join(" | ")}` };
-  } catch (err) { log.push(`v2: err ${String(err)}`); }
+  // 1. Broadcaster token (rekztv's own — always allowed in his channel)
+  const broadcasterToken = await getBroadcasterToken();
+  if (broadcasterToken) {
+    if (await probe(broadcasterToken, "broadcaster")) {
+      return { ok: true, message: `Sent via broadcaster token! ${log.join(" | ")}` };
+    }
+    cachedBroadcasterToken = null;
+  } else {
+    log.push("[broadcaster] no token — rekztv must log in at rekzrewards.com first");
+  }
+
+  // 2. Bot OAuth token
+  const botToken = await getBotToken();
+  if (botToken) {
+    if (await probe(botToken, "bot")) {
+      return { ok: true, message: `Sent via bot token! ${log.join(" | ")}` };
+    }
+    cachedBotToken = null;
+  } else {
+    log.push("[bot] no token — authorize at /api/auth/kick/bot or paste one");
+  }
 
   return { ok: false, message: log.join(" | ") };
 }
