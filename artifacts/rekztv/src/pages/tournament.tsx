@@ -402,32 +402,7 @@ export default function Tournament() {
           </p>
         </div>
 
-        {/* Champion + Reset (shown when completed) */}
-        {completed && (() => {
-          const finalMatch = matches.find((m) => m.round === Math.log2(tournament!.bracketSize));
-          const champion = finalMatch?.winnerUsername ?? null;
-          const champPlayer = champion ? players.find((p) => p.username.toLowerCase() === champion.toLowerCase()) : null;
-          return champion ? (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2.5 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2">
-                <Trophy className="w-4 h-4 text-primary shrink-0" />
-                <Avatar username={champion} profilePic={champPlayer?.profilePic} size={28} />
-                <div className="leading-none">
-                  <p className="text-[10px] uppercase tracking-wider text-primary/70 font-semibold">Champion</p>
-                  <p className="text-sm font-bold text-foreground">{champion}</p>
-                </div>
-              </div>
-              {isAdmin && (
-                <button onClick={resetTournament} disabled={busy}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors disabled:opacity-40">
-                  <RotateCcw className="w-3.5 h-3.5" /> Reset
-                </button>
-              )}
-            </div>
-          ) : null;
-        })()}
-
-        {/* Reset only (no champion yet) */}
+        {/* Reset only (tournament in progress) */}
         {!completed && isAdmin && tournament && (
           <button onClick={resetTournament} disabled={busy}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors disabled:opacity-40">
@@ -573,14 +548,12 @@ export default function Tournament() {
           </motion.div>
         )}
 
-        {/* ── Active / Completed bracket ── */}
-        {(inActive || completed) && (
+        {/* ── Active bracket ── */}
+        {inActive && (
           <motion.div key="bracket" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="flex items-center gap-3 mb-5">
-              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                completed ? "bg-primary/20 text-primary" : "bg-amber-500/20 text-amber-400 animate-pulse"
-              }`}>
-                {completed ? "Completed" : "● Live"}
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-400 animate-pulse">
+                ● Live
               </span>
               <span className="text-xs text-muted-foreground">
                 {tournament!.bracketSize}-player bracket — {Math.log2(tournament!.bracketSize)} rounds
@@ -589,11 +562,62 @@ export default function Tournament() {
             <BracketView
               tournament={tournament!} players={players} matches={matches}
               isAdmin={isAdmin}
-              onSubmit={isAdmin ? submitResult : async () => {}}
+              onSubmit={submitResult}
               busy={busy}
             />
           </motion.div>
         )}
+
+        {/* ── Winner screen ── */}
+        {completed && (() => {
+          const finalMatch = matches.find((m) => m.round === Math.log2(tournament!.bracketSize));
+          const champion = finalMatch?.winnerUsername ?? null;
+          const champPlayer = champion ? players.find((p) => p.username.toLowerCase() === champion.toLowerCase()) : null;
+          return (
+            <motion.div key="winner" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+              className="space-y-8">
+              {/* Champion card */}
+              <div className="relative rounded-3xl border border-primary/30 bg-gradient-to-b from-primary/10 to-primary/5 p-10 text-center overflow-hidden">
+                {/* Glow */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-64 h-64 rounded-full bg-primary/10 blur-3xl" />
+                </div>
+                <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.15, type: "spring", stiffness: 200 }}
+                  className="relative z-10 space-y-5">
+                  <Trophy className="w-14 h-14 text-primary mx-auto drop-shadow-[0_0_20px_rgba(var(--primary-rgb),0.6)]" />
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.2em] text-primary/60 font-bold mb-4">Tournament Champion</p>
+                    <div className="flex items-center justify-center gap-4">
+                      <Avatar username={champion ?? ""} profilePic={champPlayer?.profilePic} size={72} />
+                      <span className="text-4xl font-extrabold text-foreground tracking-tight">{champion}</span>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* Actions */}
+              {isAdmin && (
+                <div className="flex justify-center">
+                  <button onClick={resetTournament} disabled={busy}
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/80 disabled:opacity-40 text-sm font-semibold transition-colors">
+                    <Plus className="w-4 h-4" /> Create New Tournament
+                  </button>
+                </div>
+              )}
+
+              {/* Bracket recap */}
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-4">Full Bracket</p>
+                <BracketView
+                  tournament={tournament!} players={players} matches={matches}
+                  isAdmin={isAdmin}
+                  onSubmit={async () => {}}
+                  busy={busy}
+                />
+              </div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
     </div>
   );
