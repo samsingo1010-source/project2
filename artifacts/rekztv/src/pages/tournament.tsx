@@ -220,24 +220,8 @@ function BracketView({
     return `Round ${idx + 1}`;
   };
 
-  // Champion
-  const finalMatch = matches.find((m) => m.round === totalRounds);
-  const champion = finalMatch?.winnerUsername ?? null;
-
   return (
     <div className="space-y-4">
-      {champion && (
-        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border border-primary/40 bg-primary/10 p-5 text-center space-y-2">
-          <Trophy className="w-8 h-8 text-primary mx-auto" />
-          <p className="text-xs uppercase tracking-widest text-primary/70 font-semibold">Tournament Champion</p>
-          <div className="flex items-center justify-center gap-3">
-            <Avatar username={champion} profilePic={players.find((p) => p.username.toLowerCase() === champion.toLowerCase())?.profilePic} size={52} />
-            <span className="text-2xl font-bold text-foreground">{champion}</span>
-          </div>
-        </motion.div>
-      )}
-
       <div className="flex gap-3 overflow-x-auto pb-3">
         {rounds.map((roundMatches, roundIdx) => (
           <div key={roundIdx} className="shrink-0 flex flex-col" style={{ width: roundMatches.length === 1 ? 280 : 256 }}>
@@ -337,7 +321,7 @@ export default function Tournament() {
   return (
     <div className="container mx-auto px-4 md:px-6 py-8 max-w-5xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-start justify-between mb-8 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <Swords className="w-6 h-6 text-primary" /> Slot Tournament
@@ -346,7 +330,34 @@ export default function Tournament() {
             Head-to-head bracket — highest slot multiplier advances
           </p>
         </div>
-        {isAdmin && tournament && (
+
+        {/* Champion + Reset (shown when completed) */}
+        {completed && (() => {
+          const finalMatch = matches.find((m) => m.round === Math.log2(tournament!.bracketSize));
+          const champion = finalMatch?.winnerUsername ?? null;
+          const champPlayer = champion ? players.find((p) => p.username.toLowerCase() === champion.toLowerCase()) : null;
+          return champion ? (
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2">
+                <Trophy className="w-4 h-4 text-primary shrink-0" />
+                <Avatar username={champion} profilePic={champPlayer?.profilePic} size={28} />
+                <div className="leading-none">
+                  <p className="text-[10px] uppercase tracking-wider text-primary/70 font-semibold">Champion</p>
+                  <p className="text-sm font-bold text-foreground">{champion}</p>
+                </div>
+              </div>
+              {isAdmin && (
+                <button onClick={resetTournament} disabled={busy}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors disabled:opacity-40">
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset
+                </button>
+              )}
+            </div>
+          ) : null;
+        })()}
+
+        {/* Reset only (no champion yet) */}
+        {!completed && isAdmin && tournament && (
           <button onClick={resetTournament} disabled={busy}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors disabled:opacity-40">
             <RotateCcw className="w-3.5 h-3.5" /> Reset
