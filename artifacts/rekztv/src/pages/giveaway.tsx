@@ -5,9 +5,6 @@ import { Gift, Shuffle, Trash2, Trophy, Users, Radio } from "lucide-react";
 import { proxyImage } from "@/lib/proxy-image";
 
 const ADMIN_USERNAMES = ["rekztv", "azlo26"];
-const ITEM_W = 96;
-const VISIBLE = 7;
-const CENTER = Math.floor(VISIBLE / 2); // = 3
 const MIN_REEL = 15;
 
 interface GiveawayEntry {
@@ -116,60 +113,60 @@ function HorizontalSlot({
   entries,
   pendingWinner,
   rolling,
-  onTick,
   onDone,
   duration,
 }: {
   entries: GiveawayEntry[];
   pendingWinner: GiveawayEntry | null;
   rolling: boolean;
-  onTick: () => void;
   onDone: () => void;
   duration: number;
 }) {
   const reel = padReel(entries);
-  // 4× reel — winner lands in copy 3 so we always spin ≥ 2 full loops
   const quadReel = [...reel, ...reel, ...reel, ...reel];
 
+  const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<number | null>(null);
-  const lastTickItemRef = useRef(0);
+  const [containerW, setContainerW] = useState(0);
 
-  const viewportW = VISIBLE * ITEM_W;
+  // Measure container; recompute on resize
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setContainerW(e.contentRect.width));
+    ro.observe(el);
+    setContainerW(el.getBoundingClientRect().width);
+    return () => ro.disconnect();
+  }, []);
+
+  // Derive layout from container width
+  const TARGET_ITEM_W = 88;
+  const rawVisible = containerW > 0 ? Math.floor(containerW / TARGET_ITEM_W) : 7;
+  const visible = Math.max(3, Math.min(7, rawVisible % 2 === 0 ? rawVisible - 1 : rawVisible));
+  const itemW = containerW > 0 ? Math.floor(containerW / visible) : TARGET_ITEM_W;
+  const center = Math.floor(visible / 2);
+  const avatarSize = Math.min(58, Math.floor(itemW * 0.65));
 
   useEffect(() => {
-    if (!rolling || !pendingWinner || reel.length === 0) return;
+    if (!rolling || !pendingWinner || reel.length === 0 || itemW === 0) return;
 
     const winnerIdx = reel.findIndex((e) => e.username === pendingWinner.username);
     if (winnerIdx < 0) { onDone(); return; }
 
-    // Place winner in copy 3 (index = reel.length * 2 + winnerIdx)
-    // translateX so that slot sits at CENTER position
     const winnerPos = reel.length * 2 + winnerIdx;
-    const targetX = -(winnerPos - CENTER) * ITEM_W;
-    const DURATION = duration;
+    const targetX = -(winnerPos - center) * itemW;
     const startTime = performance.now();
 
-    lastTickItemRef.current = 0;
     if (innerRef.current) innerRef.current.style.transform = `translateX(0px)`;
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
-      const progress = Math.min(elapsed / DURATION, 1);
-      // Ease-out quart: rockets then gradually brakes
+      const progress = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 4);
-      const currentX = eased * targetX; // targetX is negative → slides left
+      const currentX = eased * targetX;
 
-      if (innerRef.current) {
-        innerRef.current.style.transform = `translateX(${currentX}px)`;
-      }
-
-      // Tick sound at each item boundary crossed
-      const itemsPassed = Math.floor(Math.abs(currentX) / ITEM_W);
-      if (itemsPassed > lastTickItemRef.current) {
-        lastTickItemRef.current = itemsPassed;
-        onTick();
-      }
+      if (innerRef.current) innerRef.current.style.transform = `translateX(${currentX}px)`;
 
       if (progress < 1) {
         animRef.current = requestAnimationFrame(animate);
@@ -180,41 +177,40 @@ function HorizontalSlot({
 
     animRef.current = requestAnimationFrame(animate);
     return () => { if (animRef.current) cancelAnimationFrame(animRef.current); };
-  }, [rolling, pendingWinner]);
-
-  if (reel.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground/40 py-10">
-        <Radio className="w-8 h-8" />
-        <p className="text-sm">Waiting for entries…</p>
-      </div>
-    );
-  }
+  }, [rolling, pendingWinner, itemW]);
 
   return (
-    <div className="relative overflow-hidden rounded-xl mx-auto" style={{ width: viewportW, height: 112 }}>
-      {/* Left fade */}
-      <div className="absolute inset-y-0 left-0 z-10 pointer-events-none"
-        style={{ width: ITEM_W * 1.6, background: "linear-gradient(to right, hsl(240,25%,6%), transparent)" }} />
-      {/* Right fade */}
-      <div className="absolute inset-y-0 right-0 z-10 pointer-events-none"
-        style={{ width: ITEM_W * 1.6, background: "linear-gradient(to left, hsl(240,25%,6%), transparent)" }} />
-      {/* Center spotlight */}
-      <div className="absolute inset-y-1 z-10 pointer-events-none rounded-xl border border-primary/40 bg-primary/5"
-        style={{ left: CENTER * ITEM_W, width: ITEM_W }} />
+    <div ref={containerRef} className="w-full">
+      {reel.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground/40 py-10">
+          <Radio className="w-8 h-8" />
+          <p className="text-sm">Waiting for entries…</p>
+        </div>
+      ) : containerW === 0 ? null : (
+        <div className="relative overflow-hidden rounded-xl w-full" style={{ height: 108 }}>
+          {/* Left fade */}
+          <div className="absolute inset-y-0 left-0 z-10 pointer-events-none"
+            style={{ width: itemW * 1.2, background: "linear-gradient(to right, hsl(240,25%,6%), transparent)" }} />
+          {/* Right fade */}
+          <div className="absolute inset-y-0 right-0 z-10 pointer-events-none"
+            style={{ width: itemW * 1.2, background: "linear-gradient(to left, hsl(240,25%,6%), transparent)" }} />
+          {/* Center spotlight */}
+          <div className="absolute inset-y-1 z-10 pointer-events-none rounded-xl border border-primary/40 bg-primary/5"
+            style={{ left: center * itemW, width: itemW }} />
 
-      {/* Scrolling inner reel — horizontal flex */}
-      <div ref={innerRef} className="absolute top-0 left-0 flex items-center" style={{ height: 112, willChange: "transform" }}>
-        {quadReel.map((entry, i) => (
-          <div key={i} className="flex flex-col items-center justify-center gap-1 shrink-0" style={{ width: ITEM_W }}>
-            <Avatar username={entry.username} profilePic={entry.profilePic} size={58} />
-            <span className="text-[10px] font-semibold truncate text-center text-foreground/70"
-              style={{ maxWidth: ITEM_W - 10 }}>
-              {entry.username}
-            </span>
+          <div ref={innerRef} className="absolute top-0 left-0 flex items-center" style={{ height: 108, willChange: "transform" }}>
+            {quadReel.map((entry, i) => (
+              <div key={i} className="flex flex-col items-center justify-center gap-1 shrink-0" style={{ width: itemW }}>
+                <Avatar username={entry.username} profilePic={entry.profilePic} size={avatarSize} />
+                <span className="text-[10px] font-semibold truncate text-center text-foreground/70"
+                  style={{ maxWidth: itemW - 8 }}>
+                  {entry.username}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -509,7 +505,6 @@ export default function GiveawayPage() {
               entries={rolling ? animEntries : entries}
               pendingWinner={pendingWinner}
               rolling={rolling}
-              onTick={playTick}
               onDone={handleAnimDone}
               duration={spinDuration}
             />
