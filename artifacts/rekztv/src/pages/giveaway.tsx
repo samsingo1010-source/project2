@@ -227,7 +227,7 @@ export default function GiveawayPage() {
   const [entries, setEntries] = useState<GiveawayEntry[]>([]);
   // Snapshot of entries captured just before rolling (includes the winner)
   const [animEntries, setAnimEntries] = useState<GiveawayEntry[]>([]);
-  const pendingWinnerRef = useRef<GiveawayEntry | null>(null);
+  const [pendingWinner, setPendingWinner] = useState<GiveawayEntry | null>(null);
 
   const [rolling, setRolling] = useState(false);
   const [animDone, setAnimDone] = useState(false);
@@ -299,46 +299,45 @@ export default function GiveawayPage() {
   const handleRoll = async () => {
     if (entries.length === 0 || !giveaway) { setError("No entries"); return; }
     setError(null);
-
-    // Snapshot current entries for animation (includes the soon-to-be winner)
-    setAnimEntries([...entries]);
-    pendingWinnerRef.current = null;
     setWinner(null); setShowWinner(false); setAnimDone(false);
-
-    setBusy(true); setRolling(true);
+    setBusy(true);
 
     try {
       const res = await fetch("/api/giveaway/roll", { method: "POST" });
       if (!res.ok) {
         const d = (await res.json()) as { error: string };
         setError(d.error);
-        setRolling(false);
+        setBusy(false);
         return;
       }
       const data = (await res.json()) as { winner: GiveawayEntry; entries: GiveawayEntry[] };
-      // Store winner so the slot machine can animate toward it
-      pendingWinnerRef.current = data.winner;
-      // Update remaining entries immediately (winner removed)
-      // but keep animEntries unchanged so animation has full pool
-    } catch (err) {
-      setRolling(false);
+      // Snapshot entries NOW (before removing winner) so animation has the full pool
+      setAnimEntries([...entries]);
+      // Set winner + start animation in the same state batch
+      setPendingWinner(data.winner);
+      setRolling(true);
+    } catch {
       setBusy(false);
     }
-    // handleAnimDone will fire when animation ends
+    // handleAnimDone fires when the slot animation finishes
   };
 
   const handleAnimDone = useCallback(async () => {
-    const w = pendingWinnerRef.current;
     setRolling(false);
-    if (!w) { setBusy(false); return; }
-    setWinner(w);
-    await new Promise((r) => setTimeout(r, 200));
-    setShowWinner(true);
-    playWin();
-    // Update entries: remove winner
-    setEntries((prev) => prev.filter((e) => e.username !== w.username));
-    await fetchWinners();
-    setBusy(false);
+    setPendingWinner((w) => {
+      if (!w) { setBusy(false); return null; }
+      // Reveal winner after a short pause
+      setTimeout(async () => {
+        setWinner(w);
+        await new Promise((r) => setTimeout(r, 200));
+        setShowWinner(true);
+        playWin();
+        setEntries((prev) => prev.filter((e) => e.username !== w.username));
+        await fetchWinners();
+        setBusy(false);
+      }, 0);
+      return w; // keep pendingWinner so slot stays on winner frame
+    });
   }, [fetchWinners, playWin]);
 
   const handleClear = async () => {
@@ -349,7 +348,7 @@ export default function GiveawayPage() {
       setGiveaway(null); setEntries([]); setAnimEntries([]);
       setWinner(null); setShowWinner(false); setAnimDone(false);
       setKeyword(""); setSavedKeyword(""); setWinners([]);
-      pendingWinnerRef.current = null;
+      setPendingWinner(null);
     } finally { setBusy(false); }
   };
 
@@ -461,7 +460,7 @@ export default function GiveawayPage() {
 
             <HorizontalSlot
               entries={rolling ? animEntries : entries}
-              pendingWinner={pendingWinnerRef.current}
+              pendingWinner={pendingWinner}
               rolling={rolling}
               onTick={playTick}
               onDone={handleAnimDone}
