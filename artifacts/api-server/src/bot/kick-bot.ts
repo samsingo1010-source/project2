@@ -432,56 +432,48 @@ function connect(): void {
 }
 
 export async function sendTestMessage(): Promise<{ ok: boolean; message: string }> {
-  if (!chatroomId || !broadcasterUserId) {
-    return { ok: false, message: `Bot not initialized — chatroomId=${chatroomId} broadcasterUserId=${broadcasterUserId}` };
-  }
-
-  const testMsg = "rekzPoints Bot test — !pts is working!";
   const log: string[] = [];
 
-  async function probe(token: string, label: string): Promise<boolean> {
-    // v1
+  const botToken = await getBotToken();
+  if (!botToken) {
+    return { ok: false, message: "No bot token — authorize at /api/auth/kick/bot or paste one in the admin panel" };
+  }
+
+  log.push(`IDs: chatroomId=${chatroomId} broadcasterUserId=${broadcasterUserId}`);
+
+  const hdr = { Authorization: `Bearer ${botToken}`, "Content-Type": "application/json", Accept: "application/json" };
+  const testMsg = "rekzPoints Bot test!";
+
+  // Try every plausible v1 body shape to find which one Kick accepts
+  const v1Bodies: Array<{ label: string; body: object }> = [
+    { label: "v1[buid+type]", body: { broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" } },
+    { label: "v1[buid]", body: { broadcaster_user_id: broadcasterUserId, content: testMsg } },
+    { label: "v1[cid+type]", body: { chatroom_id: chatroomId, content: testMsg, type: "message" } },
+    { label: "v1[cid]", body: { chatroom_id: chatroomId, content: testMsg } },
+    { label: "v1[chid+type]", body: { channel_id: channelId ?? 15595336, content: testMsg, type: "message" } },
+    { label: "v1[str-buid]", body: { broadcaster_user_id: String(broadcasterUserId), content: testMsg, type: "message" } },
+  ];
+
+  for (const { label, body } of v1Bodies) {
     try {
       const r = await fetch("https://api.kick.com/public/v1/chat", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" }),
+        method: "POST", headers: hdr, body: JSON.stringify(body),
       });
       const b = await r.text();
-      log.push(`[${label}] v1: ${r.status} ${b}`);
-      if (r.ok) return true;
-    } catch (err) { log.push(`[${label}] v1: error ${String(err)}`); }
-
-    // v2
-    try {
-      const r = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ content: testMsg, type: "message" }),
-      });
-      const b = await r.text();
-      log.push(`[${label}] v2: ${r.status} ${b}`);
-      if (r.ok) return true;
-    } catch (err) { log.push(`[${label}] v2: error ${String(err)}`); }
-
-    return false;
+      log.push(`${label}: ${r.status} ${b.slice(0, 120)}`);
+      if (r.ok) return { ok: true, message: `Sent! ${label} worked. Full log: ${log.join(" | ")}` };
+    } catch (err) { log.push(`${label}: err ${String(err)}`); }
   }
 
-  // 1. Try app-level token (client_credentials)
-  const appToken = await getAppToken();
-  if (appToken) {
-    if (await probe(appToken, "app")) return { ok: true, message: "Sent via app(client_credentials) token!" };
-  } else {
-    log.push("[app] client_credentials token: could not obtain (check KICK_CLIENT_ID/SECRET)");
-  }
-
-  // 2. Try user bot token
-  const botToken = await getBotToken();
-  if (botToken) {
-    if (await probe(botToken, "bot")) return { ok: true, message: "Sent via bot(user_oauth) token!" };
-  } else {
-    log.push("[bot] no user token — authorize at /api/auth/kick/bot or paste one");
-  }
+  // v2 fallback
+  try {
+    const r = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
+      method: "POST", headers: hdr, body: JSON.stringify({ content: testMsg, type: "message" }),
+    });
+    const b = await r.text();
+    log.push(`v2: ${r.status} ${b.slice(0, 120)}`);
+    if (r.ok) return { ok: true, message: `Sent via v2! Log: ${log.join(" | ")}` };
+  } catch (err) { log.push(`v2: err ${String(err)}`); }
 
   return { ok: false, message: log.join(" | ") };
 }
