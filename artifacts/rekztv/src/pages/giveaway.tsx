@@ -484,13 +484,13 @@ export default function GiveawayPage() {
             </div>
             <input
               type="range"
-              min={1000} max={10000} step={500}
+              min={1000} max={60000} step={500}
               value={spinDuration}
               onChange={(e) => setSpinDuration(Number(e.target.value))}
               className="w-full accent-primary"
             />
             <div className="flex justify-between text-[10px] text-muted-foreground/40">
-              <span>1s</span><span>10s</span>
+              <span>1s</span><span>60s</span>
             </div>
           </div>
         </div>
