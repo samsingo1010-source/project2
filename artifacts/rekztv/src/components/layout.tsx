@@ -126,6 +126,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             Admin Panel
                           </Link>
                         </DropdownMenuItem>
+                        <DropdownMenuItem asChild className="gap-2 cursor-pointer text-purple-400 focus:text-purple-400">
+                          <Link href="/giveaway">
+                            <Gift className="w-4 h-4" />
+                            Giveaway
+                          </Link>
+                        </DropdownMenuItem>
                       </>
                     )}
                     <DropdownMenuSeparator />
@@ -244,13 +250,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                       <User className="w-4 h-4" /> Profile
                     </button>
                     {isAdmin && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setMobileOpen(false)}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-amber-400 hover:bg-amber-500/5 transition-all"
-                      >
-                        <ShieldCheck className="w-4 h-4" /> Admin Panel
-                      </Link>
+                      <>
+                        <Link
+                          href="/admin"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-amber-400 hover:bg-amber-500/5 transition-all"
+                        >
+                          <ShieldCheck className="w-4 h-4" /> Admin Panel
+                        </Link>
+                        <Link
+                          href="/giveaway"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-purple-400 hover:bg-purple-500/5 transition-all"
+                        >
+                          <Gift className="w-4 h-4" /> Giveaway
+                        </Link>
+                      </>
                     )}
                     <button
                       onClick={() => { setMobileOpen(false); logout(); }}
