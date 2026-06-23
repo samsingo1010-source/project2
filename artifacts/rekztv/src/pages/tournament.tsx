@@ -9,11 +9,12 @@ const ADMIN_USERNAMES = ["rekztv", "azlo26"];
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Tournament { id: number; bracketSize: number; status: string; createdAt: string }
 interface TournamentPlayer { id: number; tournamentId: number; username: string; profilePic: string | null; seed: number }
-interface TournamentMatch { slotName?: string | null;
+interface TournamentMatch {
   id: number; tournamentId: number; round: number; matchIndex: number;
   player1Username: string | null; player2Username: string | null; winnerUsername: string | null;
   player1Cost: number | null; player1Win: number | null; player1Multi: number | null;
   player2Cost: number | null; player2Win: number | null; player2Multi: number | null;
+  player1SlotName?: string | null; player2SlotName?: string | null;
   completedAt: string | null;
 }
 
@@ -35,10 +36,11 @@ function Avatar({ username, profilePic, size = 36 }: { username: string; profile
 
 // ── Match Result Form ─────────────────────────────────────────────────────────
 function MatchResultForm({
-  match, players, onSubmit, busy,
+  match, players, isAdmin, onSubmit, busy,
 }: {
   match: TournamentMatch;
   players: TournamentPlayer[];
+  isAdmin: boolean;
   onSubmit: (matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) => void;
   busy: boolean;
 }) {
@@ -69,12 +71,13 @@ function MatchResultForm({
       <div className="grid grid-cols-2 gap-3">
         {/* Player 1 */}
         <div className={`rounded-xl p-3 border transition-colors ${p1Leads && ready ? "border-primary/50 bg-primary/5" : "border-white/8 bg-white/[0.02]"}`}>
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-2 mb-1">
             <Avatar username={match.player1Username!} profilePic={p1?.profilePic} size={28} />
             <span className="text-xs font-semibold truncate text-foreground">{match.player1Username}</span>
             {p1Leads && ready && <Trophy className="w-3 h-3 text-primary ml-auto shrink-0" />}
           </div>
-          <div className="space-y-1.5">
+          <PlayerSlotName matchId={match.id} player={1} slotName={match.player1SlotName} isAdmin={isAdmin} />
+          <div className="space-y-1.5 mt-2">
             <div>
               <label className="text-[10px] text-muted-foreground/60 uppercase tracking-wider">Bonus Cost ($)</label>
               <input type="number" min="0.01" step="0.01" value={p1Cost} onChange={(e) => setP1Cost(e.target.value)}
@@ -95,12 +98,13 @@ function MatchResultForm({
 
         {/* Player 2 */}
         <div className={`rounded-xl p-3 border transition-colors ${!p1Leads && ready ? "border-primary/50 bg-primary/5" : "border-white/8 bg-white/[0.02]"}`}>
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-2 mb-1">
             <Avatar username={match.player2Username!} profilePic={p2?.profilePic} size={28} />
             <span className="text-xs font-semibold truncate text-foreground">{match.player2Username}</span>
             {!p1Leads && ready && <Trophy className="w-3 h-3 text-primary ml-auto shrink-0" />}
           </div>
-          <div className="space-y-1.5">
+          <PlayerSlotName matchId={match.id} player={2} slotName={match.player2SlotName} isAdmin={isAdmin} />
+          <div className="space-y-1.5 mt-2">
             <div>
               <label className="text-[10px] text-muted-foreground/60 uppercase tracking-wider">Bonus Cost ($)</label>
               <input type="number" min="0.01" step="0.01" value={p2Cost} onChange={(e) => setP2Cost(e.target.value)}
@@ -135,50 +139,50 @@ function MatchResultForm({
   );
 }
 
-// ── Slot Name Label ───────────────────────────────────────────────────────────
-function SlotNameLabel({
-  match, isAdmin,
+// ── Per-player Slot Name ──────────────────────────────────────────────────────
+function PlayerSlotName({
+  matchId, player, slotName, isAdmin,
 }: {
-  match: TournamentMatch;
+  matchId: number;
+  player: 1 | 2;
+  slotName?: string | null;
   isAdmin: boolean;
 }) {
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(match.slotName ?? "");
+  const [value, setValue] = useState(slotName ?? "");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    setValue(match.slotName ?? "");
-  }, [match.slotName]);
+  useEffect(() => { setValue(slotName ?? ""); }, [slotName]);
 
   async function save() {
     setSaving(true);
-    await fetch(`/api/tournament/match/${match.id}/slot-name`, {
+    await fetch(`/api/tournament/match/${matchId}/slot-name`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slotName: value }),
+      body: JSON.stringify({ player, slotName: value }),
     });
     setSaving(false);
     setEditing(false);
   }
 
-  if (!isAdmin && !match.slotName) return null;
+  if (!isAdmin && !slotName) return null;
 
   if (isAdmin && editing) {
     return (
-      <div className="flex items-center gap-1 mb-2">
+      <div className="flex items-center gap-1 mt-1.5">
         <input
           autoFocus
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") setEditing(false); }}
           placeholder="Slot name…"
-          className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-0.5 text-xs text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 min-w-0"
+          className="flex-1 bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-[11px] text-foreground placeholder:text-muted-foreground/30 outline-none focus:border-primary/40 min-w-0"
         />
         <button onClick={save} disabled={saving}
-          className="text-[10px] px-1.5 py-0.5 rounded bg-primary/20 text-primary font-medium disabled:opacity-40">
+          className="text-[10px] px-1 py-0.5 rounded bg-primary/20 text-primary font-medium disabled:opacity-40">
           {saving ? "…" : "✓"}
         </button>
-        <button onClick={() => setEditing(false)} className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-muted-foreground">✕</button>
+        <button onClick={() => setEditing(false)} className="text-[10px] px-1 py-0.5 rounded bg-white/5 text-muted-foreground">✕</button>
       </div>
     );
   }
@@ -186,13 +190,13 @@ function SlotNameLabel({
   return (
     <button
       onClick={isAdmin ? () => setEditing(true) : undefined}
-      className={`flex items-center gap-1 mb-2 w-full text-left group ${isAdmin ? "cursor-pointer" : "cursor-default"}`}
+      className={`flex items-center gap-1 mt-1.5 w-full text-left group ${isAdmin ? "cursor-pointer" : "cursor-default"}`}
     >
-      <Gamepad2 className="w-3 h-3 text-muted-foreground/40 shrink-0" />
-      <span className="text-[11px] text-muted-foreground/60 truncate italic">
-        {match.slotName || <span className="opacity-40">add slot…</span>}
+      <Gamepad2 className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+      <span className="text-[11px] text-muted-foreground/50 truncate italic leading-none">
+        {slotName || <span className="opacity-30">add slot…</span>}
       </span>
-      {isAdmin && <Pencil className="w-2.5 h-2.5 text-muted-foreground/30 opacity-0 group-hover:opacity-100 ml-auto shrink-0 transition-opacity" />}
+      {isAdmin && <Pencil className="w-2 h-2 text-muted-foreground/20 opacity-0 group-hover:opacity-100 ml-auto shrink-0 transition-opacity" />}
     </button>
   );
 }
@@ -219,26 +223,28 @@ function MatchCard({
       isActive && !done ? "border-primary/40 bg-primary/5 shadow-lg shadow-primary/10" :
       done ? "border-white/8 bg-white/[0.02]" : "border-white/5 bg-white/[0.015] opacity-60"
     }`}>
-      <SlotNameLabel match={match} isAdmin={isAdmin} />
       {/* Completed */}
       {done ? (
         <div className="space-y-1.5">
-          {[
-            { username: match.player1Username, multi: match.player1Multi, pic: p1?.profilePic },
-            { username: match.player2Username, multi: match.player2Multi, pic: p2?.profilePic },
-          ].map(({ username, multi, pic }) => {
+          {([
+            { username: match.player1Username, multi: match.player1Multi, pic: p1?.profilePic, slot: match.player1SlotName, player: 1 as const },
+            { username: match.player2Username, multi: match.player2Multi, pic: p2?.profilePic, slot: match.player2SlotName, player: 2 as const },
+          ] as const).map(({ username, multi, pic, slot, player }) => {
             if (!username) return null;
             const isWinner = username === match.winnerUsername;
             return (
-              <div key={username} className={`flex items-center gap-2 rounded-lg px-2 py-1 ${isWinner ? "bg-primary/10" : "opacity-40"}`}>
-                <Avatar username={username} profilePic={pic} size={24} />
-                <span className="text-xs font-semibold truncate flex-1">{username}</span>
-                {multi !== null && multi !== undefined && (
-                  <span className={`text-xs font-bold tabular-nums ${isWinner ? "text-primary" : "text-muted-foreground"}`}>
-                    {multi.toFixed(2)}x
-                  </span>
-                )}
-                {isWinner && <Trophy className="w-3 h-3 text-primary shrink-0" />}
+              <div key={username} className={`rounded-lg px-2 py-1.5 ${isWinner ? "bg-primary/10" : "opacity-40"}`}>
+                <div className="flex items-center gap-2">
+                  <Avatar username={username} profilePic={pic} size={24} />
+                  <span className="text-xs font-semibold truncate flex-1">{username}</span>
+                  {multi !== null && multi !== undefined && (
+                    <span className={`text-xs font-bold tabular-nums ${isWinner ? "text-primary" : "text-muted-foreground"}`}>
+                      {multi.toFixed(2)}x
+                    </span>
+                  )}
+                  {isWinner && <Trophy className="w-3 h-3 text-primary shrink-0" />}
+                </div>
+                <PlayerSlotName matchId={match.id} player={player} slotName={slot} isAdmin={isAdmin} />
               </div>
             );
           })}
@@ -255,7 +261,7 @@ function MatchCard({
         </div>
       ) : (
         /* Active — can enter results */
-        <MatchResultForm match={match} players={players} onSubmit={onSubmit} busy={busy} />
+        <MatchResultForm match={match} players={players} isAdmin={isAdmin} onSubmit={onSubmit} busy={busy} />
       )}
     </div>
   );

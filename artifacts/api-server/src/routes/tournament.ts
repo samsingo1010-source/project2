@@ -315,11 +315,11 @@ router.post("/tournament/match/:id/result", async (req, res) => {
 router.post("/tournament/match/:id/slot-name", async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
   const matchId = Number(req.params["id"]);
-  const { slotName } = req.body as { slotName?: string };
+  const { player, slotName } = req.body as { player?: 1 | 2; slotName?: string };
+  if (player !== 1 && player !== 2) return res.status(400).json({ error: "player must be 1 or 2" });
   try {
-    await db.update(tournamentMatchesTable)
-      .set({ slotName: slotName?.trim() || null })
-      .where(eq(tournamentMatchesTable.id, matchId));
+    const col = player === 1 ? { player1SlotName: slotName?.trim() || null } : { player2SlotName: slotName?.trim() || null };
+    await db.update(tournamentMatchesTable).set(col).where(eq(tournamentMatchesTable.id, matchId));
     return res.json({ ok: true });
   } catch (err) {
     req.log.error({ err }, "Failed to save slot name");
