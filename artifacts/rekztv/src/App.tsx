@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Leaderboard from "@/pages/leaderboard";
 import Admin from "@/pages/admin";
 import Giveaway from "@/pages/giveaway";
+import Tournament from "@/pages/tournament";
 import Bonuses from "@/pages/bonuses";
 import PreviousResults from "@/pages/previous-results";
 import Shop from "@/pages/shop";
@@ -26,6 +27,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/rewards": `Rewards - ${SITE}`,
   "/shop": `Points Shop - ${SITE}`,
   "/admin": `Admin - ${SITE}`,
+  "/tournament": `Slot Tournament - ${SITE}`,
 };
 
 // Force dark mode + dynamic page title
@@ -57,6 +59,7 @@ function Router() {
           <Route path="/shop" component={Shop} />
           <Route path="/admin" component={Admin} />
           <Route path="/giveaway" component={Giveaway} />
+          <Route path="/tournament" component={Tournament} />
           <Route component={NotFound} />
         </Switch>
       </PageTransition>
