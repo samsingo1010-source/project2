@@ -1,7 +1,7 @@
 import WebSocket from "ws";
 import { db } from "@workspace/db";
 import { viewerPointsTable, giveawayEntriesTable } from "@workspace/db/schema";
-import { sql, eq, and } from "drizzle-orm";
+import { sql, eq, and, isNull } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
 const PUSHER_KEY = process.env.KICK_PUSHER_KEY ?? "32cbd69e4b950bf97679";
@@ -277,12 +277,19 @@ function connect(): void {
       if (activeGiveaway && content.toLowerCase() === activeGiveaway.keyword) {
         const giveawayId = activeGiveaway.id;
         (async () => {
-          const [existing] = await db
+          // Only block if they have an active (un-won) entry in the pool
+          const [active] = await db
             .select()
             .from(giveawayEntriesTable)
-            .where(and(eq(giveawayEntriesTable.giveawayId, giveawayId), eq(giveawayEntriesTable.username, username)))
+            .where(
+              and(
+                eq(giveawayEntriesTable.giveawayId, giveawayId),
+                eq(giveawayEntriesTable.username, username),
+                isNull(giveawayEntriesTable.wonAt),
+              ),
+            )
             .limit(1);
-          if (!existing) {
+          if (!active) {
             await db.insert(giveawayEntriesTable).values({ giveawayId, username, profilePic });
           }
         })().catch((err) => logger.warn({ err }, "Failed to record giveaway entry"));
