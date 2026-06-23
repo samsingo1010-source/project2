@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { giveawaysTable, giveawayEntriesTable } from "@workspace/db/schema";
-import { eq, or, desc } from "drizzle-orm";
+import { eq, or, desc, isNull, isNotNull } from "drizzle-orm";
 import { setActiveGiveaway } from "../bot/kick-bot";
 
 const router = Router();
@@ -23,6 +23,7 @@ async function getCurrentGiveaway() {
   return giveaway ?? null;
 }
 
+// Active entries only (not yet won)
 router.get("/giveaway/current", async (req, res) => {
   try {
     const giveaway = await getCurrentGiveaway();
@@ -32,6 +33,7 @@ router.get("/giveaway/current", async (req, res) => {
       .from(giveawayEntriesTable)
       .where(eq(giveawayEntriesTable.giveawayId, giveaway.id))
       .orderBy(giveawayEntriesTable.enteredAt);
+    // Return all entries; client distinguishes won vs active via wonAt
     return res.json({ giveaway, entries });
   } catch (err) {
     req.log.error({ err }, "Failed to get giveaway");
@@ -78,28 +80,35 @@ router.post("/giveaway/stop", async (req, res) => {
   }
 });
 
+// Roll: pick random active entry, stamp won_at, keep giveaway alive
 router.post("/giveaway/roll", async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
   try {
     const giveaway = await getCurrentGiveaway();
     if (!giveaway) return res.status(404).json({ error: "No active giveaway" });
 
-    const entries = await db
+    const activeEntries = await db
       .select()
       .from(giveawayEntriesTable)
-      .where(eq(giveawayEntriesTable.giveawayId, giveaway.id));
+      .where(
+        eq(giveawayEntriesTable.giveawayId, giveaway.id),
+      )
+      .orderBy(giveawayEntriesTable.enteredAt);
 
-    if (!entries.length) return res.status(400).json({ error: "No entries yet" });
+    const pool = activeEntries.filter((e) => e.wonAt === null);
+    if (!pool.length) return res.status(400).json({ error: "No entries left" });
 
-    const winner = entries[Math.floor(Math.random() * entries.length)];
+    const winner = pool[Math.floor(Math.random() * pool.length)];
 
     await db
-      .update(giveawaysTable)
-      .set({ status: "complete", winnerUsername: winner.username, winnerProfilePic: winner.profilePic ?? null })
-      .where(eq(giveawaysTable.id, giveaway.id));
+      .update(giveawayEntriesTable)
+      .set({ wonAt: new Date() })
+      .where(eq(giveawayEntriesTable.id, winner.id));
 
-    setActiveGiveaway(null);
-    return res.json({ winner, entries });
+    // Return remaining active entries (won_at still null)
+    const remaining = pool.filter((e) => e.id !== winner.id);
+
+    return res.json({ winner: { ...winner, wonAt: new Date().toISOString() }, entries: remaining });
   } catch (err) {
     req.log.error({ err }, "Failed to roll giveaway");
     return res.status(500).json({ error: "Internal server error" });
@@ -122,15 +131,23 @@ router.delete("/giveaway/clear", async (req, res) => {
   }
 });
 
+// Winners: all entries that have been rolled, newest first
 router.get("/giveaway/winners", async (req, res) => {
   try {
-    const winners = await db
-      .select()
-      .from(giveawaysTable)
-      .where(eq(giveawaysTable.status, "complete"))
-      .orderBy(desc(giveawaysTable.createdAt))
+    const rows = await db
+      .select({
+        id: giveawayEntriesTable.id,
+        username: giveawayEntriesTable.username,
+        profilePic: giveawayEntriesTable.profilePic,
+        wonAt: giveawayEntriesTable.wonAt,
+        keyword: giveawaysTable.keyword,
+      })
+      .from(giveawayEntriesTable)
+      .innerJoin(giveawaysTable, eq(giveawayEntriesTable.giveawayId, giveawaysTable.id))
+      .where(isNotNull(giveawayEntriesTable.wonAt))
+      .orderBy(desc(giveawayEntriesTable.wonAt))
       .limit(50);
-    return res.json({ winners });
+    return res.json({ winners: rows });
   } catch (err) {
     req.log.error({ err }, "Failed to get winners");
     return res.status(500).json({ error: "Internal server error" });

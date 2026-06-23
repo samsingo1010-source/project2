@@ -15,6 +15,7 @@ export const giveawayEntriesTable = pgTable("giveaway_entries", {
   username: text("username").notNull(),
   profilePic: text("profile_pic"),
   enteredAt: timestamp("entered_at").defaultNow().notNull(),
+  wonAt: timestamp("won_at"),
 });
 
 export type Giveaway = typeof giveawaysTable.$inferSelect;
