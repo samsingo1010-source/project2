@@ -1,7 +1,7 @@
 import WebSocket from "ws";
 import { db } from "@workspace/db";
-import { viewerPointsTable, settingsTable } from "@workspace/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { viewerPointsTable } from "@workspace/db/schema";
+import { sql } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
 const PUSHER_KEY = process.env.KICK_PUSHER_KEY ?? "32cbd69e4b950bf97679";
@@ -13,101 +13,13 @@ function pusherUrl(): string {
 const CHANNEL_NAME = process.env.KICK_CHANNEL ?? "rekztv";
 const POINTS_PER_INTERVAL = 5;
 const INTERVAL_MS = 5 * 60 * 1000;
-const TOKEN_REFRESH_MS = 30 * 60 * 1000;
 
 let chatroomId: number | null = null;
-let channelId: number | null = null;     // for channel.{channelId} Pusher sub
-let broadcasterUserId: number | null = null; // for chat:write API
+let channelId: number | null = null;
 let streamIsLive = false;
 let ws: WebSocket | null = null;
 let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const currentChatters = new Set<string>();
-let cachedBotToken: string | null = null;
-
-// App-level token via client_credentials — no user OAuth needed.
-// Kick may issue these for registered apps even without scope pre-approval.
-let cachedAppToken: string | null = null;
-let appTokenExpiresAt = 0;
-
-async function getAppToken(): Promise<string | null> {
-  if (cachedAppToken && Date.now() < appTokenExpiresAt) return cachedAppToken;
-  const clientId = process.env.KICK_CLIENT_ID;
-  const clientSecret = process.env.KICK_CLIENT_SECRET;
-  if (!clientId || !clientSecret) return null;
-  try {
-    const res = await fetch("https://id.kick.com/oauth/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "client_credentials",
-        client_id: clientId,
-        client_secret: clientSecret,
-        scope: "chat:write",
-      }),
-    });
-    const body = await res.text();
-    if (!res.ok) {
-      logger.warn({ status: res.status, body }, "App token: client_credentials request failed");
-      return null;
-    }
-    const data = JSON.parse(body) as { access_token?: string; expires_in?: number };
-    if (!data.access_token) return null;
-    cachedAppToken = data.access_token;
-    appTokenExpiresAt = Date.now() + ((data.expires_in ?? 3600) - 60) * 1000;
-    logger.info("App token: client_credentials token obtained");
-    return cachedAppToken;
-  } catch (err) {
-    logger.warn({ err }, "App token: fetch error");
-    return null;
-  }
-}
-
-async function getBotToken(): Promise<string | null> {
-  if (cachedBotToken) return cachedBotToken;
-  const envToken = process.env.KICK_BOT_TOKEN;
-  if (envToken) {
-    cachedBotToken = envToken;
-    return envToken;
-  }
-  try {
-    const rows = await db
-      .select()
-      .from(settingsTable)
-      .where(eq(settingsTable.key, "kick_bot_token"));
-    if (rows[0]?.value) {
-      cachedBotToken = rows[0].value;
-      return cachedBotToken;
-    }
-  } catch (err) {
-    logger.warn({ err }, "Failed to fetch bot token from DB");
-  }
-  return null;
-}
-
-// Broadcaster token — saved when rekztv logs into rekzrewards.com.
-// The broadcaster always has permission to post in their own chat.
-let cachedBroadcasterToken: string | null = null;
-
-async function getBroadcasterToken(): Promise<string | null> {
-  if (cachedBroadcasterToken) return cachedBroadcasterToken;
-  try {
-    const rows = await db
-      .select()
-      .from(settingsTable)
-      .where(eq(settingsTable.key, "kick_broadcaster_token"));
-    if (rows[0]?.value) {
-      cachedBroadcasterToken = rows[0].value;
-      return cachedBroadcasterToken;
-    }
-  } catch (err) {
-    logger.warn({ err }, "Failed to fetch broadcaster token from DB");
-  }
-  return null;
-}
-
-export function clearBroadcasterTokenCache(): void {
-  cachedBroadcasterToken = null;
-}
 
 interface ChannelInfo {
   chatroomId: number;
@@ -178,82 +90,6 @@ async function fetchChannelInfo(): Promise<ChannelInfo> {
   throw new Error("Could not fetch channel info. Set KICK_CHATROOM_ID env var to bypass.");
 }
 
-async function trySendViaToken(token: string, message: string, label: string): Promise<boolean> {
-  if (!chatroomId) return false;
-  const attempts: Array<{ url: string; body: string }> = [];
-
-  if (broadcasterUserId) {
-    attempts.push({
-      url: "https://api.kick.com/public/v1/chat",
-      body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: message, type: "message" }),
-    });
-  }
-  attempts.push({
-    url: `https://kick.com/api/v2/messages/send/${chatroomId}`,
-    body: JSON.stringify({ content: message, type: "message" }),
-  });
-
-  for (const attempt of attempts) {
-    try {
-      const res = await fetch(attempt.url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
-        body: attempt.body,
-      });
-      if (res.ok) {
-        logger.info({ url: attempt.url, tokenLabel: label }, "Chat message sent");
-        return true;
-      }
-      const body = await res.text();
-      logger.warn({ status: res.status, body, url: attempt.url, tokenLabel: label }, "Chat attempt failed");
-    } catch (err) {
-      logger.warn({ err, url: attempt.url, tokenLabel: label }, "Error sending chat message");
-    }
-  }
-  return false;
-}
-
-async function sendChatMessage(message: string): Promise<void> {
-  if (!chatroomId) return;
-
-  // 1. Broadcaster token — rekztv's own token, always permitted in his channel
-  const broadcasterToken = await getBroadcasterToken();
-  if (broadcasterToken) {
-    const ok = await trySendViaToken(broadcasterToken, message, "broadcaster");
-    if (ok) return;
-    // Token may have expired — clear cache so next login refreshes it
-    cachedBroadcasterToken = null;
-  }
-
-  // 2. Bot user token (from /api/auth/kick/bot OAuth or manual paste)
-  const botToken = await getBotToken();
-  if (!botToken) {
-    logger.warn("sendChatMessage: no token available — rekztv should log in at rekzrewards.com");
-    return;
-  }
-  const ok = await trySendViaToken(botToken, message, "bot(user_oauth)");
-  if (!ok) {
-    cachedBotToken = null;
-  }
-}
-
-async function handleCommand(username: string, command: string): Promise<void> {
-  if (command === "!pts") {
-    const rows = await db
-      .select()
-      .from(viewerPointsTable)
-      .where(eq(viewerPointsTable.username, username))
-      .limit(1);
-    const pts = rows[0]?.points ?? 0;
-    const hasToken = !!(await getBotToken());
-    logger.info({ username, pts, willReply: hasToken }, "!points command received");
-    if (!hasToken) {
-      logger.warn("No bot token — cannot reply. Authorize at /api/auth/kick/bot");
-      return;
-    }
-    await sendChatMessage(`@${username} you have ${pts} points! rekzPoints`);
-  }
-}
 
 async function syncLiveStatus(): Promise<void> {
   try {
@@ -431,12 +267,6 @@ function connect(): void {
 
       currentChatters.add(username);
 
-      const lower = content.toLowerCase();
-      if (lower === "!pts") {
-        handleCommand(username, "!pts").catch((err) =>
-          logger.warn({ err }, "Failed to handle !pts command"),
-        );
-      }
     }
   });
 
@@ -458,88 +288,23 @@ function connect(): void {
   });
 }
 
-export async function sendTestMessage(): Promise<{ ok: boolean; message: string }> {
-  const log: string[] = [];
-  log.push(`IDs: chatroomId=${chatroomId} broadcasterUserId=${broadcasterUserId}`);
-
-  const testMsg = "rekzPoints Bot test!";
-
-  async function probe(token: string, label: string): Promise<boolean> {
-    const hdr = { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" };
-    // v1
-    try {
-      const r = await fetch("https://api.kick.com/public/v1/chat", {
-        method: "POST", headers: hdr,
-        body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" }),
-      });
-      const b = await r.text();
-      log.push(`[${label}] v1: ${r.status} ${b.slice(0, 100)}`);
-      if (r.ok) return true;
-    } catch (err) { log.push(`[${label}] v1: err ${String(err)}`); }
-    // v2
-    try {
-      const r = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
-        method: "POST", headers: hdr,
-        body: JSON.stringify({ content: testMsg, type: "message" }),
-      });
-      const b = await r.text();
-      log.push(`[${label}] v2: ${r.status} ${b.slice(0, 100)}`);
-      if (r.ok) return true;
-    } catch (err) { log.push(`[${label}] v2: err ${String(err)}`); }
-    return false;
-  }
-
-  // 1. Broadcaster token (rekztv's own — always allowed in his channel)
-  const broadcasterToken = await getBroadcasterToken();
-  if (broadcasterToken) {
-    if (await probe(broadcasterToken, "broadcaster")) {
-      return { ok: true, message: `Sent via broadcaster token! ${log.join(" | ")}` };
-    }
-    cachedBroadcasterToken = null;
-  } else {
-    log.push("[broadcaster] no token — rekztv must log in at rekzrewards.com first");
-  }
-
-  // 2. Bot OAuth token
-  const botToken = await getBotToken();
-  if (botToken) {
-    if (await probe(botToken, "bot")) {
-      return { ok: true, message: `Sent via bot token! ${log.join(" | ")}` };
-    }
-    cachedBotToken = null;
-  } else {
-    log.push("[bot] no token — authorize at /api/auth/kick/bot or paste one");
-  }
-
-  return { ok: false, message: log.join(" | ") };
-}
-
 export async function startKickBot(): Promise<void> {
   try {
     const info = await fetchChannelInfo();
     chatroomId = info.chatroomId;
     channelId = info.channelId;
-    broadcasterUserId = info.broadcasterUserId;
-    streamIsLive = info.isLive; // seed from REST API; Pusher events keep it updated
+    streamIsLive = info.isLive;
     logger.info(
-      { chatroomId, channelId, broadcasterUserId, streamIsLive, channel: CHANNEL_NAME },
+      { chatroomId, channelId, streamIsLive, channel: CHANNEL_NAME },
       "Kick bot: channel info fetched",
     );
 
     connect();
     setInterval(awardPoints, INTERVAL_MS);
-    setInterval(syncLiveStatus, 2 * 60 * 1000); // re-sync live state every 2 min
-    setInterval(() => { cachedBotToken = null; }, TOKEN_REFRESH_MS);
+    setInterval(syncLiveStatus, 2 * 60 * 1000);
 
-    const token = await getBotToken();
     logger.info(
-      {
-        channel: CHANNEL_NAME,
-        pointsPerInterval: POINTS_PER_INTERVAL,
-        intervalMinutes: INTERVAL_MS / 60000,
-        chatReplies: !!token,
-        streamIsLive,
-      },
+      { channel: CHANNEL_NAME, pointsPerInterval: POINTS_PER_INTERVAL, intervalMinutes: INTERVAL_MS / 60000, streamIsLive },
       "Kick bot started",
     );
   } catch (err) {
