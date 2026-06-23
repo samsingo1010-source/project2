@@ -5,6 +5,7 @@ import { Home, Link2, Copy, Check, ShoppingBag, Clock, XCircle, DollarSign, Tv2,
 import type { KickUser } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
+import { proxyImage } from "@/lib/proxy-image";
 
 interface ProfileModalProps {
   open: boolean;
@@ -23,7 +24,7 @@ type Tab = "overview" | "connections" | "purchases";
 function Avatar({ user }: { user: KickUser }) {
   return user.profilePic ? (
     <img
-      src={user.profilePic}
+      src={proxyImage(user.profilePic) ?? user.profilePic}
       alt={user.username}
       className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-[#53FC18]/50 shadow-lg shadow-[#53FC18]/10"
     />

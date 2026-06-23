@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 import { Gift, Shuffle, Trash2, Trophy, Users, Radio } from "lucide-react";
+import { proxyImage } from "@/lib/proxy-image";
 
 const ADMIN_USERNAMES = ["rekztv", "azlo26"];
 const ITEM_W = 96;
@@ -36,9 +37,10 @@ interface Winner {
 function Avatar({ username, profilePic, size = 40 }: { username: string; profilePic: string | null; size?: number }) {
   const [err, setErr] = useState(false);
   const hue = [...username].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360;
-  if (profilePic && !err) {
+  const src = proxyImage(profilePic);
+  if (src && !err) {
     return (
-      <img src={profilePic} alt={username} width={size} height={size}
+      <img src={src} alt={username} width={size} height={size}
         className="rounded-full object-cover border-2 border-white/20 shrink-0"
         style={{ width: size, height: size }}
         onError={() => setErr(true)} />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
+import { proxyImage } from "@/lib/proxy-image";
 import { LogOut, User, ChevronDown, Menu, X, Home, Trophy, ShoppingBag, Gift, ShieldCheck } from "lucide-react";
 import {
   DropdownMenu,
@@ -95,7 +96,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-all outline-none">
                       {user.profilePic ? (
-                        <img src={user.profilePic} alt={user.username} className="w-7 h-7 rounded-full object-cover border border-[#53FC18]/40" />
+                        <img src={proxyImage(user.profilePic) ?? ""} alt={user.username} className="w-7 h-7 rounded-full object-cover border border-[#53FC18]/40" />
                       ) : (
                         <div className="w-7 h-7 rounded-full bg-[#53FC18]/20 border border-[#53FC18]/40 flex items-center justify-center">
                           <SiKick className="w-3.5 h-3.5 text-[#53FC18]" />
@@ -230,7 +231,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   <div className="space-y-1">
                     <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/3 border border-white/8">
                       {user.profilePic ? (
-                        <img src={user.profilePic} alt={user.username} className="w-8 h-8 rounded-full object-cover border border-[#53FC18]/40 shrink-0" />
+                        <img src={proxyImage(user.profilePic) ?? ""} alt={user.username} className="w-8 h-8 rounded-full object-cover border border-[#53FC18]/40 shrink-0" />
                       ) : (
                         <div className="w-8 h-8 rounded-full bg-[#53FC18]/20 border border-[#53FC18]/40 flex items-center justify-center shrink-0">
                           <SiKick className="w-4 h-4 text-[#53FC18]" />
