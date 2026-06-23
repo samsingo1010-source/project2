@@ -391,6 +391,38 @@ function connect(): void {
   });
 }
 
+export async function sendTestMessage(): Promise<{ ok: boolean; message: string }> {
+  const token = await getBotToken();
+  if (!token) return { ok: false, message: "No bot token — authorize at /api/auth/kick/bot or paste a token in the admin panel" };
+  if (!chatroomId || !broadcasterUserId) return { ok: false, message: "Bot not fully initialized (chatroomId or broadcasterUserId missing)" };
+
+  const testMsg = "rekzPoints Bot test — !pts is working!";
+
+  // Try v1
+  try {
+    const r1 = await fetch("https://api.kick.com/public/v1/chat", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" }),
+    });
+    if (r1.ok) return { ok: true, message: "Test message sent via v1 API" };
+    const b1 = await r1.text();
+    logger.warn({ status: r1.status, body: b1 }, "Test: v1 failed, trying v2");
+
+    // Try v2
+    const r2 = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ content: testMsg, type: "message" }),
+    });
+    if (r2.ok) return { ok: true, message: "Test message sent via v2 API" };
+    const b2 = await r2.text();
+    return { ok: false, message: `v1: ${r1.status} ${b1} | v2: ${r2.status} ${b2}` };
+  } catch (err) {
+    return { ok: false, message: String(err) };
+  }
+}
+
 export async function startKickBot(): Promise<void> {
   try {
     const info = await fetchChannelInfo();
