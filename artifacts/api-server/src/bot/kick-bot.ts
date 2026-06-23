@@ -293,6 +293,15 @@ function connect(): void {
       chatBuffer.push({ username, content, timestamp: Date.now() });
       if (chatBuffer.length > MAX_BUFFER) chatBuffer.shift();
 
+      // +1 point per chat message
+      db.insert(viewerPointsTable)
+        .values({ username, points: 1, lastSeenAt: new Date() })
+        .onConflictDoUpdate({
+          target: viewerPointsTable.username,
+          set: { points: sql`${viewerPointsTable.points} + 1`, lastSeenAt: new Date() },
+        })
+        .catch((err) => logger.warn({ err }, "Failed to award chat message point"));
+
       if (activeGiveaway && content.toLowerCase() === activeGiveaway.keyword) {
         const giveawayId = activeGiveaway.id;
         (async () => {
