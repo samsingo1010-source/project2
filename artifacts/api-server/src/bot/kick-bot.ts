@@ -1,7 +1,7 @@
 import WebSocket from "ws";
 import { db } from "@workspace/db";
-import { viewerPointsTable } from "@workspace/db/schema";
-import { sql } from "drizzle-orm";
+import { viewerPointsTable, giveawayEntriesTable } from "@workspace/db/schema";
+import { sql, eq, and } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
 const PUSHER_KEY = process.env.KICK_PUSHER_KEY ?? "32cbd69e4b950bf97679";
@@ -20,6 +20,12 @@ let streamIsLive = false;
 let ws: WebSocket | null = null;
 let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const currentChatters = new Set<string>();
+
+let activeGiveaway: { id: number; keyword: string } | null = null;
+
+export function setActiveGiveaway(g: { id: number; keyword: string } | null): void {
+  activeGiveaway = g;
+}
 
 interface ChannelInfo {
   chatroomId: number;
@@ -166,7 +172,7 @@ interface PusherMessage {
 
 interface ChatMessageData {
   content: string;
-  sender: { username: string; id: number };
+  sender: { username: string; id: number; profile_pic?: string };
 }
 
 function connect(): void {
@@ -264,8 +270,23 @@ function connect(): void {
 
       const username = data.sender.username;
       const content = data.content.trim();
+      const profilePic = data.sender.profile_pic ?? null;
 
       currentChatters.add(username);
+
+      if (activeGiveaway && content.toLowerCase() === activeGiveaway.keyword) {
+        const giveawayId = activeGiveaway.id;
+        (async () => {
+          const [existing] = await db
+            .select()
+            .from(giveawayEntriesTable)
+            .where(and(eq(giveawayEntriesTable.giveawayId, giveawayId), eq(giveawayEntriesTable.username, username)))
+            .limit(1);
+          if (!existing) {
+            await db.insert(giveawayEntriesTable).values({ giveawayId, username, profilePic });
+          }
+        })().catch((err) => logger.warn({ err }, "Failed to record giveaway entry"));
+      }
 
     }
   });

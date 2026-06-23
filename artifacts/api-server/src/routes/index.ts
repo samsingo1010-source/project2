@@ -7,6 +7,7 @@ import pointsRouter from "./points";
 import userRouter from "./user";
 import adminRouter from "./admin";
 import shopRouter from "./shop";
+import giveawayRouter from "./giveaway";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(pointsRouter);
 router.use(userRouter);
 router.use(adminRouter);
 router.use(shopRouter);
+router.use(giveawayRouter);
 
 export default router;
