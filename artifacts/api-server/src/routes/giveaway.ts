@@ -122,4 +122,19 @@ router.delete("/giveaway/clear", async (req, res) => {
   }
 });
 
+router.get("/giveaway/winners", async (req, res) => {
+  try {
+    const winners = await db
+      .select()
+      .from(giveawaysTable)
+      .where(eq(giveawaysTable.status, "complete"))
+      .orderBy(desc(giveawaysTable.createdAt))
+      .limit(50);
+    return res.json({ winners });
+  } catch (err) {
+    req.log.error({ err }, "Failed to get winners");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 export default router;
