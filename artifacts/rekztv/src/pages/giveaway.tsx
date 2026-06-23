@@ -511,7 +511,7 @@ export default function GiveawayPage() {
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] backdrop-blur-sm p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {rolling ? "Winner Reveal" : showWinner && winner ? "Winner!" : "Slot Machine"}
+                {showWinner && winner ? "Winner!" : "Winner Reveal"}
               </h2>
               {rolling && <span className="text-xs text-primary animate-pulse">● Revealing</span>}
             </div>
