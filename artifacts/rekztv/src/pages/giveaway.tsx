@@ -146,16 +146,18 @@ function HorizontalSlot({
   const center = Math.floor(visible / 2);
   const avatarSize = Math.min(58, Math.floor(itemW * 0.65));
 
-  // Two-phase animation constants: constant cruise speed + fixed decel at end
-  const CRUISE_PX_PER_S = 2000;
-  const DECEL_MS = 1500;
-  const cruiseMs = Math.max(0, duration - DECEL_MS);
-  const cruisePx = CRUISE_PX_PER_S * (cruiseMs / 1000);
+  // Single smooth ease-out over the full duration.
+  // Initial speed is always INITIAL_PX_PER_S; longer durations = more distance, same feel.
+  // For ease-out-quart: velocity(0) = 4 * totalDist / duration → totalDist = v0 * dur / 4
+  const INITIAL_PX_PER_S = 2400; // px/s at the very start of the spin
+  const totalDist = itemW > 0
+    ? INITIAL_PX_PER_S * (duration / 1000) / 4
+    : 0;
 
-  // Build reel with enough copies to cover the full cruise distance
+  // Build reel with enough copies to cover the full distance
   const reelWidthPx = reel.length * itemW;
   const copies = itemW > 0 && reel.length > 0
-    ? Math.max(4, Math.ceil((cruisePx + center * itemW) / reelWidthPx) + 2)
+    ? Math.max(4, Math.ceil((totalDist + center * itemW) / reelWidthPx) + 1)
     : 4;
   const fullReel = Array.from({ length: copies }, () => reel).flat();
 
@@ -165,7 +167,7 @@ function HorizontalSlot({
     const winnerIdx = reel.findIndex((e) => e.username === pendingWinner.username);
     if (winnerIdx < 0) { onDone(); return; }
 
-    // Place winner in the last reel copy (always past the cruise endpoint)
+    // Place winner in the last copy so it lands near totalDist
     const winnerPos = (copies - 1) * reel.length + winnerIdx;
     const targetX = -(winnerPos - center) * itemW;
     const startTime = performance.now();
@@ -174,27 +176,18 @@ function HorizontalSlot({
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
-      let currentX: number;
-
-      if (elapsed < cruiseMs) {
-        // Phase 1: constant speed cruise
-        currentX = -(CRUISE_PX_PER_S * (elapsed / 1000));
-      } else {
-        // Phase 2: ease-out-quart deceleration into winner slot
-        const decelProgress = Math.min((elapsed - cruiseMs) / DECEL_MS, 1);
-        const eased = 1 - Math.pow(1 - decelProgress, 4);
-        const cruiseX = -cruisePx;
-        currentX = cruiseX + eased * (targetX - cruiseX);
-
-        if (decelProgress >= 1) {
-          if (innerRef.current) innerRef.current.style.transform = `translateX(${targetX}px)`;
-          onDone();
-          return;
-        }
-      }
+      const t = Math.min(elapsed / duration, 1);
+      // Ease-out-quart: starts fast, gradually decelerates to rest
+      const eased = 1 - Math.pow(1 - t, 4);
+      const currentX = eased * targetX;
 
       if (innerRef.current) innerRef.current.style.transform = `translateX(${currentX}px)`;
-      animRef.current = requestAnimationFrame(animate);
+
+      if (t < 1) {
+        animRef.current = requestAnimationFrame(animate);
+      } else {
+        onDone();
+      }
     };
 
     animRef.current = requestAnimationFrame(animate);
