@@ -24,7 +24,43 @@ let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const currentChatters = new Set<string>();
 let cachedBotToken: string | null = null;
 
-// (no longer needed — broadcasterUserId is set at startup from fetchChannelInfo)
+// App-level token via client_credentials — no user OAuth needed.
+// Kick may issue these for registered apps even without scope pre-approval.
+let cachedAppToken: string | null = null;
+let appTokenExpiresAt = 0;
+
+async function getAppToken(): Promise<string | null> {
+  if (cachedAppToken && Date.now() < appTokenExpiresAt) return cachedAppToken;
+  const clientId = process.env.KICK_CLIENT_ID;
+  const clientSecret = process.env.KICK_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+  try {
+    const res = await fetch("https://id.kick.com/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: clientId,
+        client_secret: clientSecret,
+        scope: "chat:write",
+      }),
+    });
+    const body = await res.text();
+    if (!res.ok) {
+      logger.warn({ status: res.status, body }, "App token: client_credentials request failed");
+      return null;
+    }
+    const data = JSON.parse(body) as { access_token?: string; expires_in?: number };
+    if (!data.access_token) return null;
+    cachedAppToken = data.access_token;
+    appTokenExpiresAt = Date.now() + ((data.expires_in ?? 3600) - 60) * 1000;
+    logger.info("App token: client_credentials token obtained");
+    return cachedAppToken;
+  } catch (err) {
+    logger.warn({ err }, "App token: fetch error");
+    return null;
+  }
+}
 
 async function getBotToken(): Promise<string | null> {
   if (cachedBotToken) return cachedBotToken;
@@ -117,26 +153,16 @@ async function fetchChannelInfo(): Promise<ChannelInfo> {
   throw new Error("Could not fetch channel info. Set KICK_CHATROOM_ID env var to bypass.");
 }
 
-async function sendChatMessage(message: string): Promise<void> {
-  const token = await getBotToken();
-  if (!token || !chatroomId) return;
-
-  // broadcasterUserId is rekztv's user ID — required by the v1 chat API
-  logger.info({ broadcasterUserId, chatroomId }, "sendChatMessage: resolved IDs");
-
+async function trySendViaToken(token: string, message: string, label: string): Promise<boolean> {
+  if (!chatroomId) return false;
   const attempts: Array<{ url: string; body: string }> = [];
 
-  // v1 public API requires broadcaster_user_id (the channel owner's Kick user ID)
   if (broadcasterUserId) {
     attempts.push({
       url: "https://api.kick.com/public/v1/chat",
       body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: message, type: "message" }),
     });
-  } else {
-    logger.warn("sendChatMessage: no broadcaster_user_id — skipping v1 attempt");
   }
-
-  // v2 fallback
   attempts.push({
     url: `https://kick.com/api/v2/messages/send/${chatroomId}`,
     body: JSON.stringify({ content: message, type: "message" }),
@@ -146,27 +172,41 @@ async function sendChatMessage(message: string): Promise<void> {
     try {
       const res = await fetch(attempt.url, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
         body: attempt.body,
       });
       if (res.ok) {
-        logger.info({ url: attempt.url }, "Chat message sent");
-        return;
+        logger.info({ url: attempt.url, tokenLabel: label }, "Chat message sent");
+        return true;
       }
       const body = await res.text();
-      logger.warn({ status: res.status, body, url: attempt.url }, "Chat message attempt failed");
-      if (res.status === 401) {
-        cachedBotToken = null;
-        logger.warn("Bot token expired — re-authorize at /api/auth/kick/bot");
-        return;
-      }
+      logger.warn({ status: res.status, body, url: attempt.url, tokenLabel: label }, "Chat attempt failed");
     } catch (err) {
-      logger.warn({ err, url: attempt.url }, "Error sending chat message");
+      logger.warn({ err, url: attempt.url, tokenLabel: label }, "Error sending chat message");
     }
+  }
+  return false;
+}
+
+async function sendChatMessage(message: string): Promise<void> {
+  if (!chatroomId) return;
+
+  // 1. Try app-level token (client_credentials — no user OAuth required)
+  const appToken = await getAppToken();
+  if (appToken) {
+    const ok = await trySendViaToken(appToken, message, "app(client_credentials)");
+    if (ok) return;
+  }
+
+  // 2. Fall back to user bot token (from OAuth or manual paste)
+  const botToken = await getBotToken();
+  if (!botToken) {
+    logger.warn("sendChatMessage: no bot token — authorize at /api/auth/kick/bot");
+    return;
+  }
+  const ok = await trySendViaToken(botToken, message, "bot(user_oauth)");
+  if (!ok) {
+    cachedBotToken = null; // force refresh next time
   }
 }
 
@@ -392,35 +432,58 @@ function connect(): void {
 }
 
 export async function sendTestMessage(): Promise<{ ok: boolean; message: string }> {
-  const token = await getBotToken();
-  if (!token) return { ok: false, message: "No bot token — authorize at /api/auth/kick/bot or paste a token in the admin panel" };
-  if (!chatroomId || !broadcasterUserId) return { ok: false, message: "Bot not fully initialized (chatroomId or broadcasterUserId missing)" };
+  if (!chatroomId || !broadcasterUserId) {
+    return { ok: false, message: `Bot not initialized — chatroomId=${chatroomId} broadcasterUserId=${broadcasterUserId}` };
+  }
 
   const testMsg = "rekzPoints Bot test — !pts is working!";
+  const log: string[] = [];
 
-  // Try v1
-  try {
-    const r1 = await fetch("https://api.kick.com/public/v1/chat", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" }),
-    });
-    if (r1.ok) return { ok: true, message: "Test message sent via v1 API" };
-    const b1 = await r1.text();
-    logger.warn({ status: r1.status, body: b1 }, "Test: v1 failed, trying v2");
+  async function probe(token: string, label: string): Promise<boolean> {
+    // v1
+    try {
+      const r = await fetch("https://api.kick.com/public/v1/chat", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ broadcaster_user_id: broadcasterUserId, content: testMsg, type: "message" }),
+      });
+      const b = await r.text();
+      log.push(`[${label}] v1: ${r.status} ${b}`);
+      if (r.ok) return true;
+    } catch (err) { log.push(`[${label}] v1: error ${String(err)}`); }
 
-    // Try v2
-    const r2 = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ content: testMsg, type: "message" }),
-    });
-    if (r2.ok) return { ok: true, message: "Test message sent via v2 API" };
-    const b2 = await r2.text();
-    return { ok: false, message: `v1: ${r1.status} ${b1} | v2: ${r2.status} ${b2}` };
-  } catch (err) {
-    return { ok: false, message: String(err) };
+    // v2
+    try {
+      const r = await fetch(`https://kick.com/api/v2/messages/send/${chatroomId}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ content: testMsg, type: "message" }),
+      });
+      const b = await r.text();
+      log.push(`[${label}] v2: ${r.status} ${b}`);
+      if (r.ok) return true;
+    } catch (err) { log.push(`[${label}] v2: error ${String(err)}`); }
+
+    return false;
   }
+
+  // 1. Try app-level token (client_credentials)
+  const appToken = await getAppToken();
+  if (appToken) {
+    if (await probe(appToken, "app")) return { ok: true, message: "Sent via app(client_credentials) token!" };
+  } else {
+    log.push("[app] client_credentials token: could not obtain (check KICK_CLIENT_ID/SECRET)");
+  }
+
+  // 2. Try user bot token
+  const botToken = await getBotToken();
+  if (botToken) {
+    if (await probe(botToken, "bot")) return { ok: true, message: "Sent via bot(user_oauth) token!" };
+  } else {
+    log.push("[bot] no user token — authorize at /api/auth/kick/bot or paste one");
+  }
+
+  return { ok: false, message: log.join(" | ") };
 }
 
 export async function startKickBot(): Promise<void> {
