@@ -4,9 +4,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { Gift, Shuffle, Trash2, Trophy, Users, Radio } from "lucide-react";
 
 const ADMIN_USERNAMES = ["rekztv", "azlo26"];
-const ITEM_H = 76;
-const VISIBLE = 5;
-const CENTER = Math.floor(VISIBLE / 2);
+const ITEM_W = 96;
+const VISIBLE = 7;
+const CENTER = Math.floor(VISIBLE / 2); // = 3
 const MIN_REEL = 15;
 
 interface GiveawayEntry {
@@ -103,14 +103,14 @@ function useGiveawaySounds() {
   return { playTick, playWin };
 }
 
-// ── Vertical sliding slot machine ─────────────────────────────────────────────
+// ── Horizontal sliding slot machine (X axis) ──────────────────────────────────
 function padReel(entries: GiveawayEntry[]): GiveawayEntry[] {
   if (entries.length === 0) return [];
   const count = Math.max(entries.length, MIN_REEL);
   return Array.from({ length: count }, (_, i) => entries[i % entries.length]);
 }
 
-function VerticalSlot({
+function HorizontalSlot({
   entries,
   pendingWinner,
   rolling,
@@ -124,14 +124,14 @@ function VerticalSlot({
   onDone: () => void;
 }) {
   const reel = padReel(entries);
-  // Triple reel so animation can scroll cleanly to winner in 2nd copy
-  const tripleReel = [...reel, ...reel, ...reel];
+  // 4× reel — winner lands in copy 3 so we always spin ≥ 2 full loops
+  const quadReel = [...reel, ...reel, ...reel, ...reel];
 
   const innerRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<number | null>(null);
   const lastTickItemRef = useRef(0);
 
-  const viewportH = VISIBLE * ITEM_H;
+  const viewportW = VISIBLE * ITEM_W;
 
   useEffect(() => {
     if (!rolling || !pendingWinner || reel.length === 0) return;
@@ -139,31 +139,29 @@ function VerticalSlot({
     const winnerIdx = reel.findIndex((e) => e.username === pendingWinner.username);
     if (winnerIdx < 0) { onDone(); return; }
 
-    // In 2nd copy: position = reel.length + winnerIdx
-    // translateY so that item at (reel.length + winnerIdx) sits at CENTER
-    const targetY = -((reel.length + winnerIdx) - CENTER) * ITEM_H;
-    const startY = 0;
+    // Place winner in copy 3 (index = reel.length * 2 + winnerIdx)
+    // translateX so that slot sits at CENTER position
+    const winnerPos = reel.length * 2 + winnerIdx;
+    const targetX = -(winnerPos - CENTER) * ITEM_W;
     const DURATION = 4200;
     const startTime = performance.now();
 
     lastTickItemRef.current = 0;
-
-    // Reset to top
-    if (innerRef.current) innerRef.current.style.transform = `translateY(${startY}px)`;
+    if (innerRef.current) innerRef.current.style.transform = `translateX(0px)`;
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / DURATION, 1);
-      // Ease-out quart: fast start, very gradual stop
+      // Ease-out quart: rockets then gradually brakes
       const eased = 1 - Math.pow(1 - progress, 4);
-      const currentY = startY + eased * (targetY - startY);
+      const currentX = eased * targetX; // targetX is negative → slides left
 
       if (innerRef.current) {
-        innerRef.current.style.transform = `translateY(${currentY}px)`;
+        innerRef.current.style.transform = `translateX(${currentX}px)`;
       }
 
-      // Tick sound each time we cross an item boundary
-      const itemsPassed = Math.floor(Math.abs(currentY - startY) / ITEM_H);
+      // Tick sound at each item boundary crossed
+      const itemsPassed = Math.floor(Math.abs(currentX) / ITEM_W);
       if (itemsPassed > lastTickItemRef.current) {
         lastTickItemRef.current = itemsPassed;
         onTick();
@@ -190,23 +188,26 @@ function VerticalSlot({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl mx-auto w-full" style={{ height: viewportH }}>
-      {/* Top fade */}
-      <div className="absolute inset-x-0 top-0 z-10 pointer-events-none"
-        style={{ height: ITEM_H * 1.5, background: "linear-gradient(to bottom, hsl(240,25%,6%), transparent)" }} />
-      {/* Bottom fade */}
-      <div className="absolute inset-x-0 bottom-0 z-10 pointer-events-none"
-        style={{ height: ITEM_H * 1.5, background: "linear-gradient(to top, hsl(240,25%,6%), transparent)" }} />
-      {/* Center highlight band */}
-      <div className="absolute inset-x-2 z-10 pointer-events-none rounded-xl border border-primary/40 bg-primary/5"
-        style={{ top: CENTER * ITEM_H, height: ITEM_H }} />
+    <div className="relative overflow-hidden rounded-xl mx-auto" style={{ width: viewportW, height: 112 }}>
+      {/* Left fade */}
+      <div className="absolute inset-y-0 left-0 z-10 pointer-events-none"
+        style={{ width: ITEM_W * 1.6, background: "linear-gradient(to right, hsl(240,25%,6%), transparent)" }} />
+      {/* Right fade */}
+      <div className="absolute inset-y-0 right-0 z-10 pointer-events-none"
+        style={{ width: ITEM_W * 1.6, background: "linear-gradient(to left, hsl(240,25%,6%), transparent)" }} />
+      {/* Center spotlight */}
+      <div className="absolute inset-y-1 z-10 pointer-events-none rounded-xl border border-primary/40 bg-primary/5"
+        style={{ left: CENTER * ITEM_W, width: ITEM_W }} />
 
-      {/* Sliding inner reel */}
-      <div ref={innerRef} className="absolute inset-x-0 top-0" style={{ willChange: "transform" }}>
-        {tripleReel.map((entry, i) => (
-          <div key={i} className="flex items-center gap-3 px-5" style={{ height: ITEM_H }}>
-            <Avatar username={entry.username} profilePic={entry.profilePic} size={46} />
-            <span className="font-semibold text-sm truncate text-foreground/90">{entry.username}</span>
+      {/* Scrolling inner reel — horizontal flex */}
+      <div ref={innerRef} className="absolute top-0 left-0 flex items-center" style={{ height: 112, willChange: "transform" }}>
+        {quadReel.map((entry, i) => (
+          <div key={i} className="flex flex-col items-center justify-center gap-1 shrink-0" style={{ width: ITEM_W }}>
+            <Avatar username={entry.username} profilePic={entry.profilePic} size={58} />
+            <span className="text-[10px] font-semibold truncate text-center text-foreground/70"
+              style={{ maxWidth: ITEM_W - 10 }}>
+              {entry.username}
+            </span>
           </div>
         ))}
       </div>
@@ -373,8 +374,8 @@ export default function GiveawayPage() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="rounded-full overflow-hidden shrink-0 border-2 border-primary/40">
-          <Avatar username={user!.username} profilePic={user!.profilePic} size={40} />
+        <div className="rounded-full flex items-center justify-center shrink-0 border-2 border-primary/40 bg-primary/10" style={{ width: 40, height: 40 }}>
+          <Gift className="w-5 h-5 text-primary" />
         </div>
         <div>
           <h1 className="text-xl font-bold leading-tight">Giveaway Bot</h1>
@@ -458,7 +459,7 @@ export default function GiveawayPage() {
               {rolling && <span className="text-xs text-primary animate-pulse">● Live</span>}
             </div>
 
-            <VerticalSlot
+            <HorizontalSlot
               entries={rolling ? animEntries : entries}
               pendingWinner={pendingWinnerRef.current}
               rolling={rolling}
