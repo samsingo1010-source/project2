@@ -30,6 +30,7 @@ export const tournamentMatchesTable = pgTable("tournament_matches", {
   player2Cost: real("player2_cost"),
   player2Win: real("player2_win"),
   player2Multi: real("player2_multi"),
+  slotName: text("slot_name"),
   completedAt: timestamp("completed_at"),
 });
 

@@ -311,6 +311,22 @@ router.post("/tournament/match/:id/result", async (req, res) => {
   }
 });
 
+// POST /api/tournament/match/:id/slot-name
+router.post("/tournament/match/:id/slot-name", async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
+  const matchId = Number(req.params["id"]);
+  const { slotName } = req.body as { slotName?: string };
+  try {
+    await db.update(tournamentMatchesTable)
+      .set({ slotName: slotName?.trim() || null })
+      .where(eq(tournamentMatchesTable.id, matchId));
+    return res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Failed to save slot name");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // POST /api/tournament/reset
 router.post("/tournament/reset", async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });

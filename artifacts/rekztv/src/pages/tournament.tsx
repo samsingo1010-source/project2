@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shuffle, Plus, Trash2, Trophy, Play, RotateCcw, ChevronRight, Swords } from "lucide-react";
+import { Shuffle, Plus, Trash2, Trophy, Play, RotateCcw, ChevronRight, Swords, Gamepad2, Pencil } from "lucide-react";
 import { proxyImage } from "@/lib/proxy-image";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -9,7 +9,7 @@ const ADMIN_USERNAMES = ["rekztv", "azlo26"];
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Tournament { id: number; bracketSize: number; status: string; createdAt: string }
 interface TournamentPlayer { id: number; tournamentId: number; username: string; profilePic: string | null; seed: number }
-interface TournamentMatch {
+interface TournamentMatch { slotName?: string | null;
   id: number; tournamentId: number; round: number; matchIndex: number;
   player1Username: string | null; player2Username: string | null; winnerUsername: string | null;
   player1Cost: number | null; player1Win: number | null; player1Multi: number | null;
@@ -135,13 +135,76 @@ function MatchResultForm({
   );
 }
 
+// ── Slot Name Label ───────────────────────────────────────────────────────────
+function SlotNameLabel({
+  match, isAdmin,
+}: {
+  match: TournamentMatch;
+  isAdmin: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(match.slotName ?? "");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setValue(match.slotName ?? "");
+  }, [match.slotName]);
+
+  async function save() {
+    setSaving(true);
+    await fetch(`/api/tournament/match/${match.id}/slot-name`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slotName: value }),
+    });
+    setSaving(false);
+    setEditing(false);
+  }
+
+  if (!isAdmin && !match.slotName) return null;
+
+  if (isAdmin && editing) {
+    return (
+      <div className="flex items-center gap-1 mb-2">
+        <input
+          autoFocus
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") setEditing(false); }}
+          placeholder="Slot name…"
+          className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-0.5 text-xs text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 min-w-0"
+        />
+        <button onClick={save} disabled={saving}
+          className="text-[10px] px-1.5 py-0.5 rounded bg-primary/20 text-primary font-medium disabled:opacity-40">
+          {saving ? "…" : "✓"}
+        </button>
+        <button onClick={() => setEditing(false)} className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-muted-foreground">✕</button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      onClick={isAdmin ? () => setEditing(true) : undefined}
+      className={`flex items-center gap-1 mb-2 w-full text-left group ${isAdmin ? "cursor-pointer" : "cursor-default"}`}
+    >
+      <Gamepad2 className="w-3 h-3 text-muted-foreground/40 shrink-0" />
+      <span className="text-[11px] text-muted-foreground/60 truncate italic">
+        {match.slotName || <span className="opacity-40">add slot…</span>}
+      </span>
+      {isAdmin && <Pencil className="w-2.5 h-2.5 text-muted-foreground/30 opacity-0 group-hover:opacity-100 ml-auto shrink-0 transition-opacity" />}
+    </button>
+  );
+}
+
 // ── Match Card ────────────────────────────────────────────────────────────────
 function MatchCard({
-  match, players, isActive, onSubmit, busy,
+  match, players, isActive, isAdmin, onSubmit, busy,
 }: {
   match: TournamentMatch;
   players: TournamentPlayer[];
   isActive: boolean;
+  isAdmin: boolean;
   onSubmit: (matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) => void;
   busy: boolean;
 }) {
@@ -156,6 +219,7 @@ function MatchCard({
       isActive && !done ? "border-primary/40 bg-primary/5 shadow-lg shadow-primary/10" :
       done ? "border-white/8 bg-white/[0.02]" : "border-white/5 bg-white/[0.015] opacity-60"
     }`}>
+      <SlotNameLabel match={match} isAdmin={isAdmin} />
       {/* Completed */}
       {done ? (
         <div className="space-y-1.5">
@@ -199,11 +263,12 @@ function MatchCard({
 
 // ── Bracket View ──────────────────────────────────────────────────────────────
 function BracketView({
-  tournament, players, matches, onSubmit, busy,
+  tournament, players, matches, isAdmin, onSubmit, busy,
 }: {
   tournament: Tournament;
   players: TournamentPlayer[];
   matches: TournamentMatch[];
+  isAdmin: boolean;
   onSubmit: (matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) => void;
   busy: boolean;
 }) {
@@ -233,7 +298,7 @@ function BracketView({
                 const isActive = !!match.player1Username && !!match.player2Username && !match.winnerUsername;
                 return (
                   <div key={match.id} className="flex items-center gap-1">
-                    <MatchCard match={match} players={players} isActive={isActive} onSubmit={onSubmit} busy={busy} />
+                    <MatchCard match={match} players={players} isActive={isActive} isAdmin={isAdmin} onSubmit={onSubmit} busy={busy} />
                     {roundIdx < rounds.length - 1 && (
                       <ChevronRight className="w-4 h-4 text-white/20 shrink-0" />
                     )}
@@ -517,6 +582,7 @@ export default function Tournament() {
             </div>
             <BracketView
               tournament={tournament!} players={players} matches={matches}
+              isAdmin={isAdmin}
               onSubmit={isAdmin ? submitResult : async () => {}}
               busy={busy}
             />
