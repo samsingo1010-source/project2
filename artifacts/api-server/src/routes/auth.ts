@@ -144,8 +144,9 @@ router.get("/auth/kick/callback", async (req, res) => {
       req.log.warn({ err }, "Failed to upsert user on login");
     }
 
-    // Save broadcaster token so the bot can send messages as rekztv in his own channel
-    if (kickUsername.toLowerCase() === "rekztv") {
+    // Save token for any admin (rekztv/azlo26) so the bot can send chat messages
+    const ADMIN_USERNAMES = ["rekztv", "azlo26"];
+    if (ADMIN_USERNAMES.includes(kickUsername.toLowerCase())) {
       try {
         await db
           .insert(settingsTable)
