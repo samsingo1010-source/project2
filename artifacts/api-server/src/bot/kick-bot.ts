@@ -27,6 +27,21 @@ export function setActiveGiveaway(g: { id: number; keyword: string } | null): vo
   activeGiveaway = g;
 }
 
+// ── Rolling chat message buffer (last 500 messages) ───────────────────────────
+interface ChatRecord {
+  username: string;
+  content: string;
+  timestamp: number; // ms since epoch
+}
+const MAX_BUFFER = 500;
+const chatBuffer: ChatRecord[] = [];
+
+export function getWinnerMessages(username: string, since: number): ChatRecord[] {
+  return chatBuffer.filter(
+    (m) => m.username.toLowerCase() === username.toLowerCase() && m.timestamp > since,
+  );
+}
+
 interface ChannelInfo {
   chatroomId: number;
   channelId: number | null;       // data.id — used for channel.{channelId} Pusher sub
@@ -273,6 +288,10 @@ function connect(): void {
       const profilePic = data.sender.profile_pic ?? null;
 
       currentChatters.add(username);
+
+      // Push into rolling buffer
+      chatBuffer.push({ username, content, timestamp: Date.now() });
+      if (chatBuffer.length > MAX_BUFFER) chatBuffer.shift();
 
       if (activeGiveaway && content.toLowerCase() === activeGiveaway.keyword) {
         const giveawayId = activeGiveaway.id;

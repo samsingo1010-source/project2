@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { giveawaysTable, giveawayEntriesTable } from "@workspace/db/schema";
 import { eq, or, desc, isNull, isNotNull } from "drizzle-orm";
-import { setActiveGiveaway } from "../bot/kick-bot";
+import { setActiveGiveaway, getWinnerMessages } from "../bot/kick-bot";
 
 const router = Router();
 
@@ -152,6 +152,16 @@ router.get("/giveaway/winners", async (req, res) => {
     req.log.error({ err }, "Failed to get winners");
     return res.status(500).json({ error: "Internal server error" });
   }
+});
+
+// GET /api/giveaway/winner-chat — messages from a specific user since a timestamp
+router.get("/giveaway/winner-chat", (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: "Forbidden" });
+  const username = typeof req.query["username"] === "string" ? req.query["username"] : "";
+  const since = Number(req.query["since"] ?? 0);
+  if (!username) return res.status(400).json({ error: "username required" });
+  const messages = getWinnerMessages(username, since);
+  return res.json({ messages });
 });
 
 export default router;

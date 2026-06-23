@@ -118,12 +118,14 @@ function HorizontalSlot({
   rolling,
   onTick,
   onDone,
+  duration,
 }: {
   entries: GiveawayEntry[];
   pendingWinner: GiveawayEntry | null;
   rolling: boolean;
   onTick: () => void;
   onDone: () => void;
+  duration: number;
 }) {
   const reel = padReel(entries);
   // 4× reel — winner lands in copy 3 so we always spin ≥ 2 full loops
@@ -145,7 +147,7 @@ function HorizontalSlot({
     // translateX so that slot sits at CENTER position
     const winnerPos = reel.length * 2 + winnerIdx;
     const targetX = -(winnerPos - CENTER) * ITEM_W;
-    const DURATION = 4200;
+    const DURATION = duration;
     const startTime = performance.now();
 
     lastTickItemRef.current = 0;
@@ -238,6 +240,10 @@ export default function GiveawayPage() {
   const [winners, setWinners] = useState<Winner[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [spinDuration, setSpinDuration] = useState(4200);
+  // Winner chat feed
+  const [winnerMessages, setWinnerMessages] = useState<{ content: string; timestamp: number }[]>([]);
+  const winnerRevealTimeRef = useRef<number>(0);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchCurrent = useCallback(async () => {
@@ -274,6 +280,24 @@ export default function GiveawayPage() {
     return () => clearInterval(id);
   }, [giveaway?.status, rolling]);
 
+  // Poll winner chat messages while a winner is shown
+  useEffect(() => {
+    if (!showWinner || !winner) return;
+    const since = winnerRevealTimeRef.current;
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/giveaway/winner-chat?username=${encodeURIComponent(winner.username)}&since=${since}`);
+        if (res.ok) {
+          const data = (await res.json()) as { messages: { content: string; timestamp: number }[] };
+          setWinnerMessages(data.messages);
+        }
+      } catch { /* silent */ }
+    };
+    poll();
+    const id = setInterval(poll, 2000);
+    return () => clearInterval(id);
+  }, [showWinner, winner]);
+
   const applyKeyword = useCallback(async (kw: string) => {
     if (!kw.trim() || kw.trim().toLowerCase() === savedKeyword) return;
     setBusy(true);
@@ -302,6 +326,7 @@ export default function GiveawayPage() {
     if (entries.length === 0 || !giveaway) { setError("No entries"); return; }
     setError(null);
     setWinner(null); setShowWinner(false); setAnimDone(false);
+    setWinnerMessages([]);
     setBusy(true);
 
     try {
@@ -330,6 +355,8 @@ export default function GiveawayPage() {
       if (!w) { setBusy(false); return null; }
       // Reveal winner after a short pause
       setTimeout(async () => {
+        winnerRevealTimeRef.current = Date.now();
+        setWinnerMessages([]);
         setWinner(w);
         await new Promise((r) => setTimeout(r, 200));
         setShowWinner(true);
@@ -448,6 +475,24 @@ export default function GiveawayPage() {
               <Trash2 className="w-3.5 h-3.5" /> Clear All
             </motion.button>
           </div>
+
+          {/* Spin duration */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <label>Spin Duration</label>
+              <span className="font-mono font-semibold text-foreground">{(spinDuration / 1000).toFixed(1)}s</span>
+            </div>
+            <input
+              type="range"
+              min={1000} max={10000} step={500}
+              value={spinDuration}
+              onChange={(e) => setSpinDuration(Number(e.target.value))}
+              className="w-full accent-primary"
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground/40">
+              <span>1s</span><span>10s</span>
+            </div>
+          </div>
         </div>
 
         {/* ── MIDDLE: Slot machine + Winners log ── */}
@@ -466,6 +511,7 @@ export default function GiveawayPage() {
               rolling={rolling}
               onTick={playTick}
               onDone={handleAnimDone}
+              duration={spinDuration}
             />
 
             <AnimatePresence>
@@ -514,43 +560,68 @@ export default function GiveawayPage() {
           </div>
         </div>
 
-        {/* ── RIGHT: Chat entry feed ── */}
-        <div className="rounded-2xl border border-white/8 bg-white/[0.03] backdrop-blur-sm p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Chat Entries</h2>
-            {isActive && (
-              <span className="flex items-center gap-1 text-[10px] font-semibold text-green-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" /> LIVE
+        {/* ── RIGHT: Winner chat feed (post-win) OR entry feed ── */}
+        {showWinner && winner ? (
+          <div className="rounded-2xl border border-yellow-400/20 bg-yellow-500/[0.04] backdrop-blur-sm p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-yellow-400/70">
+                {winner.username}'s Chat
+              </h2>
+              <span className="flex items-center gap-1 text-[10px] font-semibold text-yellow-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse" /> LIVE
               </span>
+            </div>
+            {winnerMessages.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-sm text-muted-foreground/50">Waiting for messages…</p>
+              </div>
+            ) : (
+              <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1 flex flex-col-reverse">
+                <AnimatePresence initial={false}>
+                  {[...winnerMessages].reverse().map((msg, i) => (
+                    <motion.div key={i}
+                      initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
+                      className="flex items-start gap-2.5 rounded-lg bg-yellow-500/10 border border-yellow-400/15 px-3 py-2">
+                      <Avatar username={winner.username} profilePic={winner.profilePic} size={24} />
+                      <span className="text-sm text-foreground/90 break-words min-w-0">{msg.content}</span>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
             )}
           </div>
-
-          {activeEntries.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-sm text-muted-foreground/50">
-                {savedKeyword ? `Waiting for "${savedKeyword}" in chat…` : "Set a keyword to start"}
-              </p>
+        ) : (
+          <div className="rounded-2xl border border-white/8 bg-white/[0.03] backdrop-blur-sm p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Chat Entries</h2>
+              {isActive && (
+                <span className="flex items-center gap-1 text-[10px] font-semibold text-green-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" /> LIVE
+                </span>
+              )}
             </div>
-          ) : (
-            <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1 flex flex-col-reverse">
-              <AnimatePresence initial={false}>
-                {[...activeEntries].reverse().map((entry) => (
-                  <motion.div key={entry.id}
-                    initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
-                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 transition-colors ${
-                      winner?.username === entry.username
-                        ? "bg-yellow-500/15 border border-yellow-400/25"
-                        : "bg-white/3 hover:bg-white/6"
-                    }`}>
-                    <Avatar username={entry.username} profilePic={entry.profilePic} size={28} />
-                    <span className="flex-1 text-sm font-medium truncate">{entry.username}</span>
-                    {winner?.username === entry.username && <Trophy className="w-3.5 h-3.5 text-yellow-400 shrink-0" />}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          )}
-        </div>
+            {activeEntries.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-sm text-muted-foreground/50">
+                  {savedKeyword ? `Waiting for "${savedKeyword}" in chat…` : "Set a keyword to start"}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1 flex flex-col-reverse">
+                <AnimatePresence initial={false}>
+                  {[...activeEntries].reverse().map((entry) => (
+                    <motion.div key={entry.id}
+                      initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 bg-white/3 hover:bg-white/6 transition-colors">
+                      <Avatar username={entry.username} profilePic={entry.profilePic} size={28} />
+                      <span className="flex-1 text-sm font-medium truncate">{entry.username}</span>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+        )}
 
       </div>
     </div>
