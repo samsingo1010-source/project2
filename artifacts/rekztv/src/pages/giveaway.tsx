@@ -123,8 +123,6 @@ function HorizontalSlot({
   duration: number;
 }) {
   const reel = padReel(entries);
-  const quadReel = [...reel, ...reel, ...reel, ...reel];
-
   const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<number | null>(null);
@@ -148,13 +146,27 @@ function HorizontalSlot({
   const center = Math.floor(visible / 2);
   const avatarSize = Math.min(58, Math.floor(itemW * 0.65));
 
+  // Two-phase animation constants: constant cruise speed + fixed decel at end
+  const CRUISE_PX_PER_S = 2000;
+  const DECEL_MS = 1500;
+  const cruiseMs = Math.max(0, duration - DECEL_MS);
+  const cruisePx = CRUISE_PX_PER_S * (cruiseMs / 1000);
+
+  // Build reel with enough copies to cover the full cruise distance
+  const reelWidthPx = reel.length * itemW;
+  const copies = itemW > 0 && reel.length > 0
+    ? Math.max(4, Math.ceil((cruisePx + center * itemW) / reelWidthPx) + 2)
+    : 4;
+  const fullReel = Array.from({ length: copies }, () => reel).flat();
+
   useEffect(() => {
     if (!rolling || !pendingWinner || reel.length === 0 || itemW === 0) return;
 
     const winnerIdx = reel.findIndex((e) => e.username === pendingWinner.username);
     if (winnerIdx < 0) { onDone(); return; }
 
-    const winnerPos = reel.length * 2 + winnerIdx;
+    // Place winner in the last reel copy (always past the cruise endpoint)
+    const winnerPos = (copies - 1) * reel.length + winnerIdx;
     const targetX = -(winnerPos - center) * itemW;
     const startTime = performance.now();
 
@@ -162,17 +174,27 @@ function HorizontalSlot({
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      const currentX = eased * targetX;
+      let currentX: number;
+
+      if (elapsed < cruiseMs) {
+        // Phase 1: constant speed cruise
+        currentX = -(CRUISE_PX_PER_S * (elapsed / 1000));
+      } else {
+        // Phase 2: ease-out-quart deceleration into winner slot
+        const decelProgress = Math.min((elapsed - cruiseMs) / DECEL_MS, 1);
+        const eased = 1 - Math.pow(1 - decelProgress, 4);
+        const cruiseX = -cruisePx;
+        currentX = cruiseX + eased * (targetX - cruiseX);
+
+        if (decelProgress >= 1) {
+          if (innerRef.current) innerRef.current.style.transform = `translateX(${targetX}px)`;
+          onDone();
+          return;
+        }
+      }
 
       if (innerRef.current) innerRef.current.style.transform = `translateX(${currentX}px)`;
-
-      if (progress < 1) {
-        animRef.current = requestAnimationFrame(animate);
-      } else {
-        onDone();
-      }
+      animRef.current = requestAnimationFrame(animate);
     };
 
     animRef.current = requestAnimationFrame(animate);
@@ -199,7 +221,7 @@ function HorizontalSlot({
             style={{ left: center * itemW, width: itemW }} />
 
           <div ref={innerRef} className="absolute top-0 left-0 flex items-center" style={{ height: 108, willChange: "transform" }}>
-            {quadReel.map((entry, i) => (
+            {fullReel.map((entry, i) => (
               <div key={i} className="flex flex-col items-center justify-center gap-1 shrink-0" style={{ width: itemW }}>
                 <Avatar username={entry.username} profilePic={entry.profilePic} size={avatarSize} />
                 <span className="text-[10px] font-semibold truncate text-center text-foreground/70"
