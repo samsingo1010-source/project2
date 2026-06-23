@@ -475,7 +475,7 @@ export default function GiveawayPage() {
               className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/80 disabled:opacity-40 py-2.5 text-sm font-semibold transition-colors"
             >
               <Shuffle className="w-4 h-4" />
-              {rolling ? "Rolling…" : "Roll Winner"}
+              {rolling ? "Revealing Winner…" : "Roll Winner"}
             </motion.button>
 
             <motion.button
@@ -511,9 +511,9 @@ export default function GiveawayPage() {
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] backdrop-blur-sm p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {rolling ? "Rolling…" : showWinner && winner ? "Winner!" : "Slot Machine"}
+                {rolling ? "Winner Reveal" : showWinner && winner ? "Winner!" : "Slot Machine"}
               </h2>
-              {rolling && <span className="text-xs text-primary animate-pulse">● Live</span>}
+              {rolling && <span className="text-xs text-primary animate-pulse">● Revealing</span>}
             </div>
 
             <HorizontalSlot
