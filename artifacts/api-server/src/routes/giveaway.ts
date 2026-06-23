@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { giveawaysTable, giveawayEntriesTable } from "@workspace/db/schema";
-import { eq, or, desc, isNull, isNotNull } from "drizzle-orm";
+import { giveawaysTable, giveawayEntriesTable, usersTable } from "@workspace/db/schema";
+import { eq, or, desc, isNull, isNotNull, sql } from "drizzle-orm";
 import { setActiveGiveaway, getWinnerMessages } from "../bot/kick-bot";
 
 const router = Router();
@@ -29,8 +29,16 @@ router.get("/giveaway/current", async (req, res) => {
     const giveaway = await getCurrentGiveaway();
     if (!giveaway) return res.json({ giveaway: null, entries: [] });
     const entries = await db
-      .select()
+      .select({
+        id: giveawayEntriesTable.id,
+        giveawayId: giveawayEntriesTable.giveawayId,
+        username: giveawayEntriesTable.username,
+        profilePic: sql<string | null>`coalesce(${giveawayEntriesTable.profilePic}, ${usersTable.profilePic})`,
+        enteredAt: giveawayEntriesTable.enteredAt,
+        wonAt: giveawayEntriesTable.wonAt,
+      })
       .from(giveawayEntriesTable)
+      .leftJoin(usersTable, sql`lower(${usersTable.kickUsername}) = lower(${giveawayEntriesTable.username})`)
       .where(eq(giveawayEntriesTable.giveawayId, giveaway.id))
       .orderBy(giveawayEntriesTable.enteredAt);
     // Return all entries; client distinguishes won vs active via wonAt
@@ -138,12 +146,13 @@ router.get("/giveaway/winners", async (req, res) => {
       .select({
         id: giveawayEntriesTable.id,
         username: giveawayEntriesTable.username,
-        profilePic: giveawayEntriesTable.profilePic,
+        profilePic: sql<string | null>`coalesce(${giveawayEntriesTable.profilePic}, ${usersTable.profilePic})`,
         wonAt: giveawayEntriesTable.wonAt,
         keyword: giveawaysTable.keyword,
       })
       .from(giveawayEntriesTable)
       .innerJoin(giveawaysTable, eq(giveawayEntriesTable.giveawayId, giveawaysTable.id))
+      .leftJoin(usersTable, sql`lower(${usersTable.kickUsername}) = lower(${giveawayEntriesTable.username})`)
       .where(isNotNull(giveawayEntriesTable.wonAt))
       .orderBy(desc(giveawayEntriesTable.wonAt))
       .limit(50);

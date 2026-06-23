@@ -27,6 +27,26 @@ export function setActiveGiveaway(g: { id: number; keyword: string } | null): vo
   activeGiveaway = g;
 }
 
+// ── Profile pic cache (username → URL) ───────────────────────────────────────
+const profilePicCache = new Map<string, string | null>();
+
+async function fetchProfilePic(username: string): Promise<string | null> {
+  if (profilePicCache.has(username)) return profilePicCache.get(username)!;
+  try {
+    const res = await fetch(`https://kick.com/api/v2/channels/${encodeURIComponent(username)}`, {
+      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json", Referer: "https://kick.com/", Origin: "https://kick.com" },
+    });
+    if (!res.ok) { profilePicCache.set(username, null); return null; }
+    const json = await res.json() as { user?: { profile_pic?: string } };
+    const pic = json?.user?.profile_pic ?? null;
+    profilePicCache.set(username, pic);
+    return pic;
+  } catch {
+    profilePicCache.set(username, null);
+    return null;
+  }
+}
+
 // ── Rolling chat message buffer (last 500 messages) ───────────────────────────
 interface ChatRecord {
   username: string;
@@ -318,7 +338,24 @@ function connect(): void {
             )
             .limit(1);
           if (!active) {
-            await db.insert(giveawayEntriesTable).values({ giveawayId, username, profilePic });
+            await db.insert(giveawayEntriesTable).values({ giveawayId, username, profilePic: null });
+            // Fetch profile pic in background and back-fill the row
+            fetchProfilePic(username).then((pic) => {
+              if (!pic) return;
+              db.update(giveawayEntriesTable)
+                .set({ profilePic: pic })
+                .where(and(eq(giveawayEntriesTable.giveawayId, giveawayId), eq(giveawayEntriesTable.username, username)))
+                .catch(() => {});
+            }).catch(() => {});
+          } else if (!active.profilePic) {
+            // Already entered but pic was never saved — try to back-fill
+            fetchProfilePic(username).then((pic) => {
+              if (!pic) return;
+              db.update(giveawayEntriesTable)
+                .set({ profilePic: pic })
+                .where(and(eq(giveawayEntriesTable.giveawayId, giveawayId), eq(giveawayEntriesTable.username, username)))
+                .catch(() => {});
+            }).catch(() => {});
           }
         })().catch((err) => logger.warn({ err }, "Failed to record giveaway entry"));
       }
