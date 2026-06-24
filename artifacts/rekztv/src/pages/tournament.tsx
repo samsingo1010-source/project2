@@ -293,6 +293,7 @@ function BracketView({ tournament, players, matches, isAdmin, onSubmit, busy }: 
   return (
     <div>
       <div className="overflow-x-auto pb-2">
+        <div className="w-fit mx-auto">
         {/* Round labels */}
         <div className="flex mb-3">
           {rounds.map((_, roundIdx) => (
@@ -336,6 +337,7 @@ function BracketView({ tournament, players, matches, isAdmin, onSubmit, busy }: 
             );
           })}
         </div>
+        </div>{/* end w-fit mx-auto */}
       </div>
 
       {/* Result form panel — outside the bracket, always below */}
