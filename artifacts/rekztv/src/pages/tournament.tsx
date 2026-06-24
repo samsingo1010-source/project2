@@ -479,6 +479,7 @@ export default function Tournament() {
     if (!confirm("Reset the tournament? This cannot be undone.")) return;
     await api("reset");
   }
+  async function createNew() { await api("reset"); }
 
   async function submitResult(matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) {
     setBusy(true); setError(null);
@@ -660,7 +661,7 @@ export default function Tournament() {
             <WinnerCard
               players={players} matches={matches}
               bracketSize={tournament!.bracketSize}
-              onCreateNew={resetTournament} busy={busy}
+              onCreateNew={createNew} busy={busy}
             />
             {/* Full bracket recap */}
             <div>
