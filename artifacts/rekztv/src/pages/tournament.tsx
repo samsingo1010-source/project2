@@ -262,13 +262,26 @@ function BracketMatchCard({ match, players, isActive, isSelected, isAdmin, onCli
 }
 
 // ── Bracket Connectors ────────────────────────────────────────────────────────
+// Each connector item spans 2 previous-round match slots.
+// The arms must land at the CENTER of each of those slots (1/4 and 3/4 of the item height).
+// Structure: top-half = [spacer(1/2) + border-t arm(1/2)], bottom-half = [border-b arm(1/2) + spacer(1/2)]
+// This places the top arm at 1/4 and bottom arm at 3/4 of the item height. ✓
 function RoundConnectors({ count }: { count: number }) {
+  const c = "rgba(255,255,255,0.1)";
   return (
     <div className="flex flex-col shrink-0 self-stretch" style={{ width: 24 }}>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex-1 flex flex-col">
-          <div className="flex-1 border-t border-r" style={{ borderColor: "rgba(255,255,255,0.1)" }} />
-          <div className="flex-1 border-b border-r" style={{ borderColor: "rgba(255,255,255,0.1)" }} />
+          {/* Top half — arm at midpoint of top half = 1/4 of item */}
+          <div className="flex-1 flex flex-col">
+            <div className="flex-1" />
+            <div className="flex-1 border-t border-r" style={{ borderColor: c }} />
+          </div>
+          {/* Bottom half — arm at midpoint of bottom half = 3/4 of item */}
+          <div className="flex-1 flex flex-col">
+            <div className="flex-1 border-b border-r" style={{ borderColor: c }} />
+            <div className="flex-1" />
+          </div>
         </div>
       ))}
     </div>
@@ -318,7 +331,8 @@ function BracketView({ tournament, players, matches, isAdmin, onSubmit, busy }: 
         {/* Bracket rows — each round column has EQUAL height slots, no justify-around on content */}
         <div className="flex" style={{ alignItems: "stretch" }}>
           {rounds.map((roundMatches, roundIdx) => {
-            const slotCount = tournament.bracketSize / Math.pow(2, roundIdx);
+            // slotCount = matches in this round (bracketSize / 2^(roundIdx+1))
+            const slotCount = tournament.bracketSize / Math.pow(2, roundIdx + 1);
             return (
               <div key={roundIdx} className="flex" style={{ alignItems: "stretch" }}>
                 {/* Round column: each match in a flex-1 slot to keep heights equal */}
