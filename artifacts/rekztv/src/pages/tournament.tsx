@@ -123,6 +123,7 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy }: {
               className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
             <input type="number" min="0" step="0.01" value={p1Win} onChange={(e) => setP1Win(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
+            <PlayerSlotName matchId={match.id} player={1} slotName={match.player1SlotName} isAdmin={isAdmin} />
           </div>
           {p1Multi !== null && (
             <div className={`mt-1.5 text-center text-sm font-bold ${p1Leads && ready ? "text-primary" : "text-muted-foreground"}`}>{p1Multi.toFixed(2)}x</div>
@@ -140,6 +141,7 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy }: {
               className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
             <input type="number" min="0" step="0.01" value={p2Win} onChange={(e) => setP2Win(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
+            <PlayerSlotName matchId={match.id} player={2} slotName={match.player2SlotName} isAdmin={isAdmin} />
           </div>
           {p2Multi !== null && (
             <div className={`mt-1.5 text-center text-sm font-bold ${!p1Leads && ready ? "text-primary" : "text-muted-foreground"}`}>{p2Multi.toFixed(2)}x</div>
@@ -195,7 +197,7 @@ function BracketMatchCard({ match, players, isActive, isAdmin, onSubmit, busy }:
             )}
             {isWinner && done && <Trophy className="w-2.5 h-2.5 text-primary shrink-0" />}
           </div>
-          {username && (slotName || isAdmin) && (
+          {username && !isActive && (slotName || isAdmin) && (
             <PlayerSlotName matchId={match.id} player={player} slotName={slotName} isAdmin={isAdmin} />
           )}
         </div>
@@ -257,7 +259,7 @@ function BracketView({ tournament, players, matches, isAdmin, onSubmit, busy }: 
     return `Round ${idx + 1}`;
   };
 
-  const CARD_W = 220;
+  const CARD_W = 280;
   const CONN_W = 24;
 
   return (
