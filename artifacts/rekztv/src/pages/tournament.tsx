@@ -130,10 +130,16 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy, onClose }: {
               {p1Leads && ready && <Trophy className="w-3 h-3 text-primary ml-auto shrink-0" />}
             </div>
             <div className="space-y-1.5">
-              <input type="number" min="0.01" step="0.01" value={p1Cost} onChange={(e) => setP1Cost(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
-              <input type="number" min="0" step="0.01" value={p1Win} onChange={(e) => setP1Win(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/50 pointer-events-none select-none">$</span>
+                <input type="number" min="0.01" step="0.01" value={p1Cost} onChange={(e) => setP1Cost(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-lg pl-5 pr-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost" />
+              </div>
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/50 pointer-events-none select-none">$</span>
+                <input type="number" min="0" step="0.01" value={p1Win} onChange={(e) => setP1Win(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-lg pl-5 pr-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win" />
+              </div>
               <PlayerSlotName matchId={match.id} player={1} slotName={match.player1SlotName} isAdmin={isAdmin} />
             </div>
             {p1Multi !== null && (
@@ -149,10 +155,16 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy, onClose }: {
               {!p1Leads && ready && <Trophy className="w-3 h-3 text-primary ml-auto shrink-0" />}
             </div>
             <div className="space-y-1.5">
-              <input type="number" min="0.01" step="0.01" value={p2Cost} onChange={(e) => setP2Cost(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
-              <input type="number" min="0" step="0.01" value={p2Win} onChange={(e) => setP2Win(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/50 pointer-events-none select-none">$</span>
+                <input type="number" min="0.01" step="0.01" value={p2Cost} onChange={(e) => setP2Cost(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-lg pl-5 pr-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost" />
+              </div>
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/50 pointer-events-none select-none">$</span>
+                <input type="number" min="0" step="0.01" value={p2Win} onChange={(e) => setP2Win(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-lg pl-5 pr-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win" />
+              </div>
               <PlayerSlotName matchId={match.id} player={2} slotName={match.player2SlotName} isAdmin={isAdmin} />
             </div>
             {p2Multi !== null && (
