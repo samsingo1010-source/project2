@@ -118,8 +118,7 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy }: {
             <span className="text-[11px] font-semibold truncate text-foreground">{match.player1Username}</span>
             {p1Leads && ready && <Trophy className="w-2.5 h-2.5 text-primary ml-auto shrink-0" />}
           </div>
-          <PlayerSlotName matchId={match.id} player={1} slotName={match.player1SlotName} isAdmin={isAdmin} />
-          <div className="space-y-1 mt-1.5">
+          <div className="space-y-1">
             <input type="number" min="0.01" step="0.01" value={p1Cost} onChange={(e) => setP1Cost(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
             <input type="number" min="0" step="0.01" value={p1Win} onChange={(e) => setP1Win(e.target.value)}
@@ -136,8 +135,7 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy }: {
             <span className="text-[11px] font-semibold truncate text-foreground">{match.player2Username}</span>
             {!p1Leads && ready && <Trophy className="w-2.5 h-2.5 text-primary ml-auto shrink-0" />}
           </div>
-          <PlayerSlotName matchId={match.id} player={2} slotName={match.player2SlotName} isAdmin={isAdmin} />
-          <div className="space-y-1 mt-1.5">
+          <div className="space-y-1">
             <input type="number" min="0.01" step="0.01" value={p2Cost} onChange={(e) => setP2Cost(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
             <input type="number" min="0" step="0.01" value={p2Win} onChange={(e) => setP2Win(e.target.value)}
