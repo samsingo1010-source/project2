@@ -21,7 +21,7 @@ async function getCurrentTournament() {
   const [tournament] = await db
     .select()
     .from(tournamentsTable)
-    .where(sql`${tournamentsTable.status} IN ('setup', 'active')`)
+    .where(sql`${tournamentsTable.status} IN ('setup', 'active', 'completed')`)
     .orderBy(tournamentsTable.createdAt)
     .limit(1);
   return tournament ?? null;

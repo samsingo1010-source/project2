@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shuffle, Plus, Trash2, Trophy, Play, RotateCcw, Swords, Gamepad2, Pencil, X } from "lucide-react";
+import { Shuffle, Plus, Trash2, Trophy, Play, RotateCcw, Swords, Gamepad2, Pencil, ChevronDown } from "lucide-react";
 import { proxyImage } from "@/lib/proxy-image";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -58,7 +58,7 @@ function PlayerSlotName({ matchId, player, slotName, isAdmin }: {
 
   if (isAdmin && editing) {
     return (
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 mt-1">
         <input autoFocus value={value} onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") setEditing(false); }}
           placeholder="Slot name…"
@@ -71,7 +71,7 @@ function PlayerSlotName({ matchId, player, slotName, isAdmin }: {
 
   return (
     <button onClick={isAdmin ? () => setEditing(true) : undefined}
-      className={`flex items-center gap-1 w-full text-left group ${isAdmin ? "cursor-pointer" : "cursor-default"}`}>
+      className={`flex items-center gap-1 mt-1 w-full text-left group ${isAdmin ? "cursor-pointer" : "cursor-default"}`}>
       <Gamepad2 className="w-2.5 h-2.5 text-muted-foreground/30 shrink-0" />
       <span className="text-[11px] text-muted-foreground/40 truncate italic leading-none">
         {slotName || <span className="opacity-40">add slot…</span>}
@@ -81,11 +81,11 @@ function PlayerSlotName({ matchId, player, slotName, isAdmin }: {
   );
 }
 
-// ── Match Result Form ─────────────────────────────────────────────────────────
-function MatchResultForm({ match, players, isAdmin, onSubmit, busy }: {
+// ── Match Result Form (standalone panel) ──────────────────────────────────────
+function MatchResultForm({ match, players, isAdmin, onSubmit, busy, onClose }: {
   match: TournamentMatch; players: TournamentPlayer[]; isAdmin: boolean;
   onSubmit: (matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) => void;
-  busy: boolean;
+  busy: boolean; onClose: () => void;
 }) {
   const [p1Cost, setP1Cost] = useState("");
   const [p1Win, setP1Win] = useState("");
@@ -96,7 +96,6 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy }: {
   const p2Multi = p2Cost && p2Win && Number(p2Cost) > 0 ? (Number(p2Win) / Number(p2Cost)) : null;
   const ready = p1Multi !== null && p2Multi !== null;
   const p1Leads = p1Multi !== null && p2Multi !== null && p1Multi >= p2Multi;
-  const projected = ready ? (p1Leads ? match.player1Username : match.player2Username) : null;
 
   const playerMap = new Map(players.map((p) => [p.username?.toLowerCase(), p]));
   const p1 = match.player1Username ? playerMap.get(match.player1Username.toLowerCase()) : null;
@@ -105,65 +104,81 @@ function MatchResultForm({ match, players, isAdmin, onSubmit, busy }: {
   function handleSubmit() {
     if (!ready) return;
     onSubmit(match.id, Number(p1Cost), Number(p1Win), Number(p2Cost), Number(p2Win));
-    setP1Cost(""); setP1Win(""); setP2Cost(""); setP2Win("");
+    onClose();
   }
 
   return (
-    <div className="space-y-2.5 p-3 border-t border-white/6">
-      <div className="grid grid-cols-2 gap-2">
-        {/* Player 1 */}
-        <div className={`rounded-lg p-2.5 border transition-colors ${p1Leads && ready ? "border-primary/40 bg-primary/5" : "border-white/6 bg-white/[0.015]"}`}>
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <Avatar username={match.player1Username!} profilePic={p1?.profilePic} size={22} />
-            <span className="text-[11px] font-semibold truncate text-foreground">{match.player1Username}</span>
-            {p1Leads && ready && <Trophy className="w-2.5 h-2.5 text-primary ml-auto shrink-0" />}
-          </div>
-          <div className="space-y-1">
-            <input type="number" min="0.01" step="0.01" value={p1Cost} onChange={(e) => setP1Cost(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
-            <input type="number" min="0" step="0.01" value={p1Win} onChange={(e) => setP1Win(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
-            <PlayerSlotName matchId={match.id} player={1} slotName={match.player1SlotName} isAdmin={isAdmin} />
-          </div>
-          {p1Multi !== null && (
-            <div className={`mt-1.5 text-center text-sm font-bold ${p1Leads && ready ? "text-primary" : "text-muted-foreground"}`}>{p1Multi.toFixed(2)}x</div>
-          )}
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
+      className="mt-4 rounded-xl border border-primary/20 bg-white/[0.03] overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/6 bg-primary/5">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground/80">
+            {match.player1Username} <span className="text-muted-foreground/40 mx-1">vs</span> {match.player2Username}
+          </span>
         </div>
-        {/* Player 2 */}
-        <div className={`rounded-lg p-2.5 border transition-colors ${!p1Leads && ready ? "border-primary/40 bg-primary/5" : "border-white/6 bg-white/[0.015]"}`}>
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <Avatar username={match.player2Username!} profilePic={p2?.profilePic} size={22} />
-            <span className="text-[11px] font-semibold truncate text-foreground">{match.player2Username}</span>
-            {!p1Leads && ready && <Trophy className="w-2.5 h-2.5 text-primary ml-auto shrink-0" />}
-          </div>
-          <div className="space-y-1">
-            <input type="number" min="0.01" step="0.01" value={p2Cost} onChange={(e) => setP2Cost(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
-            <input type="number" min="0" step="0.01" value={p2Win} onChange={(e) => setP2Win(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
-            <PlayerSlotName matchId={match.id} player={2} slotName={match.player2SlotName} isAdmin={isAdmin} />
-          </div>
-          {p2Multi !== null && (
-            <div className={`mt-1.5 text-center text-sm font-bold ${!p1Leads && ready ? "text-primary" : "text-muted-foreground"}`}>{p2Multi.toFixed(2)}x</div>
-          )}
-        </div>
+        <button onClick={onClose} className="text-muted-foreground/40 hover:text-muted-foreground text-xs transition-colors">✕</button>
       </div>
-      {projected && (
-        <p className="text-center text-xs text-muted-foreground">Winner: <span className="text-primary font-semibold">{projected}</span></p>
-      )}
-      <button onClick={handleSubmit} disabled={!ready || busy}
-        className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-primary hover:bg-primary/80 disabled:opacity-40 py-1.5 text-xs font-semibold transition-colors">
-        <Trophy className="w-3.5 h-3.5" /> Confirm Winner
-      </button>
-    </div>
+
+      <div className="p-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          {/* Player 1 */}
+          <div className={`rounded-lg p-3 border transition-colors ${p1Leads && ready ? "border-primary/40 bg-primary/5" : "border-white/8 bg-white/[0.02]"}`}>
+            <div className="flex items-center gap-2 mb-2">
+              <Avatar username={match.player1Username!} profilePic={p1?.profilePic} size={24} />
+              <span className="text-xs font-semibold truncate text-foreground">{match.player1Username}</span>
+              {p1Leads && ready && <Trophy className="w-3 h-3 text-primary ml-auto shrink-0" />}
+            </div>
+            <div className="space-y-1.5">
+              <input type="number" min="0.01" step="0.01" value={p1Cost} onChange={(e) => setP1Cost(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
+              <input type="number" min="0" step="0.01" value={p1Win} onChange={(e) => setP1Win(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
+              <PlayerSlotName matchId={match.id} player={1} slotName={match.player1SlotName} isAdmin={isAdmin} />
+            </div>
+            {p1Multi !== null && (
+              <div className={`mt-2 text-center text-sm font-bold ${p1Leads && ready ? "text-primary" : "text-muted-foreground"}`}>{p1Multi.toFixed(2)}x</div>
+            )}
+          </div>
+
+          {/* Player 2 */}
+          <div className={`rounded-lg p-3 border transition-colors ${!p1Leads && ready ? "border-primary/40 bg-primary/5" : "border-white/8 bg-white/[0.02]"}`}>
+            <div className="flex items-center gap-2 mb-2">
+              <Avatar username={match.player2Username!} profilePic={p2?.profilePic} size={24} />
+              <span className="text-xs font-semibold truncate text-foreground">{match.player2Username}</span>
+              {!p1Leads && ready && <Trophy className="w-3 h-3 text-primary ml-auto shrink-0" />}
+            </div>
+            <div className="space-y-1.5">
+              <input type="number" min="0.01" step="0.01" value={p2Cost} onChange={(e) => setP2Cost(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Cost ($)" />
+              <input type="number" min="0" step="0.01" value={p2Win} onChange={(e) => setP2Win(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary/50" placeholder="Win ($)" />
+              <PlayerSlotName matchId={match.id} player={2} slotName={match.player2SlotName} isAdmin={isAdmin} />
+            </div>
+            {p2Multi !== null && (
+              <div className={`mt-2 text-center text-sm font-bold ${!p1Leads && ready ? "text-primary" : "text-muted-foreground"}`}>{p2Multi.toFixed(2)}x</div>
+            )}
+          </div>
+        </div>
+
+        {ready && (
+          <p className="text-center text-xs text-muted-foreground">
+            Winner: <span className="text-primary font-semibold">{p1Leads ? match.player1Username : match.player2Username}</span>
+          </p>
+        )}
+        <button onClick={handleSubmit} disabled={!ready || busy}
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/80 disabled:opacity-40 py-2 text-sm font-semibold transition-colors">
+          <Trophy className="w-4 h-4" /> Confirm Winner
+        </button>
+      </div>
+    </motion.div>
   );
 }
 
-// ── Bracket Match Card ────────────────────────────────────────────────────────
-function BracketMatchCard({ match, players, isActive, isAdmin, onSubmit, busy }: {
-  match: TournamentMatch; players: TournamentPlayer[]; isActive: boolean; isAdmin: boolean;
-  onSubmit: (matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) => void;
-  busy: boolean;
+// ── Bracket Match Card (always compact) ───────────────────────────────────────
+function BracketMatchCard({ match, players, isActive, isSelected, isAdmin, onClick }: {
+  match: TournamentMatch; players: TournamentPlayer[]; isActive: boolean;
+  isSelected: boolean; isAdmin: boolean; onClick: () => void;
 }) {
   const playerMap = new Map(players.map((p) => [p.username?.toLowerCase(), p]));
   const p1 = match.player1Username ? playerMap.get(match.player1Username.toLowerCase()) : null;
@@ -197,8 +212,11 @@ function BracketMatchCard({ match, players, isActive, isAdmin, onSubmit, busy }:
             )}
             {isWinner && done && <Trophy className="w-2.5 h-2.5 text-primary shrink-0" />}
           </div>
-          {username && !isActive && (slotName || isAdmin) && (
-            <PlayerSlotName matchId={match.id} player={player} slotName={slotName} isAdmin={isAdmin} />
+          {username && slotName && (
+            <div className="flex items-center gap-1 mt-0.5">
+              <Gamepad2 className="w-2.5 h-2.5 text-muted-foreground/30 shrink-0" />
+              <span className="text-[10px] text-muted-foreground/40 truncate italic">{slotName}</span>
+            </div>
           )}
         </div>
       </div>
@@ -206,11 +224,14 @@ function BracketMatchCard({ match, players, isActive, isAdmin, onSubmit, busy }:
   }
 
   return (
-    <div className={`rounded-lg border overflow-hidden transition-all text-sm ${
-      isActive && !done ? "border-primary/30 bg-[#111] shadow-sm shadow-primary/10" :
-      done ? "border-white/10 bg-[#0e0e0e]" :
-      waiting ? "border-white/5 bg-[#0a0a0a] opacity-60" : "border-white/8 bg-[#0e0e0e]"
-    }`}>
+    <div
+      onClick={isActive && isAdmin ? onClick : undefined}
+      className={`rounded-lg border overflow-hidden transition-all text-sm ${
+        isSelected ? "border-primary/60 bg-[#111] shadow-md shadow-primary/15 ring-1 ring-primary/20" :
+        isActive && !done ? "border-primary/30 bg-[#111] shadow-sm shadow-primary/10 cursor-pointer hover:border-primary/50" :
+        done ? "border-white/10 bg-[#0e0e0e]" :
+        waiting ? "border-white/5 bg-[#0a0a0a] opacity-50" : "border-white/8 bg-[#0e0e0e]"
+      }`}>
       <PlayerRow username={match.player1Username} seed={p1?.seed} multi={done ? match.player1Multi : null}
         profilePic={p1?.profilePic} isWinner={match.winnerUsername === match.player1Username}
         slotName={match.player1SlotName} player={1} />
@@ -218,8 +239,11 @@ function BracketMatchCard({ match, players, isActive, isAdmin, onSubmit, busy }:
       <PlayerRow username={match.player2Username} seed={p2?.seed} multi={done ? match.player2Multi : null}
         profilePic={p2?.profilePic} isWinner={match.winnerUsername === match.player2Username}
         slotName={match.player2SlotName} player={2} />
-      {isActive && !done && isAdmin && (
-        <MatchResultForm match={match} players={players} isAdmin={isAdmin} onSubmit={onSubmit} busy={busy} />
+      {isActive && isAdmin && (
+        <div className="flex items-center justify-center gap-1 py-1 border-t border-white/5 bg-primary/5">
+          <span className="text-[10px] text-primary/60 font-medium">Enter results</span>
+          <ChevronDown className={`w-3 h-3 text-primary/60 transition-transform ${isSelected ? "rotate-180" : ""}`} />
+        </div>
       )}
     </div>
   );
@@ -246,6 +270,8 @@ function BracketView({ tournament, players, matches, isAdmin, onSubmit, busy }: 
   onSubmit: (matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) => void;
   busy: boolean;
 }) {
+  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
+
   const totalRounds = Math.log2(tournament.bracketSize);
   const rounds: TournamentMatch[][] = [];
   for (let r = 1; r <= totalRounds; r++) {
@@ -259,42 +285,137 @@ function BracketView({ tournament, players, matches, isAdmin, onSubmit, busy }: 
     return `Round ${idx + 1}`;
   };
 
+  const selectedMatch = selectedMatchId != null ? matches.find((m) => m.id === selectedMatchId) : null;
+
   const CARD_W = 280;
   const CONN_W = 24;
 
   return (
-    <div className="overflow-x-auto pb-4">
-      {/* Round labels */}
-      <div className="flex mb-3">
-        {rounds.map((_, roundIdx) => (
-          <div key={roundIdx} style={{ width: CARD_W, flex: "none", marginRight: roundIdx < rounds.length - 1 ? CONN_W : 0 }}
-            className="text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/40">
-            {roundLabel(roundIdx)}
-          </div>
-        ))}
-      </div>
-      {/* Bracket */}
-      <div className="flex" style={{ alignItems: "stretch" }}>
-        {rounds.map((roundMatches, roundIdx) => (
-          <div key={roundIdx} className="flex" style={{ alignItems: "stretch" }}>
-            {/* Round column */}
-            <div className="flex flex-col justify-around shrink-0" style={{ width: CARD_W, gap: 8 }}>
-              {roundMatches.map((match) => {
-                const isActive = !!match.player1Username && !!match.player2Username && !match.winnerUsername;
-                return (
-                  <BracketMatchCard key={match.id} match={match} players={players}
-                    isActive={isActive} isAdmin={isAdmin} onSubmit={onSubmit} busy={busy} />
-                );
-              })}
+    <div>
+      <div className="overflow-x-auto pb-2">
+        {/* Round labels */}
+        <div className="flex mb-3">
+          {rounds.map((_, roundIdx) => (
+            <div key={roundIdx} style={{ width: CARD_W, flex: "none", marginRight: roundIdx < rounds.length - 1 ? CONN_W : 0 }}
+              className="text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/40">
+              {roundLabel(roundIdx)}
             </div>
-            {/* Connector to next round */}
-            {roundIdx < rounds.length - 1 && (
-              <RoundConnectors count={rounds[roundIdx + 1].length} />
-            )}
-          </div>
-        ))}
+          ))}
+        </div>
+        {/* Bracket rows — each round column has EQUAL height slots, no justify-around on content */}
+        <div className="flex" style={{ alignItems: "stretch" }}>
+          {rounds.map((roundMatches, roundIdx) => {
+            const slotCount = tournament.bracketSize / Math.pow(2, roundIdx);
+            return (
+              <div key={roundIdx} className="flex" style={{ alignItems: "stretch" }}>
+                {/* Round column: each match in a flex-1 slot to keep heights equal */}
+                <div className="flex flex-col shrink-0" style={{ width: CARD_W }}>
+                  {Array.from({ length: slotCount }).map((_, slotIdx) => {
+                    const match = roundMatches[slotIdx];
+                    if (!match) return <div key={slotIdx} className="flex-1" />;
+                    const isActive = !!match.player1Username && !!match.player2Username && !match.winnerUsername;
+                    const isSelected = selectedMatchId === match.id;
+                    return (
+                      <div key={match.id} className="flex-1 flex items-center py-1">
+                        <div className="w-full">
+                          <BracketMatchCard
+                            match={match} players={players}
+                            isActive={isActive} isSelected={isSelected}
+                            isAdmin={isAdmin}
+                            onClick={() => setSelectedMatchId(isSelected ? null : match.id)}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {roundIdx < rounds.length - 1 && (
+                  <RoundConnectors count={rounds[roundIdx + 1].length} />
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Result form panel — outside the bracket, always below */}
+      <AnimatePresence>
+        {selectedMatch && (
+          <MatchResultForm
+            key={selectedMatch.id}
+            match={selectedMatch}
+            players={players}
+            isAdmin={isAdmin}
+            onSubmit={onSubmit}
+            busy={busy}
+            onClose={() => setSelectedMatchId(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
+  );
+}
+
+// ── Winner Profile Card ───────────────────────────────────────────────────────
+function WinnerCard({ players, matches, bracketSize, onCreateNew, busy }: {
+  players: TournamentPlayer[]; matches: TournamentMatch[]; bracketSize: number;
+  onCreateNew: () => void; busy: boolean;
+}) {
+  const totalRounds = Math.log2(bracketSize);
+  const finalMatch = matches.find((m) => m.round === totalRounds);
+  const champion = finalMatch?.winnerUsername ?? null;
+  const champPlayer = champion ? players.find((p) => p.username.toLowerCase() === champion.toLowerCase()) : null;
+
+  if (!champion) return null;
+
+  return (
+    <motion.div key="winner" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+      className="max-w-md mx-auto space-y-4">
+      {/* Profile frame */}
+      <div className="relative rounded-3xl border border-primary/25 bg-gradient-to-b from-primary/8 via-white/[0.02] to-transparent overflow-hidden">
+        {/* Glow blob */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-40 bg-primary/15 blur-3xl rounded-full pointer-events-none" />
+
+        <div className="relative z-10 p-8 flex flex-col items-center gap-4">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-primary/50 font-bold">Tournament Champion</p>
+
+          {/* Avatar ring */}
+          <div className="relative">
+            <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl scale-110" />
+            <div className="relative rounded-full ring-2 ring-primary/40 ring-offset-2 ring-offset-background">
+              <Avatar username={champion} profilePic={champPlayer?.profilePic} size={96} />
+            </div>
+          </div>
+
+          <div className="text-center space-y-1">
+            <p className="text-3xl font-extrabold tracking-tight text-foreground">{champion}</p>
+            {champPlayer && <p className="text-sm text-muted-foreground/50">Seed #{champPlayer.seed}</p>}
+          </div>
+
+          {/* Final match result */}
+          {finalMatch?.player1Multi != null && finalMatch?.player2Multi != null && (
+            <div className="flex items-center gap-3 mt-1">
+              {[
+                { name: finalMatch.player1Username, multi: finalMatch.player1Multi, won: finalMatch.winnerUsername === finalMatch.player1Username },
+                { name: finalMatch.player2Username, multi: finalMatch.player2Multi, won: finalMatch.winnerUsername === finalMatch.player2Username },
+              ].map((p) => (
+                <div key={p.name} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg ${p.won ? "bg-primary/15 border border-primary/30" : "bg-white/[0.03] border border-white/8 opacity-50"}`}>
+                  <span className="text-xs font-medium text-foreground/80">{p.name}</span>
+                  <span className={`text-xs font-bold tabular-nums ${p.won ? "text-primary" : "text-muted-foreground"}`}>{p.multi.toFixed(2)}x</span>
+                  {p.won && <Trophy className="w-3 h-3 text-primary" />}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Create new button */}
+      <button onClick={onCreateNew} disabled={busy}
+        className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/80 disabled:opacity-40 py-3 text-sm font-semibold transition-colors">
+        <Plus className="w-4 h-4" /> Create New Tournament
+      </button>
+    </motion.div>
   );
 }
 
@@ -310,7 +431,6 @@ export default function Tournament() {
   const [usernameInput, setUsernameInput] = useState("");
   const [selectedSize, setSelectedSize] = useState(4);
   const [error, setError] = useState<string | null>(null);
-  const [lastWinner, setLastWinner] = useState<{ username: string; profilePic?: string | null } | null>(null);
 
   const fetchState = useCallback(async () => {
     const res = await fetch("/api/tournament/current");
@@ -361,9 +481,6 @@ export default function Tournament() {
   }
 
   async function submitResult(matchId: number, p1Cost: number, p1Win: number, p2Cost: number, p2Win: number) {
-    const thisMatch = matches.find((m) => m.id === matchId);
-    const isFinal = tournament && thisMatch && thisMatch.round === Math.log2(tournament.bracketSize);
-
     setBusy(true); setError(null);
     try {
       const res = await fetch(`/api/tournament/match/${matchId}/result`, {
@@ -372,10 +489,6 @@ export default function Tournament() {
       });
       const data = await res.json() as { winner?: string; error?: string };
       if (!res.ok) { setError(data.error ?? "Error"); return; }
-      if (isFinal && data.winner) {
-        const winnerPlayer = players.find((p) => p.username.toLowerCase() === data.winner!.toLowerCase());
-        setLastWinner({ username: data.winner, profilePic: winnerPlayer?.profilePic });
-      }
       await fetchState();
     } catch {
       setError("Network error");
@@ -386,6 +499,7 @@ export default function Tournament() {
 
   const inSetup = tournament?.status === "setup";
   const inActive = tournament?.status === "active";
+  const completed = tournament?.status === "completed";
   const isFull = tournament ? players.length >= tournament.bracketSize : false;
   const canStart = inSetup && isFull;
 
@@ -401,7 +515,7 @@ export default function Tournament() {
             Head-to-head bracket — highest slot multiplier advances
           </p>
         </div>
-        {isAdmin && tournament && (
+        {isAdmin && tournament && !completed && (
           <button onClick={resetTournament} disabled={busy}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors disabled:opacity-40">
             <RotateCcw className="w-3.5 h-3.5" /> Reset
@@ -410,58 +524,38 @@ export default function Tournament() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
-          {error}
-        </div>
+        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">{error}</div>
       )}
 
       <AnimatePresence mode="wait">
-        {/* ── No tournament / Create screen ── */}
+        {/* ── No tournament ── */}
         {!tournament && (
           <motion.div key="create" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="max-w-sm mx-auto space-y-5">
-            {/* Last winner banner */}
-            {lastWinner && (
-              <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-primary/30 bg-primary/8 p-5 text-center relative">
-                <button onClick={() => setLastWinner(null)} className="absolute top-3 right-3 text-muted-foreground/40 hover:text-muted-foreground transition-colors">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-                <Trophy className="w-8 h-8 text-primary mx-auto mb-3" />
-                <p className="text-[11px] uppercase tracking-widest text-primary/60 font-semibold mb-2">Tournament Champion</p>
-                <div className="flex items-center justify-center gap-3">
-                  <Avatar username={lastWinner.username} profilePic={lastWinner.profilePic} size={44} />
-                  <span className="text-2xl font-extrabold text-foreground">{lastWinner.username}</span>
-                </div>
-              </motion.div>
-            )}
-
-            <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-8 space-y-6 text-center">
-              <div>
-                <Swords className="w-10 h-10 text-primary/60 mx-auto mb-3" />
-                <h2 className="text-lg font-semibold">Start a Tournament</h2>
-                <p className="text-sm text-muted-foreground mt-1">Choose bracket size and set up your players</p>
-              </div>
-              {isAdmin && (
-                <>
-                  <div className="flex gap-2 justify-center">
-                    {[4, 8, 16].map((s) => (
-                      <button key={s} onClick={() => setSelectedSize(s)}
-                        className={`px-5 py-2 rounded-lg text-sm font-semibold border transition-all ${
-                          selectedSize === s ? "bg-primary border-primary text-black" : "border-white/15 text-muted-foreground hover:border-white/30"
-                        }`}>
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                  <button onClick={createTournament} disabled={busy}
-                    className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/80 disabled:opacity-40 py-2.5 text-sm font-semibold transition-colors">
-                    <Play className="w-4 h-4" /> Create {selectedSize}-Player Bracket
-                  </button>
-                </>
-              )}
-              {!isAdmin && <p className="text-muted-foreground/50 text-sm">No tournament active right now.</p>}
+            className="max-w-sm mx-auto rounded-2xl border border-white/8 bg-white/[0.03] p-8 space-y-6 text-center">
+            <div>
+              <Swords className="w-10 h-10 text-primary/60 mx-auto mb-3" />
+              <h2 className="text-lg font-semibold">Start a Tournament</h2>
+              <p className="text-sm text-muted-foreground mt-1">Choose bracket size and set up your players</p>
             </div>
+            {isAdmin && (
+              <>
+                <div className="flex gap-2 justify-center">
+                  {[4, 8, 16].map((s) => (
+                    <button key={s} onClick={() => setSelectedSize(s)}
+                      className={`px-5 py-2 rounded-lg text-sm font-semibold border transition-all ${
+                        selectedSize === s ? "bg-primary border-primary text-black" : "border-white/15 text-muted-foreground hover:border-white/30"
+                      }`}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={createTournament} disabled={busy}
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/80 disabled:opacity-40 py-2.5 text-sm font-semibold transition-colors">
+                  <Play className="w-4 h-4" /> Create {selectedSize}-Player Bracket
+                </button>
+              </>
+            )}
+            {!isAdmin && <p className="text-muted-foreground/50 text-sm">No tournament active right now.</p>}
           </motion.div>
         )}
 
@@ -469,7 +563,6 @@ export default function Tournament() {
         {inSetup && (
           <motion.div key="setup" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="grid md:grid-cols-2 gap-6">
-            {/* Player roster */}
             <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Players</h2>
@@ -509,7 +602,6 @@ export default function Tournament() {
               )}
             </div>
 
-            {/* Bracket preview */}
             <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 space-y-4">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Bracket Preview</h2>
               <div className="rounded-xl border border-white/6 bg-white/[0.02] p-3 space-y-1.5">
@@ -558,6 +650,24 @@ export default function Tournament() {
             </div>
             <BracketView tournament={tournament!} players={players} matches={matches}
               isAdmin={isAdmin} onSubmit={submitResult} busy={busy} />
+          </motion.div>
+        )}
+
+        {/* ── Completed — winner profile card ── */}
+        {completed && (
+          <motion.div key="completed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="space-y-10">
+            <WinnerCard
+              players={players} matches={matches}
+              bracketSize={tournament!.bracketSize}
+              onCreateNew={resetTournament} busy={busy}
+            />
+            {/* Full bracket recap */}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/40 mb-4">Full Bracket</p>
+              <BracketView tournament={tournament!} players={players} matches={matches}
+                isAdmin={false} onSubmit={async () => {}} busy={false} />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
