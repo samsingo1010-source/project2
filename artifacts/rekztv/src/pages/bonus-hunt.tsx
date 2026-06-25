@@ -76,7 +76,6 @@ function EntryRowCollecting({ entry, onRemove, busy }: { entry: BonusHuntEntry; 
           <BonusTypeBadge type={entry.bonusType} />
         </div>
         <div className="flex items-center gap-3 mt-0.5">
-          {entry.site && <span className="text-[11px] text-muted-foreground/50 truncate">{entry.site}</span>}
           <span className="text-[11px] text-muted-foreground/50">Bet: <span className="text-foreground/60 font-medium">${fmt(entry.baseBet)}</span></span>
           <span className="text-[11px] text-muted-foreground/50">Avg buy: <span className="text-foreground/60 font-medium">${fmt(entry.baseBet * 100)}</span></span>
         </div>
@@ -105,7 +104,6 @@ function EntryRowResult({ entry, index }: { entry: BonusHuntEntry; index: number
           <BonusTypeBadge type={entry.bonusType} />
         </div>
         <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-          {entry.site && <span className="text-[11px] text-muted-foreground/40">{entry.site}</span>}
           <span className="text-[11px] text-muted-foreground/40">Avg buy: ${fmt(avgBuy)}</span>
         </div>
       </div>
@@ -141,7 +139,6 @@ export default function BonusHuntPage() {
 
   // Add entry form
   const [slotName, setSlotName] = useState("");
-  const [site, setSite] = useState("");
   const [baseBet, setBaseBet] = useState("");
   const [bonusType, setBonusType] = useState("normal");
 
@@ -188,8 +185,8 @@ export default function BonusHuntPage() {
     if (!slotName.trim()) { setError("Enter a slot name"); return; }
     const bet = parseFloat(baseBet);
     if (!bet || bet <= 0) { setError("Enter a valid base bet"); return; }
-    const ok = await api("entry/add", "POST", { slotName: slotName.trim(), site: site.trim(), baseBet: bet, bonusType });
-    if (ok) { setSlotName(""); setSite(""); setBaseBet(""); setBonusType("normal"); }
+    const ok = await api("entry/add", "POST", { slotName: slotName.trim(), baseBet: bet, bonusType });
+    if (ok) { setSlotName(""); setBaseBet(""); setBonusType("normal"); }
   }
 
   async function removeEntry(id: number) {
@@ -296,10 +293,6 @@ export default function BonusHuntPage() {
                     placeholder="Slot name *"
                     className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-foreground outline-none focus:border-primary/50 placeholder:text-muted-foreground/40" />
 
-                  <input type="text" value={site} onChange={(e) => setSite(e.target.value)}
-                    placeholder="Site (e.g. Stake)"
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-foreground outline-none focus:border-primary/50 placeholder:text-muted-foreground/40" />
-
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 text-sm pointer-events-none">$</span>
                     <input type="number" min="0.01" step="0.01" value={baseBet} onChange={(e) => setBaseBet(e.target.value)}
@@ -386,7 +379,6 @@ export default function BonusHuntPage() {
                       <BonusTypeBadge type={currentEntry.bonusType} />
                     </div>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground/60 flex-wrap">
-                      {currentEntry.site && <span>{currentEntry.site}</span>}
                       <span>Base bet: <span className="text-foreground/70 font-medium">${fmt(currentEntry.baseBet)}</span></span>
                       <span>Avg buy: <span className="text-foreground/70 font-medium">${fmt(currentEntry.baseBet * 100)}</span></span>
                     </div>

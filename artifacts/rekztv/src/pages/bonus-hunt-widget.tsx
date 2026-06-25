@@ -129,7 +129,6 @@ export default function BonusHuntWidget() {
                           {current.slotName}
                         </p>
                         <div className="flex items-center gap-3 mt-1 text-[11px] text-white/35">
-                          {current.site && <span>{current.site}</span>}
                           <span>Bet <span className="text-white/55 font-semibold">${fmt(current.baseBet)}</span></span>
                           <span>Avg buy <span className="text-white/55 font-semibold">${fmt(current.baseBet * 100)}</span></span>
                           <span className="text-white/20">#{current.position + 1}</span>
