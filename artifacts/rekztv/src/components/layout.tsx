@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import { proxyImage } from "@/lib/proxy-image";
-import { LogOut, User, ChevronDown, Menu, X, Home, Trophy, ShoppingBag, Gift, ShieldCheck, Swords } from "lucide-react";
+import { LogOut, User, ChevronDown, Menu, X, Home, Trophy, ShoppingBag, Gift, ShieldCheck, Swords, Target } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -137,6 +137,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                           <Link href="/tournament">
                             <Swords className="w-4 h-4" />
                             Tournament
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild className="gap-2 cursor-pointer text-orange-400 focus:text-orange-400">
+                          <Link href="/bonus-hunt">
+                            <Target className="w-4 h-4" />
+                            Bonus Hunt
                           </Link>
                         </DropdownMenuItem>
                       </>
@@ -278,6 +284,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-cyan-400 hover:bg-cyan-500/5 transition-all"
                         >
                           <Swords className="w-4 h-4" /> Tournament
+                        </Link>
+                        <Link
+                          href="/bonus-hunt"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-orange-400 hover:bg-orange-500/5 transition-all"
+                        >
+                          <Target className="w-4 h-4" /> Bonus Hunt
                         </Link>
                       </>
                     )}

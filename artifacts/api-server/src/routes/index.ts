@@ -9,6 +9,7 @@ import adminRouter from "./admin";
 import shopRouter from "./shop";
 import giveawayRouter from "./giveaway";
 import tournamentRouter from "./tournament";
+import bonusHuntRouter from "./bonus-hunt";
 import proxyRouter from "./proxy";
 
 const router: IRouter = Router();
@@ -23,6 +24,7 @@ router.use(adminRouter);
 router.use(shopRouter);
 router.use(giveawayRouter);
 router.use(tournamentRouter);
+router.use(bonusHuntRouter);
 router.use(proxyRouter);
 
 export default router;
