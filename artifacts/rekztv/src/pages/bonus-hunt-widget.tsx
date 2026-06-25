@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 interface BonusHunt { id: number; totalCost: number; status: string }
 interface BonusHuntEntry {
@@ -60,6 +60,17 @@ export default function BonusHuntWidget() {
     : null;
 
   const isActive = hunt && (hunt.status === "opening" || hunt.status === "completed" || hunt.status === "collecting");
+  const currentId = pending[0]?.id ?? null;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const activeRowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!scrollRef.current || !activeRowRef.current) return;
+    const container = scrollRef.current;
+    const row = activeRowRef.current;
+    container.scrollTop = row.offsetTop - container.offsetTop;
+  }, [currentId]);
 
   return (
     <div
@@ -166,12 +177,12 @@ export default function BonusHuntWidget() {
             </div>
 
             {/* Rows */}
-            <div style={{ maxHeight: 180, overflowY: "auto" }}>
+            <div ref={scrollRef} style={{ maxHeight: 180, overflowY: "auto" }}>
               {entries.map((e, i) => {
                 const multi = e.winAmount !== null ? e.winAmount / e.baseBet : null;
                 const isCurrent = hunt.status === "opening" && e.winAmount === null && pending[0]?.id === e.id;
                 return (
-                  <div key={e.id} style={{
+                  <div key={e.id} ref={isCurrent ? activeRowRef : null} style={{
                     display: "grid",
                     gridTemplateColumns: "36px 1fr 110px 90px",
                     padding: "6px 14px",
