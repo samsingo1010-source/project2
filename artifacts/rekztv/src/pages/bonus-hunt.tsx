@@ -456,7 +456,7 @@ export default function BonusHuntPage() {
             {/* Full results list */}
             <div className="space-y-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/40">All Results</h3>
-              {[...entries].sort((a, b) => (b.winAmount ?? 0) / b.baseBet - (a.winAmount ?? 0) / a.baseBet).map((e) => (
+              {[...entries].sort((a, b) => a.position - b.position).map((e) => (
                 <EntryRowResult key={e.id} entry={e} index={e.position} />
               ))}
             </div>
