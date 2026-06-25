@@ -37,7 +37,7 @@ function StatsBar({ hunt, entries }: { hunt: BonusHunt; entries: BonusHuntEntry[
   const totalBuys = entries.reduce((s, e) => s + e.baseBet * 100, 0);
   const pnl = totalWon - hunt.totalCost;
   const avgMulti = opened.length > 0
-    ? opened.reduce((s, e) => s + (e.winAmount ?? 0) / (e.baseBet * 100), 0) / opened.length
+    ? opened.reduce((s, e) => s + (e.winAmount ?? 0) / e.baseBet, 0) / opened.length
     : null;
   const neededPerBonus = opened.length < entries.length
     ? (hunt.totalCost - totalWon) / (entries.length - opened.length)
@@ -92,7 +92,7 @@ function EntryRowCollecting({ entry, onRemove, busy }: { entry: BonusHuntEntry; 
 // ── Entry row (result display) ────────────────────────────────────────────────
 function EntryRowResult({ entry, index }: { entry: BonusHuntEntry; index: number }) {
   const avgBuy = entry.baseBet * 100;
-  const multi = entry.winAmount != null ? entry.winAmount / avgBuy : null;
+  const multi = entry.winAmount != null ? entry.winAmount / entry.baseBet : null;
   const profit = entry.winAmount != null ? entry.winAmount - avgBuy : null;
   return (
     <div className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
@@ -222,7 +222,7 @@ export default function BonusHuntPage() {
   const pnl = hunt ? totalWon - hunt.totalCost : 0;
   const bestEntry = openedEntries.reduce<BonusHuntEntry | null>((best, e) => {
     if (!best) return e;
-    return (e.winAmount ?? 0) / (e.baseBet * 100) > (best.winAmount ?? 0) / (best.baseBet * 100) ? e : best;
+    return (e.winAmount ?? 0) / e.baseBet > (best.winAmount ?? 0) / best.baseBet ? e : best;
   }, null);
 
   return (
@@ -414,7 +414,7 @@ export default function BonusHuntPage() {
                 )}
                 {winInput && parseFloat(winInput) >= 0 && (
                   <p className="text-xs text-muted-foreground/50">
-                    Multiplier: <span className="text-foreground/70 font-semibold">{(parseFloat(winInput) / (currentEntry.baseBet * 100)).toFixed(2)}x</span>
+                    Multiplier: <span className="text-foreground/70 font-semibold">{(parseFloat(winInput) / currentEntry.baseBet).toFixed(2)}x</span>
                     {" · "}
                     P&L: <span className={parseFloat(winInput) >= currentEntry.baseBet * 100 ? "text-primary/70" : "text-red-400/70"}>
                       {parseFloat(winInput) - currentEntry.baseBet * 100 >= 0 ? "+" : ""}${fmt(parseFloat(winInput) - currentEntry.baseBet * 100)}
@@ -458,7 +458,7 @@ export default function BonusHuntPage() {
                 {bestEntry && (
                   <p className="text-xs text-muted-foreground/50">
                     Best: <span className="text-foreground/70 font-semibold">{bestEntry.slotName}</span>
-                    {" "}— <span className="text-primary/80 font-semibold">{((bestEntry.winAmount ?? 0) / (bestEntry.baseBet * 100)).toFixed(2)}x</span>
+                    {" "}— <span className="text-primary/80 font-semibold">{((bestEntry.winAmount ?? 0) / bestEntry.baseBet).toFixed(2)}x</span>
                     {" · "}${fmt(bestEntry.winAmount ?? 0)}
                   </p>
                 )}
@@ -470,7 +470,7 @@ export default function BonusHuntPage() {
             {/* Full results list */}
             <div className="space-y-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/40">All Results</h3>
-              {[...entries].sort((a, b) => (b.winAmount ?? 0) / (b.baseBet * 100) - (a.winAmount ?? 0) / (a.baseBet * 100)).map((e) => (
+              {[...entries].sort((a, b) => (b.winAmount ?? 0) / b.baseBet - (a.winAmount ?? 0) / a.baseBet).map((e) => (
                 <EntryRowResult key={e.id} entry={e} index={e.position} />
               ))}
             </div>
