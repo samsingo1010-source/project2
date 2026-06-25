@@ -14,7 +14,13 @@ const BONUS_CFG: Record<string, { label: string; color: string; dot: string }> =
 };
 
 function avgBuyFor(baseBet: number, bonusType: string) {
+  if (bonusType === "five_scatter") return 0;
   return baseBet * (bonusType === "super" ? 200 : 100);
+}
+
+function avgBuyDisplay(baseBet: number, bonusType: string) {
+  if (bonusType === "five_scatter") return "🔥";
+  return `$${fmt(avgBuyFor(baseBet, bonusType))}`;
 }
 
 function fmt(n: number) {
@@ -134,7 +140,7 @@ export default function BonusHuntWidget() {
                         </p>
                         <div className="flex items-center gap-3 mt-1 text-[11px] text-white/35">
                           <span>Bet <span className="text-white/55 font-semibold">${fmt(current.baseBet)}</span></span>
-                          <span>Avg buy <span className="text-white/55 font-semibold">${fmt(avgBuyFor(current.baseBet, current.bonusType))}</span></span>
+                          <span>Avg buy <span className="text-white/55 font-semibold">{avgBuyDisplay(current.baseBet, current.bonusType)}</span></span>
                           <span className="text-white/20">#{current.position + 1}</span>
                         </div>
                       </motion.div>
