@@ -8,10 +8,14 @@ interface BonusHuntEntry {
 }
 
 const BONUS_CFG: Record<string, { label: string; color: string; dot: string }> = {
-  normal:       { label: "Normal",    color: "#60a5fa", dot: "bg-blue-400" },
-  super:        { label: "Super",     color: "#a78bfa", dot: "bg-violet-400" },
-  five_scatter: { label: "5 Scatter", color: "#fbbf24", dot: "bg-amber-400" },
+  normal:       { label: "Normal", color: "#60a5fa", dot: "bg-blue-400" },
+  super:        { label: "Super",  color: "#a78bfa", dot: "bg-violet-400" },
+  five_scatter: { label: "🔥",    color: "#fbbf24", dot: "bg-amber-400" },
 };
+
+function avgBuyFor(baseBet: number, bonusType: string) {
+  return baseBet * (bonusType === "super" ? 200 : 100);
+}
 
 function fmt(n: number) {
   return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -130,7 +134,7 @@ export default function BonusHuntWidget() {
                         </p>
                         <div className="flex items-center gap-3 mt-1 text-[11px] text-white/35">
                           <span>Bet <span className="text-white/55 font-semibold">${fmt(current.baseBet)}</span></span>
-                          <span>Avg buy <span className="text-white/55 font-semibold">${fmt(current.baseBet * 100)}</span></span>
+                          <span>Avg buy <span className="text-white/55 font-semibold">${fmt(avgBuyFor(current.baseBet, current.bonusType))}</span></span>
                           <span className="text-white/20">#{current.position + 1}</span>
                         </div>
                       </motion.div>
@@ -150,7 +154,7 @@ export default function BonusHuntWidget() {
                     <AnimatePresence>
                       {lastThree.map((e) => {
                         const multi = (e.winAmount ?? 0) / e.baseBet;
-                        const beat = (e.winAmount ?? 0) >= e.baseBet * 100;
+                        const beat = (e.winAmount ?? 0) >= avgBuyFor(e.baseBet, e.bonusType);
                         return (
                           <motion.div key={e.id}
                             initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }}

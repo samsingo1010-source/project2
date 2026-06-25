@@ -12,10 +12,14 @@ interface BonusHuntEntry {
 }
 
 const BONUS_LABELS: Record<string, { label: string; color: string; bg: string }> = {
-  normal:       { label: "Normal",    color: "text-blue-400",   bg: "bg-blue-500/15 border-blue-500/25" },
-  super:        { label: "Super",     color: "text-violet-400", bg: "bg-violet-500/15 border-violet-500/25" },
-  five_scatter: { label: "5 Scatter", color: "text-amber-400",  bg: "bg-amber-500/15 border-amber-500/25" },
+  normal:       { label: "Normal", color: "text-blue-400",   bg: "bg-blue-500/15 border-blue-500/25" },
+  super:        { label: "Super",  color: "text-violet-400", bg: "bg-violet-500/15 border-violet-500/25" },
+  five_scatter: { label: "🔥",     color: "text-amber-400",  bg: "bg-amber-500/15 border-amber-500/25" },
 };
+
+function avgBuyFor(baseBet: number, bonusType: string) {
+  return baseBet * (bonusType === "super" ? 200 : 100);
+}
 
 function BonusTypeBadge({ type }: { type: string }) {
   const cfg = BONUS_LABELS[type] ?? BONUS_LABELS.normal;
@@ -34,7 +38,7 @@ function fmt(n: number) {
 function StatsBar({ hunt, entries }: { hunt: BonusHunt; entries: BonusHuntEntry[] }) {
   const opened = entries.filter((e) => e.winAmount !== null);
   const totalWon = opened.reduce((s, e) => s + (e.winAmount ?? 0), 0);
-  const totalBuys = entries.reduce((s, e) => s + e.baseBet * 100, 0);
+  const totalBuys = entries.reduce((s, e) => s + avgBuyFor(e.baseBet, e.bonusType), 0);
   const pnl = totalWon - hunt.totalCost;
   const avgMulti = opened.length > 0
     ? opened.reduce((s, e) => s + (e.winAmount ?? 0) / e.baseBet, 0) / opened.length
@@ -77,7 +81,7 @@ function EntryRowCollecting({ entry, onRemove, busy }: { entry: BonusHuntEntry; 
         </div>
         <div className="flex items-center gap-3 mt-0.5">
           <span className="text-[11px] text-muted-foreground/50">Bet: <span className="text-foreground/60 font-medium">${fmt(entry.baseBet)}</span></span>
-          <span className="text-[11px] text-muted-foreground/50">Avg buy: <span className="text-foreground/60 font-medium">${fmt(entry.baseBet * 100)}</span></span>
+          <span className="text-[11px] text-muted-foreground/50">Avg buy: <span className="text-foreground/60 font-medium">${fmt(avgBuyFor(entry.baseBet, entry.bonusType))}</span></span>
         </div>
       </div>
       <button onClick={onRemove} disabled={busy}
@@ -90,7 +94,7 @@ function EntryRowCollecting({ entry, onRemove, busy }: { entry: BonusHuntEntry; 
 
 // ── Entry row (result display) ────────────────────────────────────────────────
 function EntryRowResult({ entry, index }: { entry: BonusHuntEntry; index: number }) {
-  const avgBuy = entry.baseBet * 100;
+  const avgBuy = avgBuyFor(entry.baseBet, entry.bonusType);
   const multi = entry.winAmount != null ? entry.winAmount / entry.baseBet : null;
   const profit = entry.winAmount != null ? entry.winAmount - avgBuy : null;
   return (
@@ -231,7 +235,7 @@ export default function BonusHuntPage() {
             <Target className="w-6 h-6 text-primary" /> Bonus Hunt
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Collect bonuses, then open them all — avg buy = 100× base bet
+            Collect bonuses, then open them all — avg buy = 100× base bet (200× for Super)
           </p>
         </div>
         {isAdmin && hunt && (
@@ -301,7 +305,7 @@ export default function BonusHuntPage() {
                   </div>
                   {baseBet && parseFloat(baseBet) > 0 && (
                     <p className="text-[11px] text-muted-foreground/50 -mt-1">
-                      Avg buy: <span className="text-foreground/60 font-semibold">${fmt(parseFloat(baseBet) * 100)}</span>
+                      Avg buy: <span className="text-foreground/60 font-semibold">${fmt(avgBuyFor(parseFloat(baseBet) || 0, bonusType))}</span>
                     </p>
                   )}
 
@@ -380,7 +384,7 @@ export default function BonusHuntPage() {
                     </div>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground/60 flex-wrap">
                       <span>Base bet: <span className="text-foreground/70 font-medium">${fmt(currentEntry.baseBet)}</span></span>
-                      <span>Avg buy: <span className="text-foreground/70 font-medium">${fmt(currentEntry.baseBet * 100)}</span></span>
+                      <span>Avg buy: <span className="text-foreground/70 font-medium">${fmt(avgBuyFor(currentEntry.baseBet, currentEntry.bonusType))}</span></span>
                     </div>
                   </div>
                   <span className="text-sm text-muted-foreground/40 shrink-0">#{currentEntry.position + 1}</span>
@@ -408,8 +412,8 @@ export default function BonusHuntPage() {
                   <p className="text-xs text-muted-foreground/50">
                     Multiplier: <span className="text-foreground/70 font-semibold">{(parseFloat(winInput) / currentEntry.baseBet).toFixed(2)}x</span>
                     {" · "}
-                    P&L: <span className={parseFloat(winInput) >= currentEntry.baseBet * 100 ? "text-primary/70" : "text-red-400/70"}>
-                      {parseFloat(winInput) - currentEntry.baseBet * 100 >= 0 ? "+" : ""}${fmt(parseFloat(winInput) - currentEntry.baseBet * 100)}
+                    P&L: <span className={parseFloat(winInput) >= avgBuyFor(currentEntry.baseBet, currentEntry.bonusType) ? "text-primary/70" : "text-red-400/70"}>
+                      {parseFloat(winInput) - avgBuyFor(currentEntry.baseBet, currentEntry.bonusType) >= 0 ? "+" : ""}${fmt(parseFloat(winInput) - avgBuyFor(currentEntry.baseBet, currentEntry.bonusType))}
                     </span>
                   </p>
                 )}
