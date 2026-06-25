@@ -49,7 +49,7 @@ export default function BonusHuntWidget() {
     : 0;
 
   const sumAllBets = entries.reduce((s, e) => s + e.baseBet, 0);
-  const reqAvg = hunt && sumAllBets > 0 ? hunt.totalCost / sumAllBets : 0;
+  const reqAvg = hunt && sumAllBets > 0 && totalWon < hunt.totalCost ? hunt.totalCost / sumAllBets : 0;
 
   const biggestWin = opened.length > 0
     ? opened.reduce((best, e) => (e.winAmount ?? 0) > (best.winAmount ?? 0) ? e : best)
