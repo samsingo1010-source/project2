@@ -10,6 +10,7 @@ import Admin from "@/pages/admin";
 import Giveaway from "@/pages/giveaway";
 import Tournament from "@/pages/tournament";
 import BonusHunt from "@/pages/bonus-hunt";
+import BonusHuntWidget from "@/pages/bonus-hunt-widget";
 import Bonuses from "@/pages/bonuses";
 import PreviousResults from "@/pages/previous-results";
 import Shop from "@/pages/shop";
@@ -32,7 +33,6 @@ const PAGE_TITLES: Record<string, string> = {
   "/bonus-hunt": `Bonus Hunt - ${SITE}`,
 };
 
-// Force dark mode + dynamic page title
 function ForceDarkMode() {
   useEffect(() => {
     document.documentElement.classList.add("dark");
@@ -50,23 +50,35 @@ function PageTitle() {
 
 function Router() {
   return (
-    <Layout>
-      <PageTitle />
-      <PageTransition>
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/leaderboard" component={Leaderboard} />
-          <Route path="/previous-results" component={PreviousResults} />
-          <Route path="/rewards" component={Bonuses} />
-          <Route path="/shop" component={Shop} />
-          <Route path="/admin" component={Admin} />
-          <Route path="/giveaway" component={Giveaway} />
-          <Route path="/tournament" component={Tournament} />
-          <Route path="/bonus-hunt" component={BonusHunt} />
-          <Route component={NotFound} />
-        </Switch>
-      </PageTransition>
-    </Layout>
+    <Switch>
+      {/* Standalone widget — no Layout wrapper, transparent background */}
+      <Route path="/bonus-hunt-widget">
+        <div className="w-screen min-h-screen bg-transparent p-4 flex items-end">
+          <BonusHuntWidget />
+        </div>
+      </Route>
+
+      {/* All normal pages */}
+      <Route>
+        <Layout>
+          <PageTitle />
+          <PageTransition>
+            <Switch>
+              <Route path="/" component={Home} />
+              <Route path="/leaderboard" component={Leaderboard} />
+              <Route path="/previous-results" component={PreviousResults} />
+              <Route path="/rewards" component={Bonuses} />
+              <Route path="/shop" component={Shop} />
+              <Route path="/admin" component={Admin} />
+              <Route path="/giveaway" component={Giveaway} />
+              <Route path="/tournament" component={Tournament} />
+              <Route path="/bonus-hunt" component={BonusHunt} />
+              <Route component={NotFound} />
+            </Switch>
+          </PageTransition>
+        </Layout>
+      </Route>
+    </Switch>
   );
 }
 
@@ -87,4 +99,3 @@ function App() {
 }
 
 export default App;
-
