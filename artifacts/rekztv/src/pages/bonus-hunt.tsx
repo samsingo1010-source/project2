@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, Play, RotateCcw, Target, TrendingUp, TrendingDown, Trophy, Gamepad2, ChevronRight, DollarSign } from "lucide-react";
+import { Plus, Trash2, Play, RotateCcw, Target, TrendingUp, TrendingDown, Trophy, Gamepad2, ChevronRight, DollarSign, ExternalLink } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 const ADMIN_USERNAMES = ["rekztv", "azlo26"];
@@ -17,15 +17,6 @@ const BONUS_LABELS: Record<string, { label: string; color: string; bg: string }>
   five_scatter: { label: "🔥",     color: "text-amber-400",  bg: "bg-amber-500/15 border-amber-500/25" },
 };
 
-function avgBuyFor(baseBet: number, bonusType: string) {
-  if (bonusType === "five_scatter") return 0;
-  return baseBet * (bonusType === "super" ? 200 : 100);
-}
-
-function avgBuyDisplay(baseBet: number, bonusType: string) {
-  if (bonusType === "five_scatter") return "🔥";
-  return `$${fmt(avgBuyFor(baseBet, bonusType))}`;
-}
 
 function BonusTypeBadge({ type }: { type: string }) {
   const cfg = BONUS_LABELS[type] ?? BONUS_LABELS.normal;
@@ -43,23 +34,29 @@ function fmt(n: number) {
 // ── Stats bar ─────────────────────────────────────────────────────────────────
 function StatsBar({ hunt, entries }: { hunt: BonusHunt; entries: BonusHuntEntry[] }) {
   const opened = entries.filter((e) => e.winAmount !== null);
+  const pending = entries.filter((e) => e.winAmount === null);
   const totalWon = opened.reduce((s, e) => s + (e.winAmount ?? 0), 0);
-  const totalBuys = entries.reduce((s, e) => s + avgBuyFor(e.baseBet, e.bonusType), 0);
   const pnl = totalWon - hunt.totalCost;
   const avgMulti = opened.length > 0
     ? opened.reduce((s, e) => s + (e.winAmount ?? 0) / e.baseBet, 0) / opened.length
     : null;
-  const neededPerBonus = opened.length < entries.length
-    ? (hunt.totalCost - totalWon) / (entries.length - opened.length)
-    : null;
+  const sumPendingBets = pending.reduce((s, e) => s + e.baseBet, 0);
+  const needed = hunt.totalCost - totalWon;
+  const avgXNeeded = pending.length > 0 && sumPendingBets > 0 ? needed / sumPendingBets : null;
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
       {[
         { label: "Hunt Cost", value: `$${fmt(hunt.totalCost)}`, sub: `${entries.length} bonuses`, icon: Target, color: "text-muted-foreground" },
-        { label: "Won So Far", value: `$${fmt(totalWon)}`, sub: `of $${fmt(totalBuys)} avg buys`, icon: TrendingUp, color: totalWon >= hunt.totalCost ? "text-primary" : "text-muted-foreground" },
-        { label: "P&L", value: `${pnl >= 0 ? "+" : ""}$${fmt(pnl)}`, sub: opened.length > 0 ? `${opened.length}/${entries.length} opened` : "not started", icon: pnl >= 0 ? TrendingUp : TrendingDown, color: pnl >= 0 ? "text-primary" : "text-red-400" },
-        { label: avgMulti !== null ? "Avg Multi" : "Need/Bonus", value: avgMulti !== null ? `${avgMulti.toFixed(2)}x` : neededPerBonus ? `$${fmt(neededPerBonus)}` : "—", sub: avgMulti !== null ? "across opened" : "to break even", icon: Trophy, color: "text-amber-400" },
+        { label: "Won So Far", value: `$${fmt(totalWon)}`, sub: `${opened.length}/${entries.length} opened`, icon: TrendingUp, color: totalWon >= hunt.totalCost ? "text-primary" : "text-muted-foreground" },
+        { label: "P&L", value: `${pnl >= 0 ? "+" : ""}$${fmt(pnl)}`, sub: opened.length > 0 ? "vs hunt cost" : "not started", icon: pnl >= 0 ? TrendingUp : TrendingDown, color: pnl >= 0 ? "text-primary" : "text-red-400" },
+        {
+          label: avgMulti !== null ? "Avg Multi" : "Avg x to Break Even",
+          value: avgMulti !== null ? `${avgMulti.toFixed(2)}x` : avgXNeeded !== null ? `${avgXNeeded.toFixed(2)}x` : "—",
+          sub: avgMulti !== null ? "across opened" : "needed per remaining",
+          icon: Trophy,
+          color: avgMulti !== null ? "text-amber-400" : (avgXNeeded !== null && avgXNeeded <= 100 ? "text-primary" : "text-amber-400"),
+        },
       ].map(({ label, value, sub, icon: Icon, color }) => (
         <div key={label} className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3">
           <div className="flex items-center gap-2 mb-1">
@@ -87,7 +84,6 @@ function EntryRowCollecting({ entry, onRemove, busy }: { entry: BonusHuntEntry; 
         </div>
         <div className="flex items-center gap-3 mt-0.5">
           <span className="text-[11px] text-muted-foreground/50">Bet: <span className="text-foreground/60 font-medium">${fmt(entry.baseBet)}</span></span>
-          <span className="text-[11px] text-muted-foreground/50">Avg buy: <span className="text-foreground/60 font-medium">{avgBuyDisplay(entry.baseBet, entry.bonusType)}</span></span>
         </div>
       </div>
       <button onClick={onRemove} disabled={busy}
@@ -100,9 +96,7 @@ function EntryRowCollecting({ entry, onRemove, busy }: { entry: BonusHuntEntry; 
 
 // ── Entry row (result display) ────────────────────────────────────────────────
 function EntryRowResult({ entry, index }: { entry: BonusHuntEntry; index: number }) {
-  const avgBuy = avgBuyFor(entry.baseBet, entry.bonusType);
   const multi = entry.winAmount != null ? entry.winAmount / entry.baseBet : null;
-  const profit = entry.winAmount != null ? entry.winAmount - avgBuy : null;
   return (
     <div className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
       entry.winAmount != null ? "border-white/8 bg-white/[0.02]" : "border-white/4 bg-white/[0.01] opacity-40"
@@ -113,18 +107,13 @@ function EntryRowResult({ entry, index }: { entry: BonusHuntEntry; index: number
           <span className="text-sm font-semibold text-foreground truncate">{entry.slotName}</span>
           <BonusTypeBadge type={entry.bonusType} />
         </div>
-        <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-          <span className="text-[11px] text-muted-foreground/40">Avg buy: {avgBuyDisplay(entry.baseBet, entry.bonusType)}</span>
-        </div>
+        <span className="text-[11px] text-muted-foreground/40">Bet: ${fmt(entry.baseBet)}</span>
       </div>
       {entry.winAmount != null ? (
         <div className="text-right shrink-0">
           <p className="text-sm font-bold tabular-nums text-foreground">${fmt(entry.winAmount)}</p>
-          <p className="text-[11px] tabular-nums">
-            <span className={`font-semibold ${multi! >= 1 ? "text-primary" : "text-red-400"}`}>{multi!.toFixed(2)}x</span>
-            <span className={`ml-1.5 ${profit! >= 0 ? "text-primary/60" : "text-red-400/60"}`}>
-              {profit! >= 0 ? "+" : ""}${fmt(profit!)}
-            </span>
+          <p className={`text-[11px] font-semibold tabular-nums ${multi! >= 100 ? "text-primary" : "text-red-400"}`}>
+            {multi!.toFixed(2)}x
           </p>
         </div>
       ) : (
@@ -241,15 +230,21 @@ export default function BonusHuntPage() {
             <Target className="w-6 h-6 text-primary" /> Bonus Hunt
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Collect bonuses, then open them all — avg buy = 100× base bet (200× for Super)
+            Collect bonuses, then open them all live on stream
           </p>
         </div>
-        {isAdmin && hunt && (
-          <button onClick={resetHunt} disabled={busy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors disabled:opacity-40">
-            <RotateCcw className="w-3.5 h-3.5" /> Reset Hunt
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          <a href="/bonus-hunt-widget" target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 text-muted-foreground hover:text-foreground hover:border-white/30 text-xs font-medium transition-colors">
+            <ExternalLink className="w-3.5 h-3.5" /> Stream Widget
+          </a>
+          {isAdmin && hunt && (
+            <button onClick={resetHunt} disabled={busy}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors disabled:opacity-40">
+              <RotateCcw className="w-3.5 h-3.5" /> Reset Hunt
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -309,12 +304,6 @@ export default function BonusHuntPage() {
                       placeholder="Base bet"
                       className="w-full bg-white/5 border border-white/10 rounded-lg pl-7 pr-3 py-2 text-sm text-foreground outline-none focus:border-primary/50 placeholder:text-muted-foreground/40" />
                   </div>
-                  {baseBet && parseFloat(baseBet) > 0 && (
-                    <p className="text-[11px] text-muted-foreground/50 -mt-1">
-                      Avg buy: <span className="text-foreground/60 font-semibold">{avgBuyDisplay(parseFloat(baseBet) || 0, bonusType)}</span>
-                    </p>
-                  )}
-
                   <div className="grid grid-cols-3 gap-1.5">
                     {Object.entries(BONUS_LABELS).map(([val, cfg]) => (
                       <button key={val} onClick={() => setBonusType(val)}
@@ -390,7 +379,6 @@ export default function BonusHuntPage() {
                     </div>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground/60 flex-wrap">
                       <span>Base bet: <span className="text-foreground/70 font-medium">${fmt(currentEntry.baseBet)}</span></span>
-                      <span>Avg buy: <span className="text-foreground/70 font-medium">{avgBuyDisplay(currentEntry.baseBet, currentEntry.bonusType)}</span></span>
                     </div>
                   </div>
                   <span className="text-sm text-muted-foreground/40 shrink-0">#{currentEntry.position + 1}</span>
@@ -417,10 +405,6 @@ export default function BonusHuntPage() {
                 {winInput && parseFloat(winInput) >= 0 && (
                   <p className="text-xs text-muted-foreground/50">
                     Multiplier: <span className="text-foreground/70 font-semibold">{(parseFloat(winInput) / currentEntry.baseBet).toFixed(2)}x</span>
-                    {" · "}
-                    P&L: <span className={parseFloat(winInput) >= avgBuyFor(currentEntry.baseBet, currentEntry.bonusType) ? "text-primary/70" : "text-red-400/70"}>
-                      {parseFloat(winInput) - avgBuyFor(currentEntry.baseBet, currentEntry.bonusType) >= 0 ? "+" : ""}${fmt(parseFloat(winInput) - avgBuyFor(currentEntry.baseBet, currentEntry.bonusType))}
-                    </span>
                   </p>
                 )}
               </div>
