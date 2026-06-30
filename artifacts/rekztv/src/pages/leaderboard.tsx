@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-client-react";
 import { Trophy, Users, Clock, Crown, Medal, History, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
+import { FadeUp, FadeIn, Stagger, StaggerItem } from "@/components/motion";
 
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -44,6 +46,7 @@ const PODIUM_CONFIG = {
     badgeText: "text-amber-300",
     height: "pt-14",
     order: "order-1 md:order-2",
+    hoverGlow: "rgba(245,158,11,0.2)",
   },
   2: {
     label: "2nd Place",
@@ -57,6 +60,7 @@ const PODIUM_CONFIG = {
     badgeText: "text-slate-300",
     height: "pt-10",
     order: "order-2 md:order-1",
+    hoverGlow: "rgba(148,163,184,0.15)",
   },
   3: {
     label: "3rd Place",
@@ -70,6 +74,7 @@ const PODIUM_CONFIG = {
     badgeText: "text-orange-300",
     height: "pt-10",
     order: "order-3 md:order-3",
+    hoverGlow: "rgba(234,88,12,0.15)",
   },
 } as const;
 
@@ -88,11 +93,20 @@ function PodiumCard({
 }) {
   const cfg = PODIUM_CONFIG[position];
   return (
-    <div className={`relative pt-6 ${cfg.order}`} data-testid={`card-podium-${position}`}>
+    <motion.div
+      className={`relative pt-6 ${cfg.order}`}
+      data-testid={`card-podium-${position}`}
+      whileHover={{ y: -6, boxShadow: `0 16px 48px ${cfg.hoverGlow}` }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+    >
       {/* Overlapping trophy icon */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full bg-card border border-white/10 shadow-lg">
+      <motion.div
+        className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full bg-card border border-white/10 shadow-lg"
+        whileHover={{ rotate: position === 1 ? [0, -8, 8, 0] : undefined }}
+        transition={{ duration: 0.4 }}
+      >
         {TROPHY_ICONS[position]}
-      </div>
+      </motion.div>
 
       <div className={`flex flex-col items-center justify-center text-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}>
         <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? "bg-amber-400/60" : position === 2 ? "bg-slate-400/40" : "bg-orange-500/40"}`} />
@@ -116,7 +130,7 @@ function PodiumCard({
           {fmt(entry.prize)}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -134,7 +148,7 @@ export default function Leaderboard() {
 
   if (!LEADERBOARD_ACTIVE) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
+      <FadeUp className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
         <div className="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6">
           <Trophy className="w-9 h-9 text-muted-foreground/40" />
         </div>
@@ -152,7 +166,7 @@ export default function Leaderboard() {
         >
           Sign up on Stake with code <strong>rekz</strong>
         </a>
-      </div>
+      </FadeUp>
     );
   }
 
@@ -160,24 +174,26 @@ export default function Leaderboard() {
     <div className="w-full pb-24">
 
       {/* ── HEADER ─────────────────────────────── */}
-      <div
+      <FadeUp
         className="pt-14 pb-10 text-center"
         style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.7) 0%, transparent 100%)", backdropFilter: "blur(2px)" }}
       >
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
-          <a
+          <motion.a
             href="https://stake.com/?offer=rekz&c=3eo7TyQF"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-colors group"
             data-testid="link-stake-logo"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.97 }}
           >
             <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
             <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
               Use code <strong className="text-foreground">rekz</strong>
             </span>
-          </a>
+          </motion.a>
 
           <div>
             <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none mb-2">
@@ -213,9 +229,11 @@ export default function Leaderboard() {
           )}
 
           {/* Countdown */}
-          <div
+          <motion.div
             className="flex flex-col items-center gap-1.5 px-6 py-3 rounded-xl border border-primary/20 bg-primary/5 w-full max-w-xs sm:max-w-none sm:w-auto sm:flex-row sm:gap-4"
             style={{ backdropFilter: "blur(8px)" }}
+            whileHover={{ borderColor: "rgba(59,130,246,0.4)" }}
+            transition={{ duration: 0.2 }}
           >
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-widest">
               <Clock className="w-3.5 h-3.5" /> Resets in
@@ -233,10 +251,10 @@ export default function Leaderboard() {
               <span className="text-primary">{String(countdown.seconds).padStart(2, "0")}</span>
               <span className="text-primary/70">s</span>
             </div>
-          </div>
+          </motion.div>
 
         </div>
-      </div>
+      </FadeUp>
 
       {/* ── PODIUM ─────────────────────────────── */}
       <div className="container mx-auto px-4 md:px-6 mt-10">
@@ -245,83 +263,96 @@ export default function Leaderboard() {
             {[0, 1, 2].map((i) => <Skeleton key={i} className={`rounded-2xl ${i === 1 ? "h-56" : "h-44"}`} />)}
           </div>
         ) : first && second && third ? (
-          <div
+          <Stagger
             className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12 md:items-end"
-            data-testid="section-podium"
+            staggerChildren={0.12}
+            delayChildren={0.05}
           >
-            <PodiumCard entry={second} position={2} />
-            <PodiumCard entry={first} position={1} />
-            <PodiumCard entry={third} position={3} />
-          </div>
+            <StaggerItem><PodiumCard entry={second} position={2} /></StaggerItem>
+            <StaggerItem><PodiumCard entry={first}  position={1} /></StaggerItem>
+            <StaggerItem><PodiumCard entry={third}  position={3} /></StaggerItem>
+          </Stagger>
         ) : null}
 
         {/* ── REST OF TABLE ───────────────────── */}
         {rest.length > 0 && (
-          <div
-            className="rounded-2xl overflow-hidden border border-white/8"
-            style={{ background: "rgba(8,12,24,0.6)", backdropFilter: "blur(12px)" }}
-          >
-            <div className="px-6 py-4 border-b border-white/5 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-primary" />
-              <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Rankings</span>
-            </div>
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-white/5">
-                  <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest w-20 text-center">Rank</th>
-                  <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Player</th>
-                  <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest text-right">Wagered</th>
-                  <th className="py-3 px-6 text-xs font-semibold text-primary/70 uppercase tracking-widest text-right">Prize</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rest.map((entry, i) => (
-                  <tr
-                    key={entry.id}
-                    className="border-b border-white/[0.04] hover:bg-white/[0.025] transition-colors"
-                    data-testid={`row-leaderboard-${entry.id}`}
-                  >
-                    <td className="py-4 px-6 text-center">
-                      <span className="text-base font-black text-muted-foreground/60 tabular-nums">
-                        {String(entry.rank).padStart(2, "0")}
-                      </span>
-                    </td>
-                    <td className="py-4 px-6">
-                      <span className="font-bold text-foreground">{entry.username}</span>
-                    </td>
-                    <td className="py-4 px-6 text-right tabular-nums">
-                      <span className="text-sm text-muted-foreground">{fmt(entry.wagered)}</span>
-                    </td>
-                    <td className="py-4 px-6 text-right tabular-nums">
-                      <span className={`text-sm font-bold ${entry.prize > 0 ? "text-primary" : "text-muted-foreground/40"}`}>
-                        {entry.prize > 0 ? fmt(entry.prize) : "—"}
-                      </span>
-                    </td>
+          <FadeUp>
+            <div
+              className="rounded-2xl overflow-hidden border border-white/8"
+              style={{ background: "rgba(8,12,24,0.6)", backdropFilter: "blur(12px)" }}
+              data-testid="section-podium"
+            >
+              <div className="px-6 py-4 border-b border-white/5 flex items-center gap-2">
+                <Zap className="w-4 h-4 text-primary" />
+                <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Rankings</span>
+              </div>
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-white/5">
+                    <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest w-20 text-center">Rank</th>
+                    <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Player</th>
+                    <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest text-right">Wagered</th>
+                    <th className="py-3 px-6 text-xs font-semibold text-primary/70 uppercase tracking-widest text-right">Prize</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rest.map((entry, i) => (
+                    <motion.tr
+                      key={entry.id}
+                      className="border-b border-white/[0.04] transition-colors"
+                      data-testid={`row-leaderboard-${entry.id}`}
+                      initial={{ opacity: 0, x: -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.35, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      whileHover={{ backgroundColor: "rgba(255,255,255,0.025)" }}
+                    >
+                      <td className="py-4 px-6 text-center">
+                        <span className="text-base font-black text-muted-foreground/60 tabular-nums">
+                          {String(entry.rank).padStart(2, "0")}
+                        </span>
+                      </td>
+                      <td className="py-4 px-6">
+                        <span className="font-bold text-foreground">{entry.username}</span>
+                      </td>
+                      <td className="py-4 px-6 text-right tabular-nums">
+                        <span className="text-sm text-muted-foreground">{fmt(entry.wagered)}</span>
+                      </td>
+                      <td className="py-4 px-6 text-right tabular-nums">
+                        <span className={`text-sm font-bold ${entry.prize > 0 ? "text-primary" : "text-muted-foreground/40"}`}>
+                          {entry.prize > 0 ? fmt(entry.prize) : "—"}
+                        </span>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </FadeUp>
         )}
 
         {/* Empty state */}
         {!loadingEntries && sorted.length === 0 && (
-          <div className="py-20 text-center text-muted-foreground">
+          <FadeIn className="py-20 text-center text-muted-foreground">
             <Trophy className="w-14 h-14 mx-auto mb-5 opacity-15" />
             <p className="text-lg font-semibold">No entries yet</p>
             <p className="text-sm mt-1 opacity-60">Start wagering to claim the top spot!</p>
-          </div>
+          </FadeIn>
         )}
 
         {/* Previous results */}
-        <div className="mt-10 text-center">
+        <FadeIn className="mt-10 text-center" delay={0.1}>
           <Link href="/previous-results">
-            <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all text-sm font-medium text-muted-foreground hover:text-foreground">
+            <motion.button
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/10 bg-white/5 font-medium text-sm text-muted-foreground hover:text-foreground transition-colors"
+              whileHover={{ scale: 1.04, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(255,255,255,0.08)" }}
+              whileTap={{ scale: 0.97 }}
+            >
               <History className="w-4 h-4" />
               Previous Month's Results
-            </button>
+            </motion.button>
           </Link>
-        </div>
+        </FadeIn>
       </div>
     </div>
   );
