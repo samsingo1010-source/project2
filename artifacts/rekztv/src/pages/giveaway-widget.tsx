@@ -142,14 +142,66 @@ function SlotReel({
   );
 }
 
+// ── Continuously scrolling entry preview ───────────────────────────────────────
+const SCROLL_ITEM_W = 70;
+const SCROLL_SPEED  = 38; // px per second
+
+function ScrollingReel({ entries }: { entries: GiveawayEntry[] }) {
+  if (entries.length === 0) {
+    return (
+      <div style={{ height: 90, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>Waiting for entries…</span>
+      </div>
+    );
+  }
+
+  // Duplicate so the second half starts exactly where the first ends → seamless loop
+  const doubled   = [...entries, ...entries];
+  const totalW    = entries.length * SCROLL_ITEM_W;
+  // translateX(-50%) moves by half the element width = one full set
+  const duration  = Math.max(5, totalW / SCROLL_SPEED);
+
+  return (
+    <div style={{ position: "relative", overflow: "hidden", height: 90 }}>
+      {/* left + right fades */}
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 48, zIndex: 2, pointerEvents: "none",
+        background: `linear-gradient(to right, ${C.bg}, transparent)` }} />
+      <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 48, zIndex: 2, pointerEvents: "none",
+        background: `linear-gradient(to left, ${C.bg}, transparent)` }} />
+
+      <div style={{
+        display: "flex", alignItems: "center", height: 90,
+        width: doubled.length * SCROLL_ITEM_W,
+        animation: `gw-scroll ${duration}s linear infinite`,
+        willChange: "transform",
+      }}>
+        {doubled.map((e, i) => (
+          <div key={i} style={{
+            width: SCROLL_ITEM_W, flexShrink: 0,
+            display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
+          }}>
+            <Avatar username={e.username} profilePic={e.profilePic} size={42} />
+            <span style={{
+              fontSize: 9, fontWeight: 700, color: C.muted, textAlign: "center",
+              maxWidth: SCROLL_ITEM_W - 8,
+              overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+            }}>
+              {e.username}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Sparkle CSS animation (injected once) ─────────────────────────────────────
 const STYLE = `
-@keyframes gw-pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
-@keyframes gw-glow  { 0%,100%{box-shadow:0 0 18px 4px rgba(250,204,21,0.25)} 50%{box-shadow:0 0 32px 10px rgba(250,204,21,0.55)} }
-@keyframes gw-in    { from{opacity:0;transform:scale(.88) translateY(6px)} to{opacity:1;transform:scale(1) translateY(0)} }
-@keyframes gw-badge { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
-@keyframes gw-spin  { to{transform:rotate(360deg)} }
-@keyframes gw-ticker{ 0%{opacity:0.5}50%{opacity:1}100%{opacity:0.5} }
+@keyframes gw-pulse  { 0%,100%{opacity:.6} 50%{opacity:1} }
+@keyframes gw-glow   { 0%,100%{box-shadow:0 0 18px 4px rgba(250,204,21,0.25)} 50%{box-shadow:0 0 32px 10px rgba(250,204,21,0.55)} }
+@keyframes gw-in     { from{opacity:0;transform:scale(.88) translateY(6px)} to{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes gw-badge  { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+@keyframes gw-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
 `;
 
 // ── Main widget ────────────────────────────────────────────────────────────────
