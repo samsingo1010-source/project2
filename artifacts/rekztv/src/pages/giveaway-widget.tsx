@@ -418,6 +418,19 @@ export default function GiveawayWidget() {
               }}>
                 {winner?.username ?? "—"}
               </div>
+              {winner?.stakeUsername && (
+                <div style={{
+                  display: "inline-flex", alignItems: "center", gap: 5,
+                  marginTop: 6,
+                  background: "rgba(83,252,24,0.12)", border: "1px solid rgba(83,252,24,0.3)",
+                  borderRadius: 6, padding: "2px 8px",
+                }}>
+                  <span style={{ fontSize: 11, color: "rgba(83,252,24,0.6)", fontWeight: 700 }}>stake</span>
+                  <span style={{ fontSize: 12, color: "#53FC18", fontWeight: 800, fontFamily: "monospace" }}>
+                    {winner.stakeUsername}
+                  </span>
+                </div>
+              )}
             </div>
             <div style={{ fontSize: 44, flexShrink: 0 }}>🎉</div>
           </div>
