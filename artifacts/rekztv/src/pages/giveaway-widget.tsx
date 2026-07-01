@@ -146,7 +146,7 @@ function SlotReel({
 
 // ── Continuously scrolling entry preview ───────────────────────────────────────
 const SCROLL_ITEM_W = 58;
-const SCROLL_SPEED  = 36; // px per second
+const SCROLL_SPEED  = 40; // px per second
 
 function ScrollingReel({ entries }: { entries: GiveawayEntry[] }) {
   if (entries.length === 0) {
@@ -157,9 +157,18 @@ function ScrollingReel({ entries }: { entries: GiveawayEntry[] }) {
     );
   }
 
-  const doubled  = [...entries, ...entries];
-  const totalW   = entries.length * SCROLL_ITEM_W;
-  const duration = Math.max(4, totalW / SCROLL_SPEED);
+  // Always fill at least 3× the card width so the loop looks seamless even
+  // with very few entries (e.g. 1 entry would otherwise leave huge gaps).
+  const CARD_W   = VISIBLE * ITEM_W; // 448
+  const minItems = Math.ceil((CARD_W * 3) / SCROLL_ITEM_W);
+  const filled: GiveawayEntry[] = [];
+  while (filled.length < minItems) filled.push(...entries);
+
+  // Double the filled array — CSS animation scrolls exactly -50% for a
+  // seamless infinite loop.
+  const doubled  = [...filled, ...filled];
+  const totalW   = filled.length * SCROLL_ITEM_W;
+  const duration = totalW / SCROLL_SPEED;
 
   return (
     <div style={{ position: "relative", overflow: "hidden", height: REEL_H, width: "100%" }}>
@@ -170,7 +179,7 @@ function ScrollingReel({ entries }: { entries: GiveawayEntry[] }) {
       <div style={{
         display: "flex", alignItems: "center", height: REEL_H,
         width: doubled.length * SCROLL_ITEM_W,
-        animation: `gw-scroll ${duration}s linear infinite`,
+        animation: `gw-scroll ${duration.toFixed(1)}s linear infinite`,
         willChange: "transform",
       }}>
         {doubled.map((e, i) => (
@@ -333,13 +342,16 @@ export default function GiveawayWidget() {
           <div style={{ ...headerBase, background: C.surface }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ color: C.white, fontWeight: 800, fontSize: 12 }}>🎁 Giveaway</span>
-              <span style={{
-                color: C.white, fontSize: 12, fontWeight: 900, fontFamily: "monospace",
-                background: C.primaryDim, border: `1px solid ${C.primary}55`,
-                borderRadius: 5, padding: "1px 7px",
-              }}>
-                {giveaway?.keyword ?? "—"}
-              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                <span style={{ color: C.muted, fontSize: 9, fontWeight: 600 }}>keyword:</span>
+                <span style={{
+                  color: C.white, fontSize: 12, fontWeight: 900, fontFamily: "monospace",
+                  background: C.primaryDim, border: `1px solid ${C.primary}55`,
+                  borderRadius: 5, padding: "1px 7px",
+                }}>
+                  {giveaway?.keyword ?? "—"}
+                </span>
+              </div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ color: C.muted, fontSize: 10, fontWeight: 600 }}>
