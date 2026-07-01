@@ -17,6 +17,7 @@ interface Winner {
   profilePic: string | null;
   wonAt: string;
   keyword: string;
+  stakeUsername: string | null;
 }
 
 // ── Colour tokens ──────────────────────────────────────────────────────────────

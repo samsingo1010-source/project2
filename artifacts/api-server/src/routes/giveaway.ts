@@ -149,6 +149,7 @@ router.get("/giveaway/winners", async (req, res) => {
         profilePic: sql<string | null>`coalesce(${giveawayEntriesTable.profilePic}, ${usersTable.profilePic})`,
         wonAt: giveawayEntriesTable.wonAt,
         keyword: giveawaysTable.keyword,
+        stakeUsername: usersTable.stakeUsername,
       })
       .from(giveawayEntriesTable)
       .innerJoin(giveawaysTable, eq(giveawayEntriesTable.giveawayId, giveawaysTable.id))
