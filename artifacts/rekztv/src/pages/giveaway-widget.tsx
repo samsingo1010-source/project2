@@ -344,52 +344,39 @@ export default function GiveawayWidget() {
         </div>
 
       ) : phase === "active" ? (
-        /* ── Active: keyword + entry count ── */
+        /* ── Active: keyword + slow rolling preview ── */
         <div style={{
           ...cardBase,
           background: C.bg, border: `1px solid ${C.border}`,
         }}>
           <div style={{ ...headerBase, background: C.surface }}>
-            <span style={{ color: C.white, fontWeight: 800, fontSize: 14 }}>🎁 Giveaway</span>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <div style={{
-                width: 7, height: 7, borderRadius: "50%",
-                background: C.green, animation: "gw-pulse 1.6s ease-in-out infinite",
-              }} />
-              <span style={{ color: C.green, fontSize: 11, fontWeight: 700 }}>LIVE</span>
-            </div>
-          </div>
-
-          <div style={{
-            height: CONTENT_H, padding: "0 16px",
-            display: "flex", flexDirection: "column", justifyContent: "center", gap: 16,
-          }}>
-            {/* keyword */}
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ color: C.muted, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>Keyword</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ color: C.white, fontWeight: 800, fontSize: 13 }}>🎁 Giveaway</span>
               <span style={{
-                color: C.white, fontSize: 20, fontWeight: 900, fontFamily: "monospace",
-                letterSpacing: "0.03em",
+                color: C.white, fontSize: 13, fontWeight: 900, fontFamily: "monospace",
                 background: C.primaryDim, border: `1px solid ${C.primary}55`,
-                borderRadius: 8, padding: "2px 12px",
+                borderRadius: 6, padding: "1px 8px",
               }}>
                 {giveaway?.keyword ?? "—"}
               </span>
             </div>
-
-            {/* entries */}
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ color: C.muted, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>Entries</span>
-              <span style={{
-                color: C.white, fontSize: 36, fontWeight: 900, lineHeight: 1,
-                animation: "gw-ticker 2s ease-in-out infinite",
-              }}>
-                {entryCount}
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>
+                <span style={{ color: C.white, fontWeight: 800 }}>{entryCount}</span>
+                {" "}entered
               </span>
-              <span style={{ color: C.muted, fontSize: 13, fontWeight: 600 }}>
-                {entryCount === 1 ? "person" : "people"}
-              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <div style={{
+                  width: 6, height: 6, borderRadius: "50%",
+                  background: C.green, animation: "gw-pulse 1.6s ease-in-out infinite",
+                }} />
+                <span style={{ color: C.green, fontSize: 10, fontWeight: 700 }}>LIVE</span>
+              </div>
             </div>
+          </div>
+
+          <div style={{ height: CONTENT_H, display: "flex", alignItems: "center" }}>
+            <ScrollingReel entries={entries} />
           </div>
         </div>
 
