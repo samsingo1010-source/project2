@@ -11,6 +11,7 @@ import Giveaway from "@/pages/giveaway";
 import Tournament from "@/pages/tournament";
 import BonusHunt from "@/pages/bonus-hunt";
 import BonusHuntWidget from "@/pages/bonus-hunt-widget";
+import GiveawayWidget from "@/pages/giveaway-widget";
 import Bonuses from "@/pages/bonuses";
 import PreviousResults from "@/pages/previous-results";
 import Shop from "@/pages/shop";
@@ -55,6 +56,12 @@ function Router() {
       <Route path="/bonus-hunt-widget">
         <div className="w-screen min-h-screen bg-transparent p-4 flex items-end">
           <BonusHuntWidget />
+        </div>
+      </Route>
+
+      <Route path="/giveaway-widget">
+        <div className="w-screen min-h-screen bg-transparent p-4 flex items-end">
+          <GiveawayWidget />
         </div>
       </Route>
 
