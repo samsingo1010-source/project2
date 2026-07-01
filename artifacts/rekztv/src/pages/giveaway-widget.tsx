@@ -60,9 +60,11 @@ function Avatar({ username, size = 48, profilePic }: { username: string; size?: 
 }
 
 // ── Slot reel (horizontal, lightweight) ────────────────────────────────────────
-const ITEM_W = 88;
-const VISIBLE = 7;
-const CENTER = 3;
+// 7 items × 64 px = 448 px → fills the card width exactly, no padding needed
+const ITEM_W   = 64;
+const VISIBLE  = 7;
+const CENTER   = 3;
+const REEL_H   = 64; // px, fits in the compact content area
 
 function SlotReel({
   entries,
@@ -115,23 +117,23 @@ function SlotReel({
   if (pool.length === 0) return null;
 
   return (
-    <div style={{ position: "relative", width: totalW, height: 90, overflow: "hidden", borderRadius: 10 }}>
+    <div style={{ position: "relative", width: totalW, height: REEL_H, overflow: "hidden", borderRadius: 8 }}>
       {/* fades */}
-      <div style={{ position: "absolute", inset: 0, left: 0, width: ITEM_W * 1.2, zIndex: 2, pointerEvents: "none",
+      <div style={{ position: "absolute", inset: 0, left: 0, width: ITEM_W, zIndex: 2, pointerEvents: "none",
         background: `linear-gradient(to right, ${C.bg}, transparent)` }} />
-      <div style={{ position: "absolute", inset: 0, left: "auto", right: 0, width: ITEM_W * 1.2, zIndex: 2, pointerEvents: "none",
+      <div style={{ position: "absolute", inset: 0, left: "auto", right: 0, width: ITEM_W, zIndex: 2, pointerEvents: "none",
         background: `linear-gradient(to left, ${C.bg}, transparent)` }} />
       {/* center spotlight */}
       <div style={{
-        position: "absolute", top: 4, bottom: 4, left: CENTER * ITEM_W, width: ITEM_W, zIndex: 3,
-        border: `1px solid ${C.primary}66`, borderRadius: 8, background: C.primaryDim, pointerEvents: "none",
+        position: "absolute", top: 3, bottom: 3, left: CENTER * ITEM_W, width: ITEM_W, zIndex: 3,
+        border: `1px solid ${C.primary}66`, borderRadius: 6, background: C.primaryDim, pointerEvents: "none",
       }} />
       {/* reel */}
-      <div ref={innerRef} style={{ position: "absolute", top: 0, left: 0, display: "flex", alignItems: "center", height: 90, willChange: "transform" }}>
+      <div ref={innerRef} style={{ position: "absolute", top: 0, left: 0, display: "flex", alignItems: "center", height: REEL_H, willChange: "transform" }}>
         {fullReel.map((e, i) => (
-          <div key={i} style={{ width: ITEM_W, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
-            <Avatar username={e.username} profilePic={e.profilePic} size={48} />
-            <span style={{ fontSize: 10, fontWeight: 700, color: C.label, maxWidth: ITEM_W - 8,
+          <div key={i} style={{ width: ITEM_W, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flexShrink: 0 }}>
+            <Avatar username={e.username} profilePic={e.profilePic} size={36} />
+            <span style={{ fontSize: 8, fontWeight: 700, color: C.label, maxWidth: ITEM_W - 6,
               overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {e.username}
             </span>
@@ -143,49 +145,39 @@ function SlotReel({
 }
 
 // ── Continuously scrolling entry preview ───────────────────────────────────────
-const SCROLL_ITEM_W = 70;
-const SCROLL_SPEED  = 38; // px per second
+const SCROLL_ITEM_W = 58;
+const SCROLL_SPEED  = 36; // px per second
 
 function ScrollingReel({ entries }: { entries: GiveawayEntry[] }) {
   if (entries.length === 0) {
     return (
-      <div style={{ height: 90, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>Waiting for entries…</span>
+      <div style={{ height: REEL_H, display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
+        <span style={{ color: C.muted, fontSize: 10, fontWeight: 600 }}>Waiting for entries…</span>
       </div>
     );
   }
 
-  // Duplicate so the second half starts exactly where the first ends → seamless loop
-  const doubled   = [...entries, ...entries];
-  const totalW    = entries.length * SCROLL_ITEM_W;
-  // translateX(-50%) moves by half the element width = one full set
-  const duration  = Math.max(5, totalW / SCROLL_SPEED);
+  const doubled  = [...entries, ...entries];
+  const totalW   = entries.length * SCROLL_ITEM_W;
+  const duration = Math.max(4, totalW / SCROLL_SPEED);
 
   return (
-    <div style={{ position: "relative", overflow: "hidden", height: 90 }}>
-      {/* left + right fades */}
-      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 48, zIndex: 2, pointerEvents: "none",
+    <div style={{ position: "relative", overflow: "hidden", height: REEL_H, width: "100%" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 40, zIndex: 2, pointerEvents: "none",
         background: `linear-gradient(to right, ${C.bg}, transparent)` }} />
-      <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 48, zIndex: 2, pointerEvents: "none",
+      <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 40, zIndex: 2, pointerEvents: "none",
         background: `linear-gradient(to left, ${C.bg}, transparent)` }} />
-
       <div style={{
-        display: "flex", alignItems: "center", height: 90,
+        display: "flex", alignItems: "center", height: REEL_H,
         width: doubled.length * SCROLL_ITEM_W,
         animation: `gw-scroll ${duration}s linear infinite`,
         willChange: "transform",
       }}>
         {doubled.map((e, i) => (
-          <div key={i} style={{
-            width: SCROLL_ITEM_W, flexShrink: 0,
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
-          }}>
-            <Avatar username={e.username} profilePic={e.profilePic} size={42} />
-            <span style={{
-              fontSize: 9, fontWeight: 700, color: C.muted, textAlign: "center",
-              maxWidth: SCROLL_ITEM_W - 8,
-              overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-            }}>
+          <div key={i} style={{ width: SCROLL_ITEM_W, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+            <Avatar username={e.username} profilePic={e.profilePic} size={34} />
+            <span style={{ fontSize: 8, fontWeight: 700, color: C.muted, textAlign: "center",
+              maxWidth: SCROLL_ITEM_W - 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {e.username}
             </span>
           </div>
@@ -301,25 +293,22 @@ export default function GiveawayWidget() {
 
   const entryCount = entries.length;
 
-  // Fixed dimensions derived from the rolling state:
-  // width  = 7 slots × 88px + 32px padding = 648px
-  // header = 41px, content area = 156px  → total card = 197px
-  const CARD_W    = VISIBLE * ITEM_W + 32; // 648
-  const HEADER_H  = 41;
-  const CONTENT_H = 156;
+  // Target: 448 × 115 px
+  // 7 slot items × 64 px = 448 px wide (no horizontal padding on reel)
+  const CARD_W    = VISIBLE * ITEM_W; // 448
+  const HEADER_H  = 30;
+  const CONTENT_H = 85; // 115 - 30 = 85
 
-  // Shared header style
   const headerBase: React.CSSProperties = {
     display: "flex", alignItems: "center", justifyContent: "space-between",
-    padding: "10px 16px", height: HEADER_H,
+    padding: "0 12px", height: HEADER_H,
     borderBottom: `1px solid ${C.border}`, flexShrink: 0,
   };
 
-  // Shared card shell
   const cardBase: React.CSSProperties = {
-    width: CARD_W, borderRadius: 14, overflow: "hidden",
+    width: CARD_W, borderRadius: 10, overflow: "hidden",
     display: "flex", flexDirection: "column",
-    boxShadow: "0 8px 32px rgba(0,0,0,0.7)",
+    boxShadow: "0 6px 24px rgba(0,0,0,0.8)",
   };
 
   return (
@@ -327,90 +316,65 @@ export default function GiveawayWidget() {
       <style>{STYLE}</style>
 
       {phase === "idle" ? (
-        /* ── Idle: same card footprint, centred message ── */
-        <div style={{
-          ...cardBase,
-          background: C.bg, border: `1px solid ${C.border}`,
-        }}>
+        /* ── Idle ── */
+        <div style={{ ...cardBase, background: C.bg, border: `1px solid ${C.border}` }}>
           <div style={{ ...headerBase, background: C.surface }}>
-            <span style={{ color: C.white, fontWeight: 800, fontSize: 14 }}>🎁 Giveaway</span>
-            <div style={{ width: 7, height: 7, borderRadius: "50%", background: "rgba(255,255,255,0.18)" }} />
+            <span style={{ color: C.white, fontWeight: 800, fontSize: 12 }}>🎁 Giveaway</span>
+            <div style={{ width: 6, height: 6, borderRadius: "50%", background: "rgba(255,255,255,0.18)" }} />
           </div>
-          <div style={{
-            height: CONTENT_H, display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <span style={{ color: C.muted, fontSize: 13, fontWeight: 600 }}>No giveaway active</span>
+          <div style={{ height: CONTENT_H, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>No giveaway active</span>
           </div>
         </div>
 
       ) : phase === "active" ? (
-        /* ── Active: keyword + slow rolling preview ── */
-        <div style={{
-          ...cardBase,
-          background: C.bg, border: `1px solid ${C.border}`,
-        }}>
+        /* ── Active: header with keyword + count, scrolling reel below ── */
+        <div style={{ ...cardBase, background: C.bg, border: `1px solid ${C.border}` }}>
           <div style={{ ...headerBase, background: C.surface }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: C.white, fontWeight: 800, fontSize: 13 }}>🎁 Giveaway</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ color: C.white, fontWeight: 800, fontSize: 12 }}>🎁 Giveaway</span>
               <span style={{
-                color: C.white, fontSize: 13, fontWeight: 900, fontFamily: "monospace",
+                color: C.white, fontSize: 12, fontWeight: 900, fontFamily: "monospace",
                 background: C.primaryDim, border: `1px solid ${C.primary}55`,
-                borderRadius: 6, padding: "1px 8px",
+                borderRadius: 5, padding: "1px 7px",
               }}>
                 {giveaway?.keyword ?? "—"}
               </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>
-                <span style={{ color: C.white, fontWeight: 800 }}>{entryCount}</span>
-                {" "}entered
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ color: C.muted, fontSize: 10, fontWeight: 600 }}>
+                <span style={{ color: C.white, fontWeight: 800 }}>{entryCount}</span>{" "}entered
               </span>
-              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <div style={{
-                  width: 6, height: 6, borderRadius: "50%",
-                  background: C.green, animation: "gw-pulse 1.6s ease-in-out infinite",
-                }} />
-                <span style={{ color: C.green, fontSize: 10, fontWeight: 700 }}>LIVE</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                <div style={{ width: 5, height: 5, borderRadius: "50%", background: C.green, animation: "gw-pulse 1.6s ease-in-out infinite" }} />
+                <span style={{ color: C.green, fontSize: 9, fontWeight: 700 }}>LIVE</span>
               </div>
             </div>
           </div>
-
           <div style={{ height: CONTENT_H, display: "flex", alignItems: "center" }}>
             <ScrollingReel entries={entries} />
           </div>
         </div>
 
       ) : phase === "rolling" ? (
-        /* ── Rolling animation ── */
-        <div style={{
-          ...cardBase,
-          background: C.bg, border: `1px solid ${C.primary}66`,
-          boxShadow: `0 8px 36px rgba(124,58,237,0.45)`,
-        }}>
+        /* ── Rolling ── */
+        <div style={{ ...cardBase, background: C.bg, border: `1px solid ${C.primary}66`, boxShadow: `0 6px 28px rgba(124,58,237,0.5)` }}>
           <div style={{ ...headerBase, background: C.surface }}>
-            <span style={{ color: C.white, fontWeight: 800, fontSize: 14 }}>🎁 Giveaway</span>
-            <span style={{ color: "#a78bfa", fontSize: 12, fontWeight: 700, animation: "gw-pulse 0.8s ease-in-out infinite" }}>
-              ● Picking winner…
-            </span>
-          </div>
-
-          <div style={{
-            height: CONTENT_H, padding: "0 16px",
-            display: "flex", flexDirection: "column", justifyContent: "center", gap: 10,
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ color: C.muted, fontSize: 12, fontWeight: 600 }}>Keyword</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ color: C.white, fontWeight: 800, fontSize: 12 }}>🎁 Giveaway</span>
               <span style={{
-                color: C.white, fontWeight: 900, fontFamily: "monospace", fontSize: 16,
+                color: C.white, fontSize: 11, fontWeight: 900, fontFamily: "monospace",
                 background: C.primaryDim, border: `1px solid ${C.primary}55`,
-                borderRadius: 8, padding: "2px 10px",
+                borderRadius: 5, padding: "1px 7px",
               }}>
                 {giveaway?.keyword ?? "—"}
               </span>
-              <span style={{ marginLeft: "auto", color: C.muted, fontSize: 12 }}>
-                {rollEntries.length} entries
-              </span>
             </div>
+            <span style={{ color: "#a78bfa", fontSize: 10, fontWeight: 700, animation: "gw-pulse 0.8s ease-in-out infinite" }}>
+              ● Picking winner… ({rollEntries.length})
+            </span>
+          </div>
+          <div style={{ height: CONTENT_H, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <SlotReel
               entries={rollEntries}
               winner={pendingEntry}
@@ -425,33 +389,30 @@ export default function GiveawayWidget() {
         /* ── Winner reveal ── */
         <div style={{
           ...cardBase,
-          background: C.bg,
-          border: `1px solid rgba(250,204,21,0.4)`,
-          boxShadow: "0 0 32px 8px rgba(250,204,21,0.2)",
+          background: C.bg, border: `1px solid rgba(250,204,21,0.4)`,
+          boxShadow: "0 0 28px 6px rgba(250,204,21,0.22)",
           animation: revealVisible ? "gw-glow 2.2s ease-in-out infinite" : "none",
-          opacity: revealVisible ? 1 : 0,
-          transition: "opacity 0.4s ease",
+          opacity: revealVisible ? 1 : 0, transition: "opacity 0.4s ease",
         }}>
           <div style={{ ...headerBase, background: "rgba(250,204,21,0.08)", borderBottom: `1px solid rgba(250,204,21,0.2)` }}>
-            <span style={{ color: C.gold, fontWeight: 800, fontSize: 14 }}>🏆 Winner!</span>
-            <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>
+            <span style={{ color: C.gold, fontWeight: 800, fontSize: 12 }}>🏆 Winner!</span>
+            <span style={{ color: C.muted, fontSize: 10, fontWeight: 600 }}>
               {giveaway?.keyword ?? winner?.keyword ?? ""}
             </span>
           </div>
-
           <div style={{
-            height: CONTENT_H, padding: "0 20px",
-            display: "flex", alignItems: "center", gap: 20,
+            height: CONTENT_H, padding: "0 14px",
+            display: "flex", alignItems: "center", gap: 14,
             animation: revealVisible ? "gw-in 0.45s cubic-bezier(.22,.68,0,1.2) both" : "none",
           }}>
-            {winner && <Avatar username={winner.username} profilePic={winner.profilePic} size={72} />}
+            {winner && <Avatar username={winner.username} profilePic={winner.profilePic} size={52} />}
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ color: "rgba(250,204,21,0.65)", fontSize: 10, fontWeight: 700,
-                textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}>
+              <div style={{ color: "rgba(250,204,21,0.6)", fontSize: 8, fontWeight: 700,
+                textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 3 }}>
                 Congratulations
               </div>
               <div style={{
-                color: C.gold, fontSize: 32, fontWeight: 900, lineHeight: 1.1,
+                color: C.gold, fontSize: 22, fontWeight: 900, lineHeight: 1.1,
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                 animation: "gw-badge 2s ease-in-out infinite",
               }}>
@@ -459,19 +420,18 @@ export default function GiveawayWidget() {
               </div>
               {winner?.stakeUsername && (
                 <div style={{
-                  display: "inline-flex", alignItems: "center", gap: 5,
-                  marginTop: 6,
+                  display: "inline-flex", alignItems: "center", gap: 4, marginTop: 4,
                   background: "rgba(83,252,24,0.12)", border: "1px solid rgba(83,252,24,0.3)",
-                  borderRadius: 6, padding: "2px 8px",
+                  borderRadius: 5, padding: "1px 6px",
                 }}>
-                  <span style={{ fontSize: 11, color: "rgba(83,252,24,0.6)", fontWeight: 700 }}>stake</span>
-                  <span style={{ fontSize: 12, color: "#53FC18", fontWeight: 800, fontFamily: "monospace" }}>
+                  <span style={{ fontSize: 9, color: "rgba(83,252,24,0.6)", fontWeight: 700 }}>stake</span>
+                  <span style={{ fontSize: 10, color: "#53FC18", fontWeight: 800, fontFamily: "monospace" }}>
                     {winner.stakeUsername}
                   </span>
                 </div>
               )}
             </div>
-            <div style={{ fontSize: 44, flexShrink: 0 }}>🎉</div>
+            <div style={{ fontSize: 32, flexShrink: 0 }}>🎉</div>
           </div>
         </div>
       )}
