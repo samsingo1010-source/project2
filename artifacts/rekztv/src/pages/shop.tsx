@@ -407,8 +407,8 @@ export default function Shop() {
                 <Coins className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">5 pts every 5 min</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Points are awarded every 5 minutes — that's <span className="text-primary font-semibold">60 pts/hour</span> for watching.</p>
+                <p className="text-sm font-semibold text-foreground">1 pt per message</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Earn <span className="text-primary font-semibold">1 point</span> for every message you send in chat.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
