@@ -467,7 +467,7 @@ export default function Shop() {
         {user && (
           <>
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
                 {[1, 2, 3, 4].map((i) => (
                   <div key={i} className="h-44 rounded-2xl bg-white/3 border border-white/8 animate-pulse" />
                 ))}
@@ -478,7 +478,7 @@ export default function Shop() {
                 <p>No items in the shop yet. Check back soon!</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
                 {items.map((item) => {
                   const canAfford = localPoints === null || localPoints >= item.pointsCost;
                   const isBuying = purchasing === item.id;
