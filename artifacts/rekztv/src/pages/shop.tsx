@@ -467,7 +467,7 @@ export default function Shop() {
         {user && (
           <>
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
                 {[1, 2, 3, 4].map((i) => (
                   <div key={i} className="h-44 rounded-2xl bg-white/3 border border-white/8 animate-pulse" />
                 ))}
@@ -478,21 +478,41 @@ export default function Shop() {
                 <p>No items in the shop yet. Check back soon!</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
                 {items.map((item) => {
                   const canAfford = localPoints === null || localPoints >= item.pointsCost;
                   const isBuying = purchasing === item.id;
                   const isBought = purchased === item.id;
 
+                  const BgIcon =
+                    item.type === "money_tip" ? DollarSign
+                    : item.type === "slot_call" ? Tv2
+                    : item.type === "keno_call" ? null
+                    : null; // bj_hand — emoji below
+
+                  const bgEmoji =
+                    item.type === "bj_hand" ? "🃏"
+                    : item.type === "keno_call" ? "🎱"
+                    : null;
+
                   return (
                     <div
                       key={item.id}
-                      className={`relative rounded-2xl border p-5 flex flex-col gap-4 transition-all ${
+                      className={`relative overflow-hidden rounded-2xl border p-5 flex flex-col gap-4 transition-all ${
                         canAfford
                           ? "border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5"
                           : "border-white/5 bg-white/[0.015] opacity-60"
                       }`}
                     >
+                      {/* Ghost background icon */}
+                      {BgIcon && (
+                        <BgIcon className="absolute -bottom-3 -right-3 w-28 h-28 opacity-[0.055] pointer-events-none select-none text-white" />
+                      )}
+                      {bgEmoji && (
+                        <span className="absolute -bottom-2 -right-1 text-[7rem] leading-none opacity-[0.07] pointer-events-none select-none">
+                          {bgEmoji}
+                        </span>
+                      )}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <TypeBadge type={item.type} />
