@@ -246,40 +246,58 @@ export default function GiveawayWidget() {
     }, 12000);
   }, [giveaway]);
 
-  const isActive = giveaway?.status === "active";
   const entryCount = entries.length;
+
+  // Fixed dimensions derived from the rolling state:
+  // width  = 7 slots × 88px + 32px padding = 648px
+  // header = 41px, content area = 156px  → total card = 197px
+  const CARD_W    = VISIBLE * ITEM_W + 32; // 648
+  const HEADER_H  = 41;
+  const CONTENT_H = 156;
+
+  // Shared header style
+  const headerBase: React.CSSProperties = {
+    display: "flex", alignItems: "center", justifyContent: "space-between",
+    padding: "10px 16px", height: HEADER_H,
+    borderBottom: `1px solid ${C.border}`, flexShrink: 0,
+  };
+
+  // Shared card shell
+  const cardBase: React.CSSProperties = {
+    width: CARD_W, borderRadius: 14, overflow: "hidden",
+    display: "flex", flexDirection: "column",
+    boxShadow: "0 8px 32px rgba(0,0,0,0.7)",
+  };
 
   return (
     <div style={{ fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}>
       <style>{STYLE}</style>
 
       {phase === "idle" ? (
-        /* ── Idle pill ── */
+        /* ── Idle: same card footprint, centred message ── */
         <div style={{
-          display: "inline-flex", alignItems: "center", gap: 8,
-          padding: "9px 16px",
-          background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10,
-          boxShadow: "0 4px 20px rgba(0,0,0,0.6)",
+          ...cardBase,
+          background: C.bg, border: `1px solid ${C.border}`,
         }}>
-          <div style={{ width: 7, height: 7, borderRadius: "50%", background: "rgba(255,255,255,0.2)" }} />
-          <span style={{ color: C.muted, fontSize: 13, fontWeight: 600 }}>No giveaway active</span>
+          <div style={{ ...headerBase, background: C.surface }}>
+            <span style={{ color: C.white, fontWeight: 800, fontSize: 14 }}>🎁 Giveaway</span>
+            <div style={{ width: 7, height: 7, borderRadius: "50%", background: "rgba(255,255,255,0.18)" }} />
+          </div>
+          <div style={{
+            height: CONTENT_H, display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            <span style={{ color: C.muted, fontSize: 13, fontWeight: 600 }}>No giveaway active</span>
+          </div>
         </div>
 
       ) : phase === "active" ? (
-        /* ── Active: keyword + entries ── */
+        /* ── Active: keyword + entry count ── */
         <div style={{
-          background: C.bg, border: `1px solid ${C.border}`, borderRadius: 14,
-          boxShadow: "0 8px 32px rgba(0,0,0,0.7)",
-          overflow: "hidden", width: 340,
+          ...cardBase,
+          background: C.bg, border: `1px solid ${C.border}`,
         }}>
-          {/* header bar */}
-          <div style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            padding: "10px 16px",
-            background: C.surface,
-            borderBottom: `1px solid ${C.border}`,
-          }}>
-            <span style={{ color: C.white, fontWeight: 800, fontSize: 14, letterSpacing: "0.01em" }}>🎁 Giveaway</span>
+          <div style={{ ...headerBase, background: C.surface }}>
+            <span style={{ color: C.white, fontWeight: 800, fontSize: 14 }}>🎁 Giveaway</span>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <div style={{
                 width: 7, height: 7, borderRadius: "50%",
@@ -289,7 +307,10 @@ export default function GiveawayWidget() {
             </div>
           </div>
 
-          <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{
+            height: CONTENT_H, padding: "0 16px",
+            display: "flex", flexDirection: "column", justifyContent: "center", gap: 16,
+          }}>
             {/* keyword */}
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ color: C.muted, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>Keyword</span>
@@ -307,12 +328,12 @@ export default function GiveawayWidget() {
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ color: C.muted, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>Entries</span>
               <span style={{
-                color: C.white, fontSize: 28, fontWeight: 900, lineHeight: 1,
+                color: C.white, fontSize: 36, fontWeight: 900, lineHeight: 1,
                 animation: "gw-ticker 2s ease-in-out infinite",
               }}>
                 {entryCount}
               </span>
-              <span style={{ color: C.muted, fontSize: 12, fontWeight: 600 }}>
+              <span style={{ color: C.muted, fontSize: 13, fontWeight: 600 }}>
                 {entryCount === 1 ? "person" : "people"}
               </span>
             </div>
@@ -322,23 +343,21 @@ export default function GiveawayWidget() {
       ) : phase === "rolling" ? (
         /* ── Rolling animation ── */
         <div style={{
-          background: C.bg, border: `1px solid ${C.primary}66`, borderRadius: 14,
+          ...cardBase,
+          background: C.bg, border: `1px solid ${C.primary}66`,
           boxShadow: `0 8px 36px rgba(124,58,237,0.45)`,
-          overflow: "hidden",
         }}>
-          {/* header */}
-          <div style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            padding: "10px 16px",
-            background: C.surface, borderBottom: `1px solid ${C.border}`,
-          }}>
+          <div style={{ ...headerBase, background: C.surface }}>
             <span style={{ color: C.white, fontWeight: 800, fontSize: 14 }}>🎁 Giveaway</span>
             <span style={{ color: "#a78bfa", fontSize: 12, fontWeight: 700, animation: "gw-pulse 0.8s ease-in-out infinite" }}>
               ● Picking winner…
             </span>
           </div>
 
-          <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{
+            height: CONTENT_H, padding: "0 16px",
+            display: "flex", flexDirection: "column", justifyContent: "center", gap: 10,
+          }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ color: C.muted, fontSize: 12, fontWeight: 600 }}>Keyword</span>
               <span style={{
@@ -365,21 +384,15 @@ export default function GiveawayWidget() {
       ) : (
         /* ── Winner reveal ── */
         <div style={{
+          ...cardBase,
           background: C.bg,
           border: `1px solid rgba(250,204,21,0.4)`,
-          borderRadius: 14,
           boxShadow: "0 0 32px 8px rgba(250,204,21,0.2)",
-          overflow: "hidden",
           animation: revealVisible ? "gw-glow 2.2s ease-in-out infinite" : "none",
           opacity: revealVisible ? 1 : 0,
           transition: "opacity 0.4s ease",
         }}>
-          {/* header */}
-          <div style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            padding: "10px 16px",
-            background: "rgba(250,204,21,0.08)", borderBottom: `1px solid rgba(250,204,21,0.2)`,
-          }}>
+          <div style={{ ...headerBase, background: "rgba(250,204,21,0.08)", borderBottom: `1px solid rgba(250,204,21,0.2)` }}>
             <span style={{ color: C.gold, fontWeight: 800, fontSize: 14 }}>🏆 Winner!</span>
             <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>
               {giveaway?.keyword ?? winner?.keyword ?? ""}
@@ -387,25 +400,25 @@ export default function GiveawayWidget() {
           </div>
 
           <div style={{
-            padding: "18px 20px",
-            display: "flex", alignItems: "center", gap: 16,
+            height: CONTENT_H, padding: "0 20px",
+            display: "flex", alignItems: "center", gap: 20,
             animation: revealVisible ? "gw-in 0.45s cubic-bezier(.22,.68,0,1.2) both" : "none",
           }}>
-            {winner && <Avatar username={winner.username} profilePic={winner.profilePic} size={62} />}
+            {winner && <Avatar username={winner.username} profilePic={winner.profilePic} size={72} />}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ color: "rgba(250,204,21,0.65)", fontSize: 10, fontWeight: 700,
-                textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4 }}>
+                textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}>
                 Congratulations
               </div>
               <div style={{
-                color: C.gold, fontSize: 26, fontWeight: 900, lineHeight: 1.1,
+                color: C.gold, fontSize: 32, fontWeight: 900, lineHeight: 1.1,
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                 animation: "gw-badge 2s ease-in-out infinite",
               }}>
                 {winner?.username ?? "—"}
               </div>
             </div>
-            <div style={{ fontSize: 36 }}>🎉</div>
+            <div style={{ fontSize: 44, flexShrink: 0 }}>🎉</div>
           </div>
         </div>
       )}
