@@ -810,8 +810,9 @@ function ShopRedemptionsPanel() {
     })()}
     {/* Completion prompt modal */}
     {payoutPrompt && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md">
-        <div className="w-full max-w-sm mx-4 rounded-2xl border border-white/12 bg-[#0d1224] p-6 shadow-2xl space-y-4">
+      <Dialog open onOpenChange={(v) => !v && setPayoutPrompt(null)}>
+        <DialogContent className="max-w-sm w-[calc(100vw-2rem)] border border-white/12 gap-0 p-6 space-y-4"
+          style={{ background: "rgba(8,12,24,0.97)", backdropFilter: "blur(24px)" }}>
 
           {/* ── BJ Hand ── */}
           {payoutPrompt.itemType === "bj_hand" && (
@@ -935,8 +936,8 @@ function ShopRedemptionsPanel() {
             </>
           )}
 
-        </div>
-      </div>
+        </DialogContent>
+      </Dialog>
     )}
     <div className="space-y-4">
       {/* Pending */}
