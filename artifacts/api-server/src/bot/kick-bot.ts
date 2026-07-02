@@ -1,6 +1,6 @@
 import WebSocket from "ws";
 import { db } from "@workspace/db";
-import { viewerPointsTable, giveawayEntriesTable } from "@workspace/db/schema";
+import { viewerPointsTable, giveawayEntriesTable, settingsTable } from "@workspace/db/schema";
 import { sql, eq, and, isNull } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
@@ -56,6 +56,39 @@ interface ChatRecord {
 const MAX_BUFFER = 500;
 const chatBuffer: ChatRecord[] = [];
 const chatPointCooldowns = new Map<string, number>();
+const ptsCmdCooldowns = new Map<string, number>();
+
+async function sendChatMessage(content: string): Promise<void> {
+  try {
+    const [tokenRow, userIdRow] = await Promise.all([
+      db.select().from(settingsTable).where(eq(settingsTable.key, "kick_bot_token")).limit(1),
+      db.select().from(settingsTable).where(eq(settingsTable.key, "kick_bot_user_id")).limit(1),
+    ]);
+    const token = tokenRow[0]?.value;
+    const botUserId = userIdRow[0]?.value ? Number(userIdRow[0].value) : null;
+    if (!token || !chatroomId) {
+      logger.warn({ hasToken: !!token, chatroomId }, "sendChatMessage: missing bot token or chatroomId");
+      return;
+    }
+    const body: Record<string, unknown> = { chatroom_id: chatroomId, content, type: "bot" };
+    if (botUserId) body.broadcaster_user_id = botUserId;
+    const res = await fetch("https://api.kick.com/public/v1/chat", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      logger.warn({ status: res.status, body: text.slice(0, 300) }, "sendChatMessage: Kick API error");
+    }
+  } catch (err) {
+    logger.warn({ err }, "sendChatMessage: failed");
+  }
+}
 
 export function getWinnerMessages(username: string, since: number): ChatRecord[] {
   return chatBuffer.filter(
@@ -326,6 +359,23 @@ function connect(): void {
             set: { points: sql`${viewerPointsTable.points} + 1`, lastSeenAt: new Date() },
           })
           .catch((err) => logger.warn({ err }, "Failed to award chat message point"));
+      }
+
+      // !pts command — reply with the user's current points (30-second cooldown per user)
+      if (content.trim().toLowerCase() === "!pts") {
+        const cmdNow = Date.now();
+        if ((cmdNow - (ptsCmdCooldowns.get(username) ?? 0)) >= 30_000) {
+          ptsCmdCooldowns.set(username, cmdNow);
+          (async () => {
+            const [row] = await db
+              .select({ points: viewerPointsTable.points })
+              .from(viewerPointsTable)
+              .where(eq(viewerPointsTable.username, username))
+              .limit(1);
+            const pts = row?.points ?? 0;
+            await sendChatMessage(`@${username} you have ${pts} point${pts === 1 ? "" : "s"} rekzPoints`);
+          })().catch((err) => logger.warn({ err }, "!pts command failed"));
+        }
       }
 
       if (activeGiveaway && content.toLowerCase() === activeGiveaway.keyword) {
