@@ -687,58 +687,63 @@ export default function Shop() {
                     : item.type === "mines_game" ? "💣"
                     : null;
 
+                  const accent =
+                    item.type === "money_tip" ? { bg: "from-amber-500/[0.12] to-amber-500/[0.04]", border: "border-amber-500/30", glow: "hover:border-amber-500/55 hover:shadow-[0_0_28px_-4px_rgba(245,158,11,0.25)]", btn: "bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25 hover:border-amber-500/60", iconColor: "text-amber-400" }
+                    : item.type === "slot_call" ? { bg: "from-purple-500/[0.13] to-purple-500/[0.04]", border: "border-purple-500/30", glow: "hover:border-purple-500/55 hover:shadow-[0_0_28px_-4px_rgba(168,85,247,0.25)]", btn: "bg-purple-500/15 border-purple-500/40 text-purple-300 hover:bg-purple-500/25 hover:border-purple-500/60", iconColor: "text-purple-400" }
+                    : item.type === "bj_hand" ? { bg: "from-red-500/[0.12] to-red-500/[0.04]", border: "border-red-500/30", glow: "hover:border-red-500/55 hover:shadow-[0_0_28px_-4px_rgba(239,68,68,0.25)]", btn: "bg-red-500/15 border-red-500/40 text-red-300 hover:bg-red-500/25 hover:border-red-500/60", iconColor: "text-red-400" }
+                    : item.type === "keno_call" ? { bg: "from-cyan-500/[0.12] to-cyan-500/[0.04]", border: "border-cyan-500/30", glow: "hover:border-cyan-500/55 hover:shadow-[0_0_28px_-4px_rgba(6,182,212,0.25)]", btn: "bg-cyan-500/15 border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25 hover:border-cyan-500/60", iconColor: "text-cyan-400" }
+                    : { bg: "from-orange-500/[0.12] to-orange-500/[0.04]", border: "border-orange-500/30", glow: "hover:border-orange-500/55 hover:shadow-[0_0_28px_-4px_rgba(249,115,22,0.25)]", btn: "bg-orange-500/15 border-orange-500/40 text-orange-300 hover:bg-orange-500/25 hover:border-orange-500/60", iconColor: "text-orange-400" };
+
                   return (
                     <div
                       key={item.id}
-                      className={`relative overflow-hidden rounded-2xl border p-5 flex flex-col gap-4 transition-all ${
+                      className={`relative overflow-hidden rounded-2xl border p-5 flex flex-col gap-4 transition-all bg-gradient-to-br ${accent.bg} ${
                         canAfford
-                          ? "border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5"
-                          : "border-white/5 bg-white/[0.015] opacity-60"
+                          ? `${accent.border} ${accent.glow} cursor-pointer`
+                          : "border-white/8 opacity-50"
                       }`}
                     >
                       {/* Ghost background icon */}
                       {BgIcon && (
-                        <BgIcon className="absolute -bottom-3 -right-3 w-28 h-28 opacity-[0.055] pointer-events-none select-none text-white" />
+                        <BgIcon className={`absolute -bottom-4 -right-4 w-36 h-36 opacity-[0.10] pointer-events-none select-none ${accent.iconColor}`} />
                       )}
                       {bgEmoji && (
-                        <span className="absolute -bottom-2 -right-1 text-[7rem] leading-none opacity-[0.07] pointer-events-none select-none">
+                        <span className="absolute -bottom-3 -right-2 text-[8.5rem] leading-none opacity-[0.13] pointer-events-none select-none">
                           {bgEmoji}
                         </span>
                       )}
+
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <TypeBadge type={item.type} />
-                          <h3 className="text-base font-bold mt-2 truncate">{item.label}</h3>
-                          <p className="text-2xl font-black mt-1 text-foreground">
-                            {itemValueDisplay(item)}
-                          </p>
+                          <h3 className="text-base font-bold mt-2.5 leading-tight">{item.label}</h3>
                         </div>
                         <div className="text-right shrink-0">
                           <div className="flex items-center gap-1 justify-end">
                             <Coins className="w-3.5 h-3.5 text-primary" />
-                            <span className="font-black text-lg text-primary tabular-nums">
+                            <span className="font-black text-xl text-primary tabular-nums">
                               {item.pointsCost.toLocaleString()}
                             </span>
                           </div>
-                          <p className="text-xs text-muted-foreground">points</p>
+                          <p className="text-[11px] text-muted-foreground/70">points</p>
                         </div>
                       </div>
+
+                      <p className="text-3xl font-black tracking-tight">
+                        {itemValueDisplay(item)}
+                      </p>
 
                       <button
                         onClick={() => handleBuy(item)}
                         disabled={isBuying || isBought || !canAfford || !hasStake}
-                        className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2
+                        className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 border
                           ${isBought
-                            ? "bg-primary/20 border border-primary/40 text-primary"
+                            ? "bg-primary/20 border-primary/40 text-primary"
                             : !hasStake
-                              ? "bg-amber-500/5 border border-amber-500/20 text-amber-500/40 cursor-not-allowed"
+                              ? "bg-white/5 border-white/10 text-muted-foreground/40 cursor-not-allowed"
                               : canAfford
-                                ? item.type === "keno_call"
-                                  ? "bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-500/50"
-                                  : item.type === "bj_hand"
-                                    ? "bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 hover:border-red-500/50"
-                                    : "bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 hover:border-primary/50"
-                                : "bg-white/5 border border-white/10 text-muted-foreground/40 cursor-not-allowed"
+                                ? accent.btn
+                                : "bg-white/5 border-white/10 text-muted-foreground/40 cursor-not-allowed"
                           }`}
                       >
                         {isBuying ? (
