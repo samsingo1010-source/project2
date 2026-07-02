@@ -10,7 +10,7 @@ export const shopItemsTable = pgTable("shop_items", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [
-  check("shop_items_type_check", sql`${table.type} in ('money_tip', 'slot_call', 'bj_hand', 'keno_call')`),
+  check("shop_items_type_check", sql`${table.type} in ('money_tip', 'slot_call', 'bj_hand', 'keno_call', 'mines_game')`),
 ]);
 
 export const shopRedemptionsTable = pgTable("shop_redemptions", {
@@ -22,6 +22,8 @@ export const shopRedemptionsTable = pgTable("shop_redemptions", {
   slotName: text("slot_name"),
   kenoNumbers: text("keno_numbers"),
   kenoVolatility: text("keno_volatility"),
+  minesCount: integer("mines_count"),
+  minesGames: integer("mines_games"),
   status: text("status").notNull().default("pending"),
   payoutAmount: numeric("payout_amount", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
-type ItemType = "money_tip" | "slot_call" | "bj_hand" | "keno_call";
+type ItemType = "money_tip" | "slot_call" | "bj_hand" | "keno_call" | "mines_game";
 
 interface ShopItem {
   id: number;
@@ -32,10 +32,186 @@ function TypeBadge({ type }: { type: ItemType }) {
       🎱 Keno Call
     </span>
   );
+  if (type === "mines_game") return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-semibold">
+      💣 Mines
+    </span>
+  );
   return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">
       <Tv2 className="w-3 h-3" /> Slot Call
     </span>
+  );
+}
+
+// ── Mines multiplier helper ─────────────────────────────────────────────────────
+// Probability of picking k safe tiles with b mines in a 5×5 grid (Stake formula, 1% edge)
+function minesMultiplier(bombs: number, picks: number): number {
+  if (bombs + picks > 25) return 0;
+  let num = 1, den = 1;
+  for (let i = 0; i < picks; i++) {
+    num *= (25 - i);
+    den *= (25 - bombs - i);
+  }
+  return 0.99 * (num / den);
+}
+
+const MINES_GAME_OPTIONS = [5, 10, 25] as const;
+
+interface MinesPromptProps {
+  item: ShopItem;
+  onConfirm: (minesCount: number, minesGames: number) => void;
+  onCancel: () => void;
+}
+
+function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
+  const [bombs, setBombs] = useState<Set<number>>(new Set());
+  const [games, setGames] = useState<5 | 10 | 25 | null>(null);
+
+  const toggleBomb = (idx: number) => {
+    setBombs((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) { next.delete(idx); }
+      else if (next.size < 24) { next.add(idx); }
+      return next;
+    });
+  };
+
+  const bombCount = bombs.size;
+  const canConfirm = bombCount >= 1 && games !== null;
+
+  const multPicks = [1, 2, 3, 5].filter((k) => k + bombCount <= 25 && bombCount > 0);
+
+  return (
+    <Dialog open onOpenChange={(v) => !v && onCancel()}>
+      <DialogContent
+        className="max-w-lg w-[calc(100vw-2rem)] sm:w-full p-0 overflow-hidden border border-white/10 gap-0 max-h-[90vh] flex flex-col"
+        style={{ background: "rgba(8,12,24,0.97)", backdropFilter: "blur(24px)" }}
+      >
+        {/* Header */}
+        <div className="px-5 pt-5 pb-4 border-b border-white/8 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center shrink-0 text-lg">
+              💣
+            </div>
+            <div className="min-w-0">
+              <div className="mb-1"><TypeBadge type={item.type} /></div>
+              <h2 className="text-base font-bold text-foreground leading-tight truncate">{item.label}</h2>
+            </div>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          {/* 5×5 bomb grid */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Place bombs on the grid (1–24)
+              </p>
+              <span className={`text-xs font-semibold tabular-nums transition-colors ${
+                bombCount === 0 ? "text-muted-foreground/40" : "text-orange-400"
+              }`}>
+                {bombCount}/24 bombs
+              </span>
+            </div>
+
+            <div className="grid grid-cols-5 gap-1.5">
+              {Array.from({ length: 25 }, (_, idx) => {
+                const isBomb = bombs.has(idx);
+                const isDisabled = !isBomb && bombs.size >= 24;
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => !isDisabled && toggleBomb(idx)}
+                    disabled={isDisabled}
+                    className={`aspect-square rounded-lg text-xl transition-all flex items-center justify-center ${
+                      isBomb
+                        ? "bg-orange-500/25 border-2 border-orange-400/70"
+                        : isDisabled
+                          ? "bg-white/3 border border-white/5 cursor-not-allowed"
+                          : "bg-white/5 border border-white/8 hover:bg-orange-500/10 hover:border-orange-500/30"
+                    }`}
+                  >
+                    {isBomb ? "💣" : <span className="text-white/10 text-base">·</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {bombCount > 0 && (
+              <p className="text-center text-xs text-orange-400/70 font-semibold mt-2">
+                {bombCount} bomb{bombCount !== 1 ? "s" : ""} · {25 - bombCount} safe tile{25 - bombCount !== 1 ? "s" : ""}
+              </p>
+            )}
+          </div>
+
+          {/* Potential multipliers */}
+          {bombCount > 0 && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+                Potential multipliers
+              </p>
+              <div className={`grid gap-1.5 grid-cols-${Math.min(multPicks.length, 4)}`}>
+                {multPicks.map((k) => {
+                  const m = minesMultiplier(bombCount, k);
+                  return (
+                    <div key={k} className="rounded-xl bg-white/3 border border-white/8 p-2.5 text-center">
+                      <p className="text-[10px] text-muted-foreground mb-1">{k} tile{k > 1 ? "s" : ""}</p>
+                      <p className={`text-sm font-black tabular-nums ${
+                        m >= 10 ? "text-red-400" : m >= 3 ? "text-orange-400" : m >= 1.5 ? "text-amber-400" : "text-foreground"
+                      }`}>{m.toFixed(2)}×</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Games selector */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+              Number of games
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {MINES_GAME_OPTIONS.map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setGames(n)}
+                  className={`flex flex-col items-center gap-1 py-3 rounded-xl border text-center transition-all ${
+                    games === n
+                      ? "bg-orange-500/15 border-orange-500/40 text-orange-300"
+                      : "bg-white/3 border-white/8 text-muted-foreground hover:bg-white/6"
+                  }`}
+                >
+                  <span className="font-bold text-sm">{n} games</span>
+                  <span className="text-[10px] opacity-60">
+                    {Math.round(item.pointsCost / n).toLocaleString()} pts/game
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-2.5">
+            <button onClick={onCancel}
+              className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+              Cancel
+            </button>
+            <button
+              onClick={() => canConfirm && onConfirm(bombCount, games!)}
+              disabled={!canConfirm}
+              className="flex-1 py-2.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-sm font-bold hover:bg-orange-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              {!canConfirm
+                ? bombCount < 1 ? "Place at least 1 bomb" : "Choose game count"
+                : `Redeem · ${item.pointsCost.toLocaleString()} pts`}
+            </button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -259,6 +435,7 @@ export default function Shop() {
   const [localPoints, setLocalPoints] = useState<number | null>(null);
   const [slotPrompt, setSlotPrompt] = useState<ShopItem | null>(null);
   const [kenoPrompt, setKenoPrompt] = useState<ShopItem | null>(null);
+  const [minesPrompt, setMinesPrompt] = useState<ShopItem | null>(null);
 
   useEffect(() => {
     setLocalPoints(points);
@@ -279,7 +456,7 @@ export default function Shop() {
     fetchItems();
   }, [fetchItems]);
 
-  const doPurchase = async (item: ShopItem, opts?: { slotName?: string; kenoNumbers?: number[]; kenoVolatility?: string }) => {
+  const doPurchase = async (item: ShopItem, opts?: { slotName?: string; kenoNumbers?: number[]; kenoVolatility?: string; minesCount?: number; minesGames?: number }) => {
     setPurchasing(item.id);
     setError(null);
     try {
@@ -327,6 +504,8 @@ export default function Shop() {
       setSlotPrompt(item);
     } else if (item.type === "keno_call") {
       setKenoPrompt(item);
+    } else if (item.type === "mines_game") {
+      setMinesPrompt(item);
     } else {
       void doPurchase(item);
     }
@@ -338,6 +517,9 @@ export default function Shop() {
     }
     if (item.type === "keno_call") {
       return <span className="text-cyan-400">${Number(item.value).toFixed(2)} keno</span>;
+    }
+    if (item.type === "mines_game") {
+      return <span className="text-orange-400">${Number(item.value).toFixed(2)} mines</span>;
     }
     return <span className="text-purple-400">${Number(item.value).toFixed(2)} spin</span>;
   };
@@ -362,6 +544,16 @@ export default function Shop() {
             void doPurchase(kenoPrompt, { kenoNumbers, kenoVolatility });
           }}
           onCancel={() => setKenoPrompt(null)}
+        />
+      )}
+      {minesPrompt && (
+        <MinesPrompt
+          item={minesPrompt}
+          onConfirm={(minesCount, minesGames) => {
+            setMinesPrompt(null);
+            void doPurchase(minesPrompt, { minesCount, minesGames });
+          }}
+          onCancel={() => setMinesPrompt(null)}
         />
       )}
 
@@ -487,12 +679,12 @@ export default function Shop() {
                   const BgIcon =
                     item.type === "money_tip" ? DollarSign
                     : item.type === "slot_call" ? Tv2
-                    : item.type === "keno_call" ? null
-                    : null; // bj_hand — emoji below
+                    : null;
 
                   const bgEmoji =
                     item.type === "bj_hand" ? "🃏"
                     : item.type === "keno_call" ? "🎱"
+                    : item.type === "mines_game" ? "💣"
                     : null;
 
                   return (

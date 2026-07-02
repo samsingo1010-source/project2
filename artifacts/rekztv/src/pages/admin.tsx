@@ -34,7 +34,7 @@ interface SiteUser {
   points: number;
 }
 
-type ItemType = "money_tip" | "slot_call" | "bj_hand" | "keno_call";
+type ItemType = "money_tip" | "slot_call" | "bj_hand" | "keno_call" | "mines_game";
 
 interface ShopItem {
   id: number;
@@ -54,6 +54,8 @@ interface Redemption {
   slotName: string | null;
   kenoNumbers: string | null;
   kenoVolatility: string | null;
+  minesCount: number | null;
+  minesGames: number | null;
   status: "pending" | "completed" | "declined";
   payoutAmount: string | null;
   createdAt: string;
@@ -337,6 +339,7 @@ function TypeBadge({ type }: { type: ItemType }) {
   if (type === "money_tip") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold"><DollarSign className="w-3 h-3" />Money Tip</span>;
   if (type === "bj_hand") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold">🃏 BJ Hand</span>;
   if (type === "keno_call") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold">🎱 Keno Call</span>;
+  if (type === "mines_game") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-semibold">💣 Mines</span>;
   return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold"><Tv2 className="w-3 h-3" />Slot Call</span>;
 }
 
@@ -624,6 +627,12 @@ function ShopRedemptionsPanel() {
               </div>
             );
           })()}
+          {r.minesCount != null && (
+            <div className="flex items-center gap-1.5 mt-1">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-400">💣 {r.minesCount} bombs</span>
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/8 text-muted-foreground">{r.minesGames} games</span>
+            </div>
+          )}
         </div>
       </td>
       <td className="py-3 px-4 font-semibold text-foreground">${Number(r.itemValue).toFixed(2)}</td>
@@ -682,6 +691,12 @@ function ShopRedemptionsPanel() {
               </div>
             );
           })()}
+          {r.minesCount != null && (
+            <div className="flex items-center gap-1.5 mt-1">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-400">💣 {r.minesCount} bombs</span>
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/8 text-muted-foreground">{r.minesGames} games</span>
+            </div>
+          )}
         </div>
       </td>
       <td className="py-3 px-4">
