@@ -65,27 +65,27 @@ interface MinesPromptProps {
 }
 
 function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
-  const [bombs, setBombs] = useState<Set<number>>(new Set());
+  const [bombCount, setBombCount] = useState(3);
+  const [picks, setPicks] = useState<Set<number>>(new Set());
   const [games, setGames] = useState<5 | 10 | 25 | null>(null);
 
-  const toggleBomb = (idx: number) => {
-    setBombs((prev) => {
+  const togglePick = (idx: number) => {
+    setPicks((prev) => {
       const next = new Set(prev);
-      if (next.has(idx)) { next.delete(idx); }
-      else if (next.size < 24) { next.add(idx); }
+      if (next.has(idx)) { next.delete(idx); return next; }
+      const maxPicks = 25 - bombCount;
+      if (next.size < maxPicks) { next.add(idx); }
       return next;
     });
   };
 
-  const bombCount = bombs.size;
-  const canConfirm = bombCount >= 1 && games !== null;
-
-  const multPicks = [1, 2, 3, 5].filter((k) => k + bombCount <= 25 && bombCount > 0);
+  const pickCount = picks.size;
+  const canConfirm = games !== null;
 
   return (
     <Dialog open onOpenChange={(v) => !v && onCancel()}>
       <DialogContent
-        className="max-w-lg w-[calc(100vw-2rem)] sm:w-full p-0 overflow-hidden border border-white/10 gap-0 max-h-[90vh] flex flex-col"
+        className="max-w-sm w-[calc(100vw-2rem)] sm:w-full p-0 overflow-hidden border border-white/10 gap-0 max-h-[90vh] flex flex-col"
         style={{ background: "rgba(8,12,24,0.97)", backdropFilter: "blur(24px)" }}
       >
         {/* Header */}
@@ -103,70 +103,78 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          {/* 5×5 bomb grid */}
+
+          {/* Bomb count selector */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Mines</p>
+              <span className="text-orange-400 font-black text-lg tabular-nums">{bombCount} 💣</span>
+            </div>
+            <input
+              type="range" min={1} max={24} value={bombCount}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setBombCount(n);
+                setPicks((prev) => {
+                  const maxPicks = 25 - n;
+                  if (prev.size <= maxPicks) return prev;
+                  return new Set(Array.from(prev).slice(0, maxPicks));
+                });
+              }}
+              className="w-full accent-orange-500 cursor-pointer"
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground/50 mt-1 px-0.5">
+              <span>1</span><span>24</span>
+            </div>
+          </div>
+
+          {/* 5×5 diamond grid — click to reveal picks */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                Place bombs on the grid (1–24)
+                Click diamonds to pick
               </p>
-              <span className={`text-xs font-semibold tabular-nums transition-colors ${
-                bombCount === 0 ? "text-muted-foreground/40" : "text-orange-400"
-              }`}>
-                {bombCount}/24 bombs
+              <span className={`text-xs font-semibold tabular-nums ${pickCount === 0 ? "text-muted-foreground/40" : "text-cyan-400"}`}>
+                {pickCount} picked
               </span>
             </div>
-
             <div className="grid grid-cols-5 gap-1.5">
               {Array.from({ length: 25 }, (_, idx) => {
-                const isBomb = bombs.has(idx);
-                const isDisabled = !isBomb && bombs.size >= 24;
+                const isPicked = picks.has(idx);
+                const maxReached = !isPicked && picks.size >= (25 - bombCount);
                 return (
                   <button
                     key={idx}
-                    onClick={() => !isDisabled && toggleBomb(idx)}
-                    disabled={isDisabled}
-                    className={`aspect-square rounded-lg text-xl transition-all flex items-center justify-center ${
-                      isBomb
-                        ? "bg-orange-500/25 border-2 border-orange-400/70"
-                        : isDisabled
-                          ? "bg-white/3 border border-white/5 cursor-not-allowed"
-                          : "bg-white/5 border border-white/8 hover:bg-orange-500/10 hover:border-orange-500/30"
+                    onClick={() => !maxReached && togglePick(idx)}
+                    disabled={maxReached}
+                    className={`aspect-square rounded-lg text-base transition-all flex items-center justify-center ${
+                      isPicked
+                        ? "bg-cyan-500/20 border-2 border-cyan-400/70 shadow-[0_0_8px_rgba(6,182,212,0.3)]"
+                        : maxReached
+                          ? "bg-white/3 border border-white/5 opacity-30 cursor-not-allowed"
+                          : "bg-white/5 border border-white/10 hover:bg-cyan-500/10 hover:border-cyan-400/30"
                     }`}
                   >
-                    {isBomb ? "💣" : <span className="text-white/10 text-base">·</span>}
+                    {isPicked ? "💎" : <span className="text-white/20 text-sm">◇</span>}
                   </button>
                 );
               })}
             </div>
-
-            {bombCount > 0 && (
-              <p className="text-center text-xs text-orange-400/70 font-semibold mt-2">
-                {bombCount} bomb{bombCount !== 1 ? "s" : ""} · {25 - bombCount} safe tile{25 - bombCount !== 1 ? "s" : ""}
-              </p>
+            {pickCount > 0 && (
+              <div className="flex items-center justify-center gap-3 mt-2">
+                <span className="text-xs text-muted-foreground/60">
+                  {pickCount} pick{pickCount !== 1 ? "s" : ""} · {bombCount} bomb{bombCount !== 1 ? "s" : ""}
+                </span>
+                <span className={`text-xs font-black tabular-nums ${
+                  minesMultiplier(bombCount, pickCount) >= 10 ? "text-red-400"
+                  : minesMultiplier(bombCount, pickCount) >= 3 ? "text-orange-400"
+                  : "text-amber-400"
+                }`}>
+                  {minesMultiplier(bombCount, pickCount).toFixed(2)}× if hit
+                </span>
+              </div>
             )}
           </div>
-
-          {/* Potential multipliers */}
-          {bombCount > 0 && (
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
-                Potential multipliers
-              </p>
-              <div className={`grid gap-1.5 grid-cols-${Math.min(multPicks.length, 4)}`}>
-                {multPicks.map((k) => {
-                  const m = minesMultiplier(bombCount, k);
-                  return (
-                    <div key={k} className="rounded-xl bg-white/3 border border-white/8 p-2.5 text-center">
-                      <p className="text-[10px] text-muted-foreground mb-1">{k} tile{k > 1 ? "s" : ""}</p>
-                      <p className={`text-sm font-black tabular-nums ${
-                        m >= 10 ? "text-red-400" : m >= 3 ? "text-orange-400" : m >= 1.5 ? "text-amber-400" : "text-foreground"
-                      }`}>{m.toFixed(2)}×</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
 
           {/* Games selector */}
           <div>
@@ -174,22 +182,26 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
               Number of games
             </p>
             <div className="grid grid-cols-3 gap-2">
-              {MINES_GAME_OPTIONS.map((n) => (
-                <button
-                  key={n}
-                  onClick={() => setGames(n)}
-                  className={`flex flex-col items-center gap-1 py-3 rounded-xl border text-center transition-all ${
-                    games === n
-                      ? "bg-orange-500/15 border-orange-500/40 text-orange-300"
-                      : "bg-white/3 border-white/8 text-muted-foreground hover:bg-white/6"
-                  }`}
-                >
-                  <span className="font-bold text-sm">{n} games</span>
-                  <span className="text-[10px] opacity-60">
-                    {Math.round(item.pointsCost / n).toLocaleString()} pts/game
-                  </span>
-                </button>
-              ))}
+              {MINES_GAME_OPTIONS.map((n) => {
+                const dollarPerGame = (Number(item.value) / n).toFixed(2);
+                return (
+                  <button
+                    key={n}
+                    onClick={() => setGames(n)}
+                    className={`flex flex-col items-center gap-0.5 py-3 rounded-xl border text-center transition-all ${
+                      games === n
+                        ? "bg-orange-500/15 border-orange-500/40 text-orange-300"
+                        : "bg-white/3 border-white/8 text-muted-foreground hover:bg-white/6"
+                    }`}
+                  >
+                    <span className="font-bold text-sm">{n} games</span>
+                    <span className="text-[11px] font-semibold text-green-400">${dollarPerGame}/game</span>
+                    <span className="text-[10px] opacity-50">
+                      {Math.round(item.pointsCost / n).toLocaleString()} pts
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -204,9 +216,9 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
               disabled={!canConfirm}
               className="flex-1 py-2.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-sm font-bold hover:bg-orange-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              {!canConfirm
-                ? bombCount < 1 ? "Place at least 1 bomb" : "Choose game count"
-                : `Redeem · ${item.pointsCost.toLocaleString()} pts`}
+              {canConfirm
+                ? `Redeem · ${item.pointsCost.toLocaleString()} pts`
+                : "Choose game count"}
             </button>
           </div>
         </div>
