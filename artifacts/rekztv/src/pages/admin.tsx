@@ -556,7 +556,7 @@ function ShopRedemptionsPanel() {
   };
 
   const handleDone = (r: Redemption) => {
-    if (r.itemType === "slot_call" || r.itemType === "keno_call" || r.itemType === "bj_hand") {
+    if (r.itemType === "slot_call" || r.itemType === "keno_call" || r.itemType === "bj_hand" || r.itemType === "mines_game") {
       setPayoutInput("");
       setPayoutPrompt(r);
     } else {
@@ -891,6 +891,41 @@ function ShopRedemptionsPanel() {
                 </button>
                 <button onClick={() => void confirmPayout()}
                   className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-bold hover:bg-green-500/25 transition-all">
+                  Confirm Done
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* ── Mines Game ── */}
+          {payoutPrompt.itemType === "mines_game" && (
+            <>
+              <div>
+                <p className="text-xs text-orange-400 font-semibold uppercase tracking-widest mb-1">Mines — {payoutPrompt.kickUsername}</p>
+                <h3 className="text-lg font-black">💣 {payoutPrompt.itemLabel}</h3>
+                <div className="flex items-center gap-2 mt-1.5">
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-400">💣 {payoutPrompt.minesCount} bombs</span>
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/8 text-muted-foreground">{payoutPrompt.minesGames} games</span>
+                </div>
+                <p className="text-sm text-muted-foreground mt-2">How much profit / tip was made?</p>
+              </div>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
+                <input
+                  autoFocus type="number" min="0" step="0.01"
+                  value={payoutInput} onChange={(e) => setPayoutInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") void confirmPayout(); if (e.key === "Escape") setPayoutPrompt(null); }}
+                  placeholder="0.00"
+                  className="w-full pl-8 pr-4 py-3 rounded-xl bg-white/5 border border-white/12 focus:border-orange-500/50 outline-none text-foreground placeholder:text-muted-foreground/40 transition-all"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => setPayoutPrompt(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-muted-foreground text-sm font-semibold hover:bg-white/8 transition-all">
+                  Cancel
+                </button>
+                <button onClick={() => void confirmPayout()}
+                  className="flex-1 py-2.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400 text-sm font-bold hover:bg-orange-500/25 transition-all">
                   Confirm Done
                 </button>
               </div>
