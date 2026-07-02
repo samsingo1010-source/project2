@@ -19,7 +19,7 @@ router.get("/shop/items", async (req, res) => {
       .select()
       .from(shopItemsTable)
       .where(eq(shopItemsTable.active, true))
-      .orderBy(shopItemsTable.pointsCost);
+      .orderBy(desc(shopItemsTable.createdAt));
     res.json(items);
   } catch (err) {
     req.log.error({ err }, "Failed to fetch shop items");
