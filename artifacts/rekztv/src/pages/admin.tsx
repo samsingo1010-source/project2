@@ -646,20 +646,20 @@ function ShopRedemptionsPanel() {
       </td>
       <td className="py-3 px-4 text-muted-foreground text-xs whitespace-nowrap">{fmt(r.createdAt)}</td>
       <td className="py-3 px-4">
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
           {r.minesCount != null && (
             <button onClick={() => setPreviewMines(r)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-400 text-xs font-semibold hover:bg-orange-500/20 transition-all">
+              className="flex items-center justify-center w-7 h-7 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-400 hover:bg-orange-500/20 transition-all shrink-0">
               <Eye className="w-3.5 h-3.5" />
             </button>
           )}
           <button onClick={() => handleDone(r)} disabled={acting === r.id}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-semibold hover:bg-green-500/20 transition-all disabled:opacity-50">
-            {acting === r.id ? "…" : <><Check className="w-3.5 h-3.5" />Done</>}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-semibold hover:bg-green-500/20 transition-all disabled:opacity-50 shrink-0">
+            {acting === r.id ? "…" : <><Check className="w-3 h-3" />Done</>}
           </button>
           <button onClick={() => markDeclined(r.id)} disabled={acting === r.id}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-semibold hover:bg-red-500/20 transition-all disabled:opacity-50">
-            {acting === r.id ? "…" : <><XCircle className="w-3.5 h-3.5" />Decline</>}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-semibold hover:bg-red-500/20 transition-all disabled:opacity-50 shrink-0">
+            {acting === r.id ? "…" : <><XCircle className="w-3 h-3" />Decline</>}
           </button>
         </div>
       </td>
