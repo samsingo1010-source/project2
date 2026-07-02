@@ -529,8 +529,8 @@ function ShopRedemptionsPanel() {
   const [payoutPrompt, setPayoutPrompt] = useState<Redemption | null>(null);
   const [payoutInput, setPayoutInput] = useState("");
   const [collapsedPending, setCollapsedPending] = useState(false);
-  const [collapsedCompleted, setCollapsedCompleted] = useState(false);
-  const [collapsedDeclined, setCollapsedDeclined] = useState(false);
+  const [collapsedCompleted, setCollapsedCompleted] = useState(true);
+  const [collapsedDeclined, setCollapsedDeclined] = useState(true);
   const [previewMines, setPreviewMines] = useState<Redemption | null>(null);
 
   const fetchRedemptions = useCallback(async () => {
