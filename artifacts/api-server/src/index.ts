@@ -8,8 +8,6 @@ async function runStartupMigrations() {
   try {
     await client.query(`
       ALTER TABLE shop_items DROP CONSTRAINT IF EXISTS shop_items_type_check;
-      ALTER TABLE shop_items ADD CONSTRAINT shop_items_type_check
-        CHECK (type IN ('money_tip', 'slot_call', 'bj_hand', 'keno_call'));
     `);
     logger.info("Startup migration: shop_items_type_check constraint updated");
   } catch (err) {
