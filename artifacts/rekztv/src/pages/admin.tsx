@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle, ArrowDownUp, ChevronDown, Copy } from "lucide-react";
+import { Search, ShieldCheck, Plus, Trash2, Check, Clock, DollarSign, Tv2, Coins, X, XCircle, ArrowDownUp, ChevronDown, Copy, Eye } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { SiKick, SiX } from "react-icons/si";
 
@@ -529,6 +529,7 @@ function ShopRedemptionsPanel() {
   const [collapsedPending, setCollapsedPending] = useState(false);
   const [collapsedCompleted, setCollapsedCompleted] = useState(false);
   const [collapsedDeclined, setCollapsedDeclined] = useState(false);
+  const [previewMines, setPreviewMines] = useState<Redemption | null>(null);
 
   const fetchRedemptions = useCallback(async () => {
     setLoading(true);
@@ -644,7 +645,13 @@ function ShopRedemptionsPanel() {
       </td>
       <td className="py-3 px-4 text-muted-foreground text-xs whitespace-nowrap">{fmt(r.createdAt)}</td>
       <td className="py-3 px-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {r.minesCount != null && (
+            <button onClick={() => setPreviewMines(r)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-400 text-xs font-semibold hover:bg-orange-500/20 transition-all">
+              <Eye className="w-3.5 h-3.5" />Preview
+            </button>
+          )}
           <button onClick={() => handleDone(r)} disabled={acting === r.id}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-semibold hover:bg-green-500/20 transition-all disabled:opacity-50">
             {acting === r.id ? "…" : <><Check className="w-3.5 h-3.5" />Done</>}
@@ -696,6 +703,10 @@ function ShopRedemptionsPanel() {
             <div className="flex items-center gap-1.5 mt-1">
               <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-400">💣 {r.minesCount} bombs</span>
               <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/8 text-muted-foreground">{r.minesGames} games</span>
+              <button onClick={() => setPreviewMines(r)}
+                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/5 border border-white/10 text-muted-foreground hover:bg-orange-500/10 hover:text-orange-400 hover:border-orange-500/25 transition-all">
+                <Eye className="w-2.5 h-2.5" />Preview
+              </button>
             </div>
           )}
         </div>
@@ -748,6 +759,48 @@ function ShopRedemptionsPanel() {
 
   return (
     <>
+    {/* Mines preview modal */}
+    {previewMines && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md" onClick={() => setPreviewMines(null)}>
+        <div className="w-full max-w-xs mx-4 rounded-2xl border border-orange-500/25 bg-[#0d1224] p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="text-[10px] text-orange-400 font-semibold uppercase tracking-widest mb-0.5">Mines Preview</p>
+              <p className="text-sm font-bold">{previewMines.kickUsername}</p>
+            </div>
+            <button onClick={() => setPreviewMines(null)} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-muted-foreground transition-all">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex gap-2 mb-3">
+            <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-orange-500/15 text-orange-400">💣 {previewMines.minesCount} bombs</span>
+            <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-white/8 text-muted-foreground/80">{previewMines.minesGames} games</span>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {(() => {
+              const bombCount = previewMines.minesCount ?? 0;
+              const cells = Array.from({ length: 25 }, (_, i) => i);
+              let seed = previewMines.id;
+              for (let i = cells.length - 1; i > 0; i--) {
+                seed = (seed * 1664525 + 1013904223) & 0x7fffffff;
+                const j = seed % (i + 1);
+                [cells[i], cells[j]] = [cells[j], cells[i]];
+              }
+              const bombCells = new Set(cells.slice(0, bombCount));
+              return Array.from({ length: 25 }, (_, i) => (
+                <div key={i} className={`aspect-square rounded-md flex items-center justify-center text-base ${
+                  bombCells.has(i)
+                    ? "bg-orange-500/20 border border-orange-500/40"
+                    : "bg-white/5 border border-white/8 text-muted-foreground/25"
+                }`}>
+                  {bombCells.has(i) ? "💣" : "◇"}
+                </div>
+              ));
+            })()}
+          </div>
+        </div>
+      </div>
+    )}
     {/* Completion prompt modal */}
     {payoutPrompt && (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md">

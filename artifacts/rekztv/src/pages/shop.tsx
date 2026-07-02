@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { ShoppingBag, Coins, DollarSign, Tv2, CheckCircle, Loader2, LogIn, MessageSquare } from "lucide-react";
+import { ShoppingBag, Coins, DollarSign, Tv2, CheckCircle, Loader2, LogIn, MessageSquare, Clock, Check, XCircle } from "lucide-react";
 import { SiKick } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
@@ -14,6 +14,22 @@ interface ShopItem {
   value: string;
   pointsCost: number;
   active: boolean;
+}
+
+interface UserRedemption {
+  id: number;
+  status: "pending" | "completed" | "declined";
+  slotName: string | null;
+  kenoNumbers: string | null;
+  kenoVolatility: string | null;
+  minesCount: number | null;
+  minesGames: number | null;
+  payoutAmount: string | null;
+  createdAt: string;
+  itemLabel: string;
+  itemType: ItemType;
+  itemValue: string;
+  itemPointsCost: number;
 }
 
 function TypeBadge({ type }: { type: ItemType }) {
@@ -445,6 +461,7 @@ export default function Shop() {
   const [slotPrompt, setSlotPrompt] = useState<ShopItem | null>(null);
   const [kenoPrompt, setKenoPrompt] = useState<ShopItem | null>(null);
   const [minesPrompt, setMinesPrompt] = useState<ShopItem | null>(null);
+  const [myRedemptions, setMyRedemptions] = useState<UserRedemption[]>([]);
 
   useEffect(() => {
     setLocalPoints(points);
@@ -461,9 +478,20 @@ export default function Shop() {
     }
   }, []);
 
+  const fetchMyRedemptions = useCallback(async () => {
+    try {
+      const res = await fetch("/api/shop/my-redemptions", { credentials: "include" });
+      if (res.ok) setMyRedemptions(await res.json());
+    } catch { /* ignore */ }
+  }, []);
+
   useEffect(() => {
     fetchItems();
   }, [fetchItems]);
+
+  useEffect(() => {
+    if (user) fetchMyRedemptions();
+  }, [user, fetchMyRedemptions]);
 
   const doPurchase = async (item: ShopItem, opts?: { slotName?: string; kenoNumbers?: number[]; kenoVolatility?: string; minesCount?: number; minesGames?: number }) => {
     setPurchasing(item.id);
@@ -485,6 +513,7 @@ export default function Shop() {
           setLocalPoints((p) => (p ?? 0) - data.pointsSpent!);
         }
         void refreshPoints();
+        void fetchMyRedemptions();
         setTimeout(() => setPurchased(null), 3000);
       }
     } catch {
@@ -770,6 +799,77 @@ export default function Shop() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Purchase History */}
+            {myRedemptions.length > 0 && (
+              <div className="mt-12 max-w-4xl mx-auto">
+                <div className="flex items-center gap-2 mb-4">
+                  <Clock className="w-5 h-5 text-muted-foreground" />
+                  <h2 className="text-lg font-bold">Purchase History</h2>
+                </div>
+                <div className="rounded-2xl border border-white/8 overflow-hidden">
+                  {myRedemptions.map((r, i) => {
+                    const fmt = (iso: string) =>
+                      new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+                    return (
+                      <div key={r.id} className={`flex items-start gap-3 px-4 py-3.5 ${i !== myRedemptions.length - 1 ? "border-b border-white/5" : ""}`}>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <TypeBadge type={r.itemType} />
+                            <span className="text-sm font-semibold text-foreground truncate">{r.itemLabel}</span>
+                          </div>
+                          {r.slotName && (
+                            <p className="text-xs text-purple-300 mt-1">{r.slotName}</p>
+                          )}
+                          {r.kenoNumbers && (() => {
+                            const nums: number[] = JSON.parse(r.kenoNumbers);
+                            return (
+                              <div className="flex flex-wrap gap-0.5 mt-1">
+                                {nums.map((n) => (
+                                  <span key={n} className="w-5 h-5 rounded flex items-center justify-center bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tabular-nums">{n}</span>
+                                ))}
+                                {r.kenoVolatility && (
+                                  <span className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                    r.kenoVolatility === "high" ? "bg-red-500/15 text-red-400" :
+                                    r.kenoVolatility === "medium" ? "bg-amber-500/15 text-amber-400" :
+                                    "bg-green-500/15 text-green-400"
+                                  }`}>{r.kenoVolatility}</span>
+                                )}
+                              </div>
+                            );
+                          })()}
+                          {r.minesCount != null && (
+                            <div className="flex items-center gap-1.5 mt-1">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-400">💣 {r.minesCount} bombs</span>
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/8 text-muted-foreground">{r.minesGames} games</span>
+                            </div>
+                          )}
+                          <p className="text-[11px] text-muted-foreground/50 mt-1">{fmt(r.createdAt)}</p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          <span className="text-sm font-bold text-foreground">${Number(r.itemValue).toFixed(2)}</span>
+                          {r.status === "pending" && (
+                            <span className="flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                              <Clock className="w-2.5 h-2.5" />Pending
+                            </span>
+                          )}
+                          {r.status === "completed" && (
+                            <span className="flex items-center gap-1 text-[10px] font-semibold text-green-400 bg-green-500/10 px-1.5 py-0.5 rounded border border-green-500/20">
+                              <Check className="w-2.5 h-2.5" />Done
+                            </span>
+                          )}
+                          {r.status === "declined" && (
+                            <span className="flex items-center gap-1 text-[10px] font-semibold text-red-400 bg-red-500/10 px-1.5 py-0.5 rounded border border-red-500/20">
+                              <XCircle className="w-2.5 h-2.5" />Declined
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </>
