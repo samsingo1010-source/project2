@@ -196,9 +196,6 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
                   >
                     <span className="font-bold text-sm">{n} games</span>
                     <span className="text-[11px] font-semibold text-green-400">${dollarPerGame}/game</span>
-                    <span className="text-[10px] opacity-50">
-                      {Math.round(item.pointsCost / n).toLocaleString()} pts
-                    </span>
                   </button>
                 );
               })}
