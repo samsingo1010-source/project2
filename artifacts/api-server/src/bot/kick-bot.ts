@@ -55,6 +55,7 @@ interface ChatRecord {
 }
 const MAX_BUFFER = 500;
 const chatBuffer: ChatRecord[] = [];
+const chatPointCooldowns = new Map<string, number>();
 
 export function getWinnerMessages(username: string, since: number): ChatRecord[] {
   return chatBuffer.filter(
@@ -313,14 +314,19 @@ function connect(): void {
       chatBuffer.push({ username, content, timestamp: Date.now() });
       if (chatBuffer.length > MAX_BUFFER) chatBuffer.shift();
 
-      // +1 point per chat message
-      db.insert(viewerPointsTable)
-        .values({ username, points: 1, lastSeenAt: new Date() })
-        .onConflictDoUpdate({
-          target: viewerPointsTable.username,
-          set: { points: sql`${viewerPointsTable.points} + 1`, lastSeenAt: new Date() },
-        })
-        .catch((err) => logger.warn({ err }, "Failed to award chat message point"));
+      // +1 point per chat message (10-second cooldown per user)
+      const now = Date.now();
+      const lastEarned = chatPointCooldowns.get(username) ?? 0;
+      if (now - lastEarned >= 10_000) {
+        chatPointCooldowns.set(username, now);
+        db.insert(viewerPointsTable)
+          .values({ username, points: 1, lastSeenAt: new Date() })
+          .onConflictDoUpdate({
+            target: viewerPointsTable.username,
+            set: { points: sql`${viewerPointsTable.points} + 1`, lastSeenAt: new Date() },
+          })
+          .catch((err) => logger.warn({ err }, "Failed to award chat message point"));
+      }
 
       if (activeGiveaway && content.toLowerCase() === activeGiveaway.keyword) {
         const giveawayId = activeGiveaway.id;
