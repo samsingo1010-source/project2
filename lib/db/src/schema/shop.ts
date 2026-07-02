@@ -21,6 +21,7 @@ export const shopRedemptionsTable = pgTable("shop_redemptions", {
   kenoVolatility: text("keno_volatility"),
   minesCount: integer("mines_count"),
   minesGames: integer("mines_games"),
+  minesPicks: text("mines_picks"),
   status: text("status").notNull().default("pending"),
   payoutAmount: numeric("payout_amount", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

@@ -24,6 +24,7 @@ interface UserRedemption {
   kenoVolatility: string | null;
   minesCount: number | null;
   minesGames: number | null;
+  minesPicks: string | null;
   payoutAmount: string | null;
   createdAt: string;
   itemLabel: string;
@@ -76,7 +77,7 @@ const MINES_GAME_OPTIONS = [5, 10, 25] as const;
 
 interface MinesPromptProps {
   item: ShopItem;
-  onConfirm: (minesCount: number, minesGames: number) => void;
+  onConfirm: (minesCount: number, minesGames: number, picks: number[]) => void;
   onCancel: () => void;
 }
 
@@ -96,7 +97,8 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
   };
 
   const pickCount = picks.size;
-  const canConfirm = games !== null;
+  const maxBombs = Math.max(1, 25 - pickCount);
+  const canConfirm = games !== null && pickCount >= 1;
 
   return (
     <Dialog open onOpenChange={(v) => !v && onCancel()}>
@@ -127,7 +129,7 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
               <span className="text-orange-400 font-black text-lg tabular-nums">{bombCount} 💣</span>
             </div>
             <input
-              type="range" min={1} max={24} value={bombCount}
+              type="range" min={1} max={maxBombs} value={Math.min(bombCount, maxBombs)}
               onChange={(e) => {
                 const n = Number(e.target.value);
                 setBombCount(n);
@@ -140,7 +142,7 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
               className="w-full accent-orange-500 cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-muted-foreground/50 mt-1 px-0.5">
-              <span>1</span><span>24</span>
+              <span>1</span><span>{maxBombs}</span>
             </div>
           </div>
 
@@ -225,13 +227,15 @@ function MinesPrompt({ item, onConfirm, onCancel }: MinesPromptProps) {
               Cancel
             </button>
             <button
-              onClick={() => canConfirm && onConfirm(bombCount, games!)}
+              onClick={() => canConfirm && onConfirm(Math.min(bombCount, maxBombs), games!, Array.from(picks).sort((a, b) => a - b))}
               disabled={!canConfirm}
               className="flex-1 py-2.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-sm font-bold hover:bg-orange-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              {canConfirm
-                ? `Redeem · ${item.pointsCost.toLocaleString()} pts`
-                : "Choose game count"}
+              {pickCount === 0
+                ? "Select at least 1 diamond"
+                : games === null
+                  ? "Choose game count"
+                  : `Redeem · ${item.pointsCost.toLocaleString()} pts`}
             </button>
           </div>
         </div>
@@ -493,7 +497,7 @@ export default function Shop() {
     if (user) fetchMyRedemptions();
   }, [user, fetchMyRedemptions]);
 
-  const doPurchase = async (item: ShopItem, opts?: { slotName?: string; kenoNumbers?: number[]; kenoVolatility?: string; minesCount?: number; minesGames?: number }) => {
+  const doPurchase = async (item: ShopItem, opts?: { slotName?: string; kenoNumbers?: number[]; kenoVolatility?: string; minesCount?: number; minesGames?: number; minesPicks?: number[] }) => {
     setPurchasing(item.id);
     setError(null);
     try {
@@ -587,9 +591,9 @@ export default function Shop() {
       {minesPrompt && (
         <MinesPrompt
           item={minesPrompt}
-          onConfirm={(minesCount, minesGames) => {
+          onConfirm={(minesCount, minesGames, minesPicks) => {
             setMinesPrompt(null);
-            void doPurchase(minesPrompt, { minesCount, minesGames });
+            void doPurchase(minesPrompt, { minesCount, minesGames, minesPicks });
           }}
           onCancel={() => setMinesPrompt(null)}
         />
@@ -841,9 +845,19 @@ export default function Shop() {
                             );
                           })()}
                           {r.minesCount != null && (
-                            <div className="flex items-center gap-1.5 mt-1">
+                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                              {r.minesPicks && (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-500/15 text-cyan-400">
+                                  💎 {JSON.parse(r.minesPicks).length} picks
+                                </span>
+                              )}
                               <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-400">💣 {r.minesCount} bombs</span>
                               <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/8 text-muted-foreground">{r.minesGames} games</span>
+                              {r.minesGames && (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-500/15 text-green-400">
+                                  ${(Number(r.itemValue) / r.minesGames).toFixed(2)}/game
+                                </span>
+                              )}
                             </div>
                           )}
                           <p className="text-[11px] text-muted-foreground/50 mt-1">{fmt(r.createdAt)}</p>

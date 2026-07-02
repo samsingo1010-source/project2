@@ -56,6 +56,7 @@ interface Redemption {
   kenoVolatility: string | null;
   minesCount: number | null;
   minesGames: number | null;
+  minesPicks: string | null;
   status: "pending" | "completed" | "declined";
   payoutAmount: string | null;
   createdAt: string;
@@ -760,47 +761,50 @@ function ShopRedemptionsPanel() {
   return (
     <>
     {/* Mines preview modal */}
-    {previewMines && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md" onClick={() => setPreviewMines(null)}>
-        <div className="w-full max-w-xs mx-4 rounded-2xl border border-orange-500/25 bg-[#0d1224] p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <p className="text-[10px] text-orange-400 font-semibold uppercase tracking-widest mb-0.5">Mines Preview</p>
-              <p className="text-sm font-bold">{previewMines.kickUsername}</p>
+    {previewMines && (() => {
+      const picks: number[] = previewMines.minesPicks ? JSON.parse(previewMines.minesPicks) : [];
+      const pickedSet = new Set(picks);
+      const dollarPerGame = previewMines.minesGames
+        ? (Number(previewMines.itemValue) / previewMines.minesGames).toFixed(2)
+        : null;
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md" onClick={() => setPreviewMines(null)}>
+          <div className="w-full max-w-xs mx-4 rounded-2xl border border-orange-500/25 bg-[#0d1224] p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className="text-[10px] text-orange-400 font-semibold uppercase tracking-widest mb-0.5">Mines Preview</p>
+                <p className="text-sm font-bold">{previewMines.kickUsername}</p>
+              </div>
+              <button onClick={() => setPreviewMines(null)} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-muted-foreground transition-all">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button onClick={() => setPreviewMines(null)} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-muted-foreground transition-all">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="flex gap-2 mb-3">
-            <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-orange-500/15 text-orange-400">💣 {previewMines.minesCount} bombs</span>
-            <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-white/8 text-muted-foreground/80">{previewMines.minesGames} games</span>
-          </div>
-          <div className="grid grid-cols-5 gap-1.5">
-            {(() => {
-              const bombCount = previewMines.minesCount ?? 0;
-              const cells = Array.from({ length: 25 }, (_, i) => i);
-              let seed = previewMines.id;
-              for (let i = cells.length - 1; i > 0; i--) {
-                seed = (seed * 1664525 + 1013904223) & 0x7fffffff;
-                const j = seed % (i + 1);
-                [cells[i], cells[j]] = [cells[j], cells[i]];
-              }
-              const bombCells = new Set(cells.slice(0, bombCount));
-              return Array.from({ length: 25 }, (_, i) => (
+            <div className="flex flex-wrap gap-2 mb-3">
+              <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-cyan-500/15 text-cyan-400">💎 {picks.length} picks</span>
+              <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-orange-500/15 text-orange-400">💣 {previewMines.minesCount} bombs</span>
+              <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-white/8 text-muted-foreground/80">{previewMines.minesGames} games</span>
+              {dollarPerGame && (
+                <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-green-500/15 text-green-400">${dollarPerGame}/game</span>
+              )}
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {Array.from({ length: 25 }, (_, i) => (
                 <div key={i} className={`aspect-square rounded-md flex items-center justify-center text-base ${
-                  bombCells.has(i)
-                    ? "bg-orange-500/20 border border-orange-500/40"
+                  pickedSet.has(i)
+                    ? "bg-cyan-500/20 border-2 border-cyan-400/70 shadow-[0_0_6px_rgba(6,182,212,0.25)]"
                     : "bg-white/5 border border-white/8 text-muted-foreground/25"
                 }`}>
-                  {bombCells.has(i) ? "💣" : "◇"}
+                  {pickedSet.has(i) ? "💎" : <span className="text-white/20 text-sm">◇</span>}
                 </div>
-              ));
-            })()}
+              ))}
+            </div>
+            {picks.length === 0 && (
+              <p className="text-[11px] text-muted-foreground/50 text-center mt-2">No pick data (older order)</p>
+            )}
           </div>
         </div>
-      </div>
-    )}
+      );
+    })()}
     {/* Completion prompt modal */}
     {payoutPrompt && (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md">

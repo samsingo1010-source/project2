@@ -82,6 +82,16 @@ router.post("/shop/redeem", async (req, res) => {
       if (![5, 10, 25].includes(minesGames as number)) {
         return res.status(400).json({ error: "minesGames must be 5, 10, or 25" });
       }
+      const picks = req.body?.minesPicks;
+      if (!Array.isArray(picks) || picks.length < 1) {
+        return res.status(400).json({ error: "Select at least 1 diamond" });
+      }
+      if (!picks.every((p) => Number.isInteger(p) && p >= 0 && p <= 24)) {
+        return res.status(400).json({ error: "Invalid pick positions" });
+      }
+      if ((minesCount as number) + picks.length > 25) {
+        return res.status(400).json({ error: "Too many picks for this bomb count" });
+      }
     }
 
     // Fetch user's stake username
@@ -127,6 +137,7 @@ router.post("/shop/redeem", async (req, res) => {
         kenoVolatility: kenoVolatility ?? null,
         minesCount: minesCount ?? null,
         minesGames: minesGames ?? null,
+        minesPicks: req.body?.minesPicks ? JSON.stringify(req.body.minesPicks) : null,
         status: "pending",
       })
       .returning();
@@ -154,6 +165,7 @@ router.get("/shop/my-redemptions", async (req, res) => {
         kenoVolatility: shopRedemptionsTable.kenoVolatility,
         minesCount: shopRedemptionsTable.minesCount,
         minesGames: shopRedemptionsTable.minesGames,
+        minesPicks: shopRedemptionsTable.minesPicks,
         stakeUsername: shopRedemptionsTable.stakeUsername,
         payoutAmount: shopRedemptionsTable.payoutAmount,
         createdAt: shopRedemptionsTable.createdAt,
@@ -267,6 +279,7 @@ router.get("/admin/shop/redemptions", async (req, res) => {
         kenoVolatility: shopRedemptionsTable.kenoVolatility,
         minesCount: shopRedemptionsTable.minesCount,
         minesGames: shopRedemptionsTable.minesGames,
+        minesPicks: shopRedemptionsTable.minesPicks,
         status: shopRedemptionsTable.status,
         payoutAmount: shopRedemptionsTable.payoutAmount,
         createdAt: shopRedemptionsTable.createdAt,
