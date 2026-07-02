@@ -429,6 +429,7 @@ function ShopListingsPanel() {
                   ["slot_call", "Slot Call"],
                   ["bj_hand", "BJ Hand"],
                   ["keno_call", "Keno Call"],
+                  ["mines_game", "💣 Mines"],
                 ] as const).map(([t, label]) => (
                   <button key={t} type="button" onClick={() => setForm((f) => ({ ...f, type: t }))}
                     className={`py-2 rounded-lg text-sm font-semibold border transition-all ${
