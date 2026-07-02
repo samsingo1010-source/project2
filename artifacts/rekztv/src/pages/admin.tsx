@@ -650,7 +650,7 @@ function ShopRedemptionsPanel() {
           {r.minesCount != null && (
             <button onClick={() => setPreviewMines(r)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-400 text-xs font-semibold hover:bg-orange-500/20 transition-all">
-              <Eye className="w-3.5 h-3.5" />Preview
+              <Eye className="w-3.5 h-3.5" />
             </button>
           )}
           <button onClick={() => handleDone(r)} disabled={acting === r.id}
@@ -706,7 +706,7 @@ function ShopRedemptionsPanel() {
               <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/8 text-muted-foreground">{r.minesGames} games</span>
               <button onClick={() => setPreviewMines(r)}
                 className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/5 border border-white/10 text-muted-foreground hover:bg-orange-500/10 hover:text-orange-400 hover:border-orange-500/25 transition-all">
-                <Eye className="w-2.5 h-2.5" />Preview
+                <Eye className="w-2.5 h-2.5" />
               </button>
             </div>
           )}
