@@ -6,6 +6,7 @@ import { Menu, X, Home, Trophy } from "lucide-react";
 import GalaxyBackground from "./galaxy-background";
 import CursorGlow from "./cursor-glow";
 import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
+const gambaLogoSrc = "/gamba-logo.png";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -57,8 +58,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Right side — socials + mobile hamburger */}
+          {/* Right side — gamba logo + socials + mobile hamburger */}
           <div className="flex items-center gap-1 shrink-0">
+            {/* Gamba affiliate logo */}
+            <a
+              href="https://gamba.com/?c=VinnyVH"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:flex items-center mr-2 opacity-80 hover:opacity-100 transition-opacity"
+              aria-label="Play on Gamba"
+            >
+              <img src={gambaLogoSrc} alt="Gamba" className="h-6 object-contain" />
+            </a>
             <div className="hidden md:flex items-center gap-1 mr-1">
               <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer"
                 className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">

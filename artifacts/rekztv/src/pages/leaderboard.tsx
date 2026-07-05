@@ -184,22 +184,8 @@ export default function Leaderboard() {
       >
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
-          {/* Gamba affiliate badge */}
-          <a
-            href="https://gamba.com/?c=VinnyVH"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all"
-            style={{ background: G.mintFaint, border: `1px solid ${G.border}` }}
-            data-testid="link-stake-logo"
-          >
-            <span
-              className="text-xs font-bold tracking-wider uppercase"
-              style={{ color: G.mint }}
-            >
-              Use code <strong>VinnyVH</strong> on Gamba
-            </span>
-          </a>
+          {/* Gamba logo */}
+          <img src="/gamba-logo.png" alt="Gamba" className="h-20 object-contain" data-testid="link-stake-logo" />
 
           <div>
             <h1
