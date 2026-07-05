@@ -185,7 +185,7 @@ export default function Leaderboard() {
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
           {/* Gamba logo */}
-          <img src="/gamba-logo.png" alt="Gamba" className="h-20 object-contain" data-testid="link-stake-logo" />
+          <img src="/gamba-logo.png" alt="Gamba" className="w-64 h-auto object-contain" data-testid="link-stake-logo" />
 
           <div>
             <h1
