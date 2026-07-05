@@ -83,14 +83,14 @@ export default function Home() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
               </span>
-              $5,000 Monthly Leaderboard — Live Now
+              $500 Monthly Leaderboard — Live Now
             </div>
           ) : (
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-red-400 text-sm font-semibold mb-14 mt-4">
               <span className="relative flex h-2 w-2">
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
               </span>
-              $5,000 Monthly Leaderboard — Inactive
+              $500 Monthly Leaderboard — Inactive
             </div>
           )}
 
