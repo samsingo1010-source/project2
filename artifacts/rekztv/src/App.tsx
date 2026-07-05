@@ -7,7 +7,6 @@ import Layout from "@/components/layout";
 import Home from "@/pages/home";
 import Leaderboard from "@/pages/leaderboard";
 import PreviousResults from "@/pages/previous-results";
-import SyncPage from "@/pages/sync";
 import PageTransition from "@/components/page-transition";
 import { useEffect } from "react";
 
@@ -49,7 +48,6 @@ function Router() {
               <Route path="/previous-results" component={PreviousResults} />
               <Route path="/rewards"><Redirect to="/" /></Route>
               <Route path="/shop"><Redirect to="/" /></Route>
-              <Route path="/sync" component={SyncPage} />
               <Route path="/admin"><Redirect to="/" /></Route>
               <Route path="/giveaway"><Redirect to="/" /></Route>
               <Route path="/tournament"><Redirect to="/" /></Route>
