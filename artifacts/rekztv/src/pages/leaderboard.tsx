@@ -48,10 +48,10 @@ function useCountdown(endDate?: string) {
 const PODIUM_CONFIG = {
   1: {
     label: "1st Place",
-    medalColor: "#F5A800",
-    borderColor: "rgba(245,168,0,0.45)",
-    glowColor: "rgba(245,168,0,0.12)",
-    topBar: "#F5A800",
+    medalColor: G.mint,
+    borderColor: G.borderHi,
+    glowColor: G.mintGlow,
+    topBar: G.mint,
     height: "pt-14",
     order: "order-1 md:order-2",
   },
