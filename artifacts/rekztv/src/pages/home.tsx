@@ -254,7 +254,7 @@ export default function Home() {
       </section>
 
       {/* ── HOW TO START ────────────────────────────────── */}
-      <section className="py-20">
+      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6 max-w-3xl">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Get Started</p>
