@@ -212,33 +212,58 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── REFERRAL CODE ────────────────────────────────── */}
-      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
-        <div className="container mx-auto px-4 md:px-6">
-          <div
-            className="max-w-3xl mx-auto rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 justify-between relative overflow-hidden"
-            style={{
-              background: "radial-gradient(ellipse at top left, rgba(245,168,0,0.12) 0%, rgba(10,8,4,0.45) 100%)",
-              border: "1px solid rgba(245,168,0,0.25)",
-              boxShadow: "0 0 48px rgba(245,168,0,0.08)",
-            }}
-          >
-            <div className="h-0.5 w-full absolute top-0 left-0" style={{ background: "linear-gradient(90deg, transparent, #f5a800, transparent)" }} />
-            <div className="text-center md:text-left">
-              <h2 className="text-2xl md:text-3xl font-black mb-1">Enter with code <span className="text-primary">VinnyVH</span></h2>
-              <p className="text-muted-foreground text-sm">New Gamba.com accounts only. Unlocks all bonuses + monthly competition entry.</p>
-            </div>
-            <div className="flex flex-col items-center gap-2 shrink-0">
-              <div className="flex items-center">
-                <div className="h-12 px-6 bg-black/50 border border-r-0 border-white/10 flex items-center justify-center text-lg font-bold tracking-widest text-primary rounded-l-lg">
-                  VinnyVH
-                </div>
-                <Button onClick={handleCopyCode} className="h-12 rounded-l-none rounded-r-lg">
-                  <Copy className="w-4 h-4 mr-2" /> Copy
-                </Button>
+      {/* ── HOW TO START ────────────────────────────────── */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+          <div className="text-center mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Get Started</p>
+            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
+              3 Steps to <span className="text-primary">Free Rewards</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            {/* Step 1 */}
+            <div className="relative rounded-2xl p-6 flex flex-col gap-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+              <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.15)", lineHeight: 1 }}>01</span>
+              <div>
+                <p className="font-black text-base uppercase tracking-wide">Visit Gamba.com</p>
+                <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Create a new account — it only takes a minute.</p>
               </div>
-              <a href="https://gamba.com/?c=VinnyVH" target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
-                Open Gamba.com
+              <a href="https://gamba.com/?c=VinnyVH" target="_blank" rel="noreferrer"
+                className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:opacity-80 transition-opacity">
+                Open Gamba.com <ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
+
+            {/* Step 2 — highlighted */}
+            <div className="relative rounded-2xl p-6 flex flex-col gap-3 overflow-hidden" style={{ background: "radial-gradient(ellipse at top, rgba(245,168,0,0.13) 0%, rgba(245,168,0,0.04) 100%)", border: "1px solid rgba(245,168,0,0.35)" }}>
+              <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: "linear-gradient(90deg, transparent, #f5a800, transparent)" }} />
+              <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.25)", lineHeight: 1 }}>02</span>
+              <div>
+                <p className="font-black text-base uppercase tracking-wide">Enter Your Code</p>
+                <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Type the code below when signing up.</p>
+              </div>
+              <button
+                onClick={handleCopyCode}
+                className="mt-auto flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl group transition-all"
+                style={{ background: "rgba(245,168,0,0.10)", border: "1px solid rgba(245,168,0,0.30)" }}
+              >
+                <span className="font-black tracking-widest text-primary text-sm">VINNYVH</span>
+                <Copy className="w-3.5 h-3.5 text-primary/60 group-hover:text-primary transition-colors" />
+              </button>
+            </div>
+
+            {/* Step 3 */}
+            <div className="relative rounded-2xl p-6 flex flex-col gap-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+              <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.15)", lineHeight: 1 }}>03</span>
+              <div>
+                <p className="font-black text-base uppercase tracking-wide">Claim Rewards</p>
+                <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Unlock lossback, giveaways & leaderboard prizes.</p>
+              </div>
+              <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer"
+                className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:opacity-80 transition-opacity">
+                Open a ticket <ArrowRight className="w-3 h-3" />
               </a>
             </div>
           </div>
