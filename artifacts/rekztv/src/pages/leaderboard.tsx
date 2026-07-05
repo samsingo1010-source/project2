@@ -292,7 +292,8 @@ export default function Leaderboard() {
               <Zap className="w-4 h-4" style={{ color: G.mint }} />
               <span className="text-sm font-bold uppercase tracking-widest" style={{ color: G.muted }}>Rankings</span>
             </div>
-            <table className="w-full text-left">
+            <div className="overflow-x-auto">
+            <table className="w-full text-left min-w-[420px]">
               <thead>
                 <tr style={{ borderBottom: `1px solid ${G.border}` }}>
                   {["Rank", "Player", "Wagered", "Prize"].map((h, i) => (
@@ -339,6 +340,7 @@ export default function Leaderboard() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
