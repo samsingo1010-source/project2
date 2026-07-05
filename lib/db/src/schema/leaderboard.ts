@@ -9,6 +9,7 @@ export const leaderboardTable = pgTable("leaderboard", {
   wagered: numeric("wagered", { precision: 14, scale: 2 }).notNull(),
   prize: numeric("prize", { precision: 14, scale: 2 }).notNull(),
   month: text("month").notNull(),
+  avatarUrl: text("avatar_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

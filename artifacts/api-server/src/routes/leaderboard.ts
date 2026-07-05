@@ -24,6 +24,7 @@ interface ScrapedEntry {
   wagered: number;
   prize: number;
   month: string;
+  avatarUrl: string | null;
 }
 
 interface ScrapeResult {
@@ -45,32 +46,34 @@ function parseGambaMarkdown(md: string): ScrapeResult {
     ? new Date(endDate).toLocaleString("en-US", { month: "long", year: "numeric" })
     : new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
 
-  // Podium (1st/2nd/3rd) — rank icon URL ends in /icon20 (optional for hidden players)
+  // Podium (1st/2nd/3rd) — capture avatar URL, rank icon URL ends in /icon20 (optional for hidden)
   const podiumRe =
-    /(\d)(?:st|nd|rd) Place\n\n!\[[^\]]*\]\([^)]+\)\n\n(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+    /(\d)(?:st|nd|rd) Place\n\n!\[[^\]]*\]\(([^)]+)\)\n\n(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
   let pm: RegExpExecArray | null;
   while ((pm = podiumRe.exec(md)) !== null) {
     entries.push({
       rank: parseInt(pm[1]),
-      username: pm[2].trim(),
-      wagered: parseFloat(pm[3].replace(/,/g, "")),
-      prize: parseFloat(pm[4]),
+      avatarUrl: pm[2].trim() || null,
+      username: pm[3].trim(),
+      wagered: parseFloat(pm[4].replace(/,/g, "")),
+      prize: parseFloat(pm[5]),
       month,
     });
   }
 
-  // Table rows (4+) — rank icon URL always ends in /icon20
+  // Table rows (4+) — capture avatar URL, rank icon URL ends in /icon20
   const tableRe =
-    /\n\n(\d+)\n\n!\[[^\]]*\]\([^)]+\)\n\n!\[[^\]]*\]\([^)]*\/icon20\)([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+    /\n\n(\d+)\n\n!\[[^\]]*\]\(([^)]+)\)\n\n!\[[^\]]*\]\([^)]*\/icon20\)([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
   let tm: RegExpExecArray | null;
   while ((tm = tableRe.exec(md)) !== null) {
     const rank = parseInt(tm[1]);
     if (rank >= 4) {
       entries.push({
         rank,
-        username: tm[2].trim(),
-        wagered: parseFloat(tm[3].replace(/,/g, "")),
-        prize: parseFloat(tm[4]),
+        avatarUrl: tm[2].trim() || null,
+        username: tm[3].trim(),
+        wagered: parseFloat(tm[4].replace(/,/g, "")),
+        prize: parseFloat(tm[5]),
         month,
       });
     }
@@ -110,6 +113,7 @@ async function syncFromScrape(result: ScrapeResult): Promise<number> {
         wagered: String(e.wagered),
         prize: String(e.prize),
         month: e.month,
+        avatarUrl: e.avatarUrl ?? null,
       }))
     )
     .returning();
@@ -163,6 +167,7 @@ router.get("/leaderboard", async (req, res) => {
         wagered: Number(e.wagered),
         prize: Number(e.prize),
         month: e.month,
+        avatarUrl: e.avatarUrl ?? null,
         createdAt: e.createdAt.toISOString(),
       }))
     );

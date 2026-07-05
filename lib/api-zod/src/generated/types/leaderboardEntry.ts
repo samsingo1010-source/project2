@@ -16,5 +16,7 @@ export interface LeaderboardEntry {
   prize: number;
   /** Month label e.g. June 2026 */
   month: string;
+  /** Player avatar image URL from Gamba */
+  avatarUrl?: string | null;
   createdAt: Date;
 }

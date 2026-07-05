@@ -75,27 +75,53 @@ const PODIUM_CONFIG = {
   },
 } as const;
 
+function Avatar({ url, username, size = 48 }: { url?: string | null; username: string; size?: number }) {
+  const [errored, setErrored] = useState(false);
+  if (url && !errored) {
+    return (
+      <img
+        src={url}
+        alt={username}
+        width={size}
+        height={size}
+        onError={() => setErrored(true)}
+        style={{ width: size, height: size, objectFit: "cover", borderRadius: "50%" }}
+      />
+    );
+  }
+  // Fallback: initials
+  const initials = username.slice(0, 2).toUpperCase();
+  return (
+    <div
+      style={{
+        width: size, height: size, borderRadius: "50%",
+        background: "rgba(75,222,150,0.15)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        fontSize: size * 0.35, fontWeight: 700, color: G.mint,
+      }}
+    >
+      {initials}
+    </div>
+  );
+}
+
 function PodiumCard({
   entry,
   position,
 }: {
-  entry: { username: string; wagered: number; prize: number };
+  entry: { username: string; wagered: number; prize: number; avatarUrl?: string | null };
   position: 1 | 2 | 3;
 }) {
   const cfg = PODIUM_CONFIG[position];
-  const Icon = position === 1 ? Trophy : Medal;
 
   return (
     <div className={`relative pt-6 ${cfg.order}`} data-testid={`card-podium-${position}`}>
-      {/* Floating icon */}
+      {/* Floating avatar */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full"
-        style={{ background: G.panel, border: `1px solid ${cfg.borderColor}`, boxShadow: `0 0 24px ${cfg.glowColor}` }}
+        style={{ background: G.panel, border: `2px solid ${cfg.borderColor}`, boxShadow: `0 0 24px ${cfg.glowColor}`, overflow: "hidden" }}
       >
-        <Icon
-          className={position === 1 ? "w-10 h-10" : "w-9 h-9"}
-          style={{ color: cfg.medalColor, filter: `drop-shadow(0 0 10px ${cfg.medalColor}aa)` }}
-        />
+        <Avatar url={entry.avatarUrl} username={entry.username} size={80} />
       </div>
 
       <div
@@ -323,7 +349,10 @@ export default function Leaderboard() {
                       </span>
                     </td>
                     <td className="py-4 px-6">
-                      <span className="font-bold" style={{ color: G.text }}>{entry.username}</span>
+                      <div className="flex items-center gap-3">
+                        <Avatar url={entry.avatarUrl} username={entry.username} size={32} />
+                        <span className="font-bold" style={{ color: G.text }}>{entry.username}</span>
+                      </div>
                     </td>
                     <td className="py-4 px-6 text-right tabular-nums">
                       <span className="text-sm" style={{ color: G.muted }}>{fmt(entry.wagered)}</span>

@@ -173,6 +173,10 @@ components:
         month:
           type: string
           description: "Month label e.g. June 2026"
+        avatarUrl:
+          type: string
+          nullable: true
+          description: "Player avatar image URL from Gamba"
         createdAt:
           type: string
           format: date-time

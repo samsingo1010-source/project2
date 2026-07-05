@@ -28,6 +28,7 @@ export const ListLeaderboardResponseItem = zod.object({
   "wagered": zod.number().describe('Total wagered amount in USD'),
   "prize": zod.number().describe('Prize amount in USD'),
   "month": zod.string().describe('Month label e.g. June 2026'),
+  "avatarUrl": zod.string().nullable().optional().describe('Player avatar image URL from Gamba'),
   "createdAt": zod.coerce.date()
 })
 export const ListLeaderboardResponse = zod.array(ListLeaderboardResponseItem)
