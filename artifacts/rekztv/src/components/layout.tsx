@@ -60,16 +60,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Right side — gamba logo + socials + mobile hamburger */}
           <div className="flex items-center gap-1 shrink-0">
-            {/* Gamba affiliate logo */}
-            <a
-              href="https://gamba.com/?c=VinnyVH"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden md:flex items-center mr-2 opacity-80 hover:opacity-100 transition-opacity"
-              aria-label="Play on Gamba"
-            >
-              <img src={gambaLogoSrc} alt="Gamba" className="h-6 object-contain" />
-            </a>
             <div className="hidden md:flex items-center gap-1 mr-1">
               <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer"
                 className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
