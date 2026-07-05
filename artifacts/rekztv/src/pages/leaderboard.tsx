@@ -185,11 +185,11 @@ export default function Leaderboard() {
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
           {/* Gamba logo */}
-          <div className="overflow-hidden" style={{ height: "56px", width: "220px" }}>
+          <div className="overflow-hidden" style={{ height: "90px", width: "350px" }}>
             <img
               src="/gamba-logo.png"
               alt="Gamba"
-              style={{ width: "220px", height: "220px", objectFit: "contain", marginTop: "-82px" }}
+              style={{ width: "350px", height: "350px", objectFit: "contain", marginTop: "-130px" }}
               data-testid="link-stake-logo"
             />
           </div>
