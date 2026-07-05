@@ -33,9 +33,20 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">
 
           {/* headline */}
-          <h1 className="text-6xl md:text-8xl lg:text-9xl font-black uppercase tracking-tighter leading-none mb-4">
-            Compete.<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-sky-300 to-primary">
+          <h1 className="font-black uppercase tracking-tighter leading-none mb-4" style={{ fontSize: "clamp(60px, 11vw, 104px)", lineHeight: 0.88 }}>
+            <span className="block" style={{
+              background: "linear-gradient(180deg, #F5A800 0%, #ffb300 45%, #e08000 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              filter: "drop-shadow(0 0 35px rgba(245,168,0,0.80))",
+            }}>
+              Compete.
+            </span>
+            <span className="block" style={{
+              background: "linear-gradient(180deg, #ffffff 30%, rgba(255,255,255,0.65) 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}>
               Get Paid.
             </span>
           </h1>
@@ -50,12 +61,17 @@ export default function Home() {
               href="https://gamba.com/?c=VinnyVH"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-lg bg-primary text-primary-foreground font-bold text-lg hover:bg-primary/90 transition-all hover:scale-105"
+              className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full font-bold text-lg transition-all hover:scale-105"
+              style={{
+                background: "linear-gradient(135deg, #F5A800, #e08000)",
+                color: "#000",
+                boxShadow: "0 4px 30px rgba(245,168,0,0.55), 0 0 60px rgba(245,168,0,0.20)",
+              }}
             >
               Sign Up on Gamba
             </a>
             <Link href="/leaderboard">
-              <button className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-lg border border-white/15 bg-white/5 font-bold text-lg hover:bg-white/10 hover:border-white/25 transition-all">
+              <button className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full border border-white/15 bg-white/5 font-bold text-lg hover:bg-white/10 hover:border-white/25 transition-all">
                 View Leaderboard <ChevronRight className="w-5 h-5" />
               </button>
             </Link>
