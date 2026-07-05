@@ -186,14 +186,13 @@ export default function Home() {
             <p className="text-muted-foreground mt-2 text-sm">Only available when you sign up with code <strong className="text-foreground">VinnyVH</strong>.</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8">
             {[
-              { label: "Double Weekly Bonuses", value: "2×", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
-              { label: "Double Monthly Bonuses", value: "2×", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
-              { label: "Deposit Bonus", value: "3.5%", color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" },
-              { label: "Double Rank Up Rewards", value: "2×", color: "text-purple-400", bg: "bg-purple-500/10 border-purple-500/20" },
+              { label: "Weekly Lossback", value: "10%", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
+              { label: "Giveaways", value: "🎁", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
+              { label: "& More", value: "+", color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" },
             ].map(({ label, value, color, bg }) => (
-              <div key={label} className={`rounded-xl border p-4 flex flex-col items-center text-center gap-2 ${bg}`}>
+              <div key={label} className={`rounded-xl border p-5 flex flex-col items-center text-center gap-2 ${bg}`}>
                 <span className={`text-2xl font-black ${color}`}>{value}</span>
                 <span className="text-xs text-muted-foreground font-medium leading-tight">{label}</span>
               </div>
@@ -202,12 +201,12 @@ export default function Home() {
 
           <div className="text-center">
             <a
-              href="https://gamba.com/?c=VinnyVH"
+              href="https://discord.gg/8KYsppsNmn"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium"
             >
-              <Gift className="w-4 h-4" /> Claim on Gamba.com <ArrowRight className="w-4 h-4" />
+              <Gift className="w-4 h-4" /> Claim via Discord ticket <ArrowRight className="w-4 h-4" />
             </a>
           </div>
         </div>
