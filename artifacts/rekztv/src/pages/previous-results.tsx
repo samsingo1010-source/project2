@@ -2,7 +2,6 @@ import { useListPreviousLeaderboard } from "@workspace/api-client-react";
 import { Trophy, Crown, Medal, History, ArrowLeft, Users, Zap } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
 
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -132,7 +131,6 @@ export default function PreviousResults() {
                     }}
                   >
                     <div className="h-0.5 w-full absolute top-0 left-0" style={{ background: `linear-gradient(90deg, transparent, ${MEDAL_COLORS[pos]}, transparent)` }} />
-                    <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-50 mb-3" />
 
                     <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3"
                       style={{ background: `${MEDAL_COLORS[pos]}22`, border: `1px solid ${MEDAL_COLORS[pos]}55`, color: MEDAL_COLORS[pos] }}>

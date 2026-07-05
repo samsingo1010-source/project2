@@ -4,7 +4,7 @@ import { SiKick, SiX } from "react-icons/si";
 import { Home, Link2, Copy, Check, ShoppingBag, Clock, XCircle, DollarSign, Tv2, Coins, ChevronDown } from "lucide-react";
 import type { KickUser } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
-import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
+import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
 import { proxyImage } from "@/lib/proxy-image";
 
 interface ProfileModalProps {
@@ -82,17 +82,17 @@ function OverviewTab({ user }: { user: KickUser }) {
       </div>
 
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Stake Referral</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Gamba Referral</h3>
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
           <p className="text-sm text-muted-foreground">
-            Sign up on Stake with code{" "}
+            Sign up on Gamba with code{" "}
             <a
-              href="https://stake.com/?offer=rekz&c=3eo7TyQF"
+              href="https://gamba.com/?c=VinnyVH"
               target="_blank"
               rel="noreferrer"
               className="text-amber-400 font-bold hover:text-amber-300 transition-colors"
             >
-              rekz
+              VinnyVH
             </a>{" "}
             to join the monthly leaderboard.
           </p>
@@ -196,11 +196,11 @@ function ConnectionsTab({ user }: { user: KickUser }) {
       <div className="rounded-xl border border-white/8 bg-white/3 p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
-            <img src={stakeLogo} alt="Stake" className="h-4 opacity-80" />
+            <img src={logoSrc} alt="Gamba" className="h-6 w-6 rounded-full opacity-80" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground">Stake</p>
-            <p className="text-xs text-muted-foreground">Enter your Stake username</p>
+            <p className="text-sm font-semibold text-foreground">Gamba</p>
+            <p className="text-xs text-muted-foreground">Enter your Gamba username</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 sm:ml-auto">

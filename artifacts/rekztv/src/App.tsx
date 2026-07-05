@@ -21,7 +21,7 @@ import { useEffect } from "react";
 
 const queryClient = new QueryClient();
 
-const SITE = "rekzrewards.com";
+const SITE = "VinnyVH";
 
 const PAGE_TITLES: Record<string, string> = {
   "/": SITE,

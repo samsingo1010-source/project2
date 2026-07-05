@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import { useGetLeaderboardStats, useListLeaderboard } from "@workspace/api-client-react";
-import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
-import logoSrc from "@assets/Rekz_1781970501715.png";
+import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
 import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
 
 const MEDAL_COLORS = ["#F59E0B", "#94A3B8", "#CD7C2F"];
@@ -22,8 +21,8 @@ export default function Home() {
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText("rekz");
-    toast({ title: "Copied!", description: "Use code rekz on Stake.com" });
+    navigator.clipboard.writeText("VinnyVH");
+    toast({ title: "Copied!", description: "Use code VinnyVH on Gamba.com" });
   };
 
   return (
@@ -42,19 +41,18 @@ export default function Home() {
           </h1>
 
           <p className="text-muted-foreground text-lg md:text-xl max-w-lg mb-10 leading-relaxed">
-            Join rekztv's exclusive Stake.com wager race. The more you play, the higher you climb — and the bigger your prize.
+            Join VinnyVH's exclusive Gamba.com wager race. The more you play, the higher you climb — and the bigger your prize.
           </p>
 
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-3 mb-4">
             <a
-              href="https://stake.com/?offer=rekz&c=3eo7TyQF"
+              href="https://gamba.com/?c=VinnyVH"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-lg bg-primary text-primary-foreground font-bold text-lg hover:bg-primary/90 transition-all hover:scale-105"
             >
-              <img src={stakeLogo} alt="Stake" className="h-5 brightness-0 invert" />
-              Sign Up on Stake
+              Sign Up on Gamba
             </a>
             <Link href="/leaderboard">
               <button className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-lg border border-white/15 bg-white/5 font-bold text-lg hover:bg-white/10 hover:border-white/25 transition-all">
@@ -82,13 +80,13 @@ export default function Home() {
 
           {/* socials */}
           <div className="flex items-center gap-4 mt-10">
-            <a href="https://discord.gg/GGE2bxRkCB" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://discord.gg/VinnyVH" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiDiscord className="w-4 h-4" />
             </a>
-            <a href="https://x.com/rekztvkick" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://x.com/VinnyVH" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiX className="w-4 h-4" />
             </a>
-            <a href="https://kick.com/rekztv" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiKick className="w-5 h-5" />
             </a>
           </div>
@@ -169,7 +167,7 @@ export default function Home() {
             <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
               Exclusive <span className="text-primary">Bonuses</span>
             </h2>
-            <p className="text-muted-foreground mt-2 text-sm">Only available when you sign up with code <strong className="text-foreground">rekz</strong>.</p>
+            <p className="text-muted-foreground mt-2 text-sm">Only available when you sign up with code <strong className="text-foreground">VinnyVH</strong>.</p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto mb-8">
@@ -202,27 +200,27 @@ export default function Home() {
           <div
             className="max-w-3xl mx-auto rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 justify-between relative overflow-hidden"
             style={{
-              background: "radial-gradient(ellipse at top left, rgba(59,130,246,0.12) 0%, rgba(10,15,30,0.45) 100%)",
-              border: "1px solid rgba(59,130,246,0.25)",
-              boxShadow: "0 0 48px rgba(59,130,246,0.08)",
+              background: "radial-gradient(ellipse at top left, rgba(245,168,0,0.12) 0%, rgba(10,8,4,0.45) 100%)",
+              border: "1px solid rgba(245,168,0,0.25)",
+              boxShadow: "0 0 48px rgba(245,168,0,0.08)",
             }}
           >
-            <div className="h-0.5 w-full absolute top-0 left-0" style={{ background: "linear-gradient(90deg, transparent, #3b82f6, transparent)" }} />
+            <div className="h-0.5 w-full absolute top-0 left-0" style={{ background: "linear-gradient(90deg, transparent, #f5a800, transparent)" }} />
             <div className="text-center md:text-left">
-              <h2 className="text-2xl md:text-3xl font-black mb-1">Enter with code <span className="text-primary">rekz</span></h2>
-              <p className="text-muted-foreground text-sm">New Stake.com accounts only. Unlocks all bonuses + monthly competition entry.</p>
+              <h2 className="text-2xl md:text-3xl font-black mb-1">Enter with code <span className="text-primary">VinnyVH</span></h2>
+              <p className="text-muted-foreground text-sm">New Gamba.com accounts only. Unlocks all bonuses + monthly competition entry.</p>
             </div>
             <div className="flex flex-col items-center gap-2 shrink-0">
               <div className="flex items-center">
                 <div className="h-12 px-6 bg-black/50 border border-r-0 border-white/10 flex items-center justify-center text-lg font-bold tracking-widest text-primary rounded-l-lg">
-                  rekz
+                  VinnyVH
                 </div>
                 <Button onClick={handleCopyCode} className="h-12 rounded-l-none rounded-r-lg">
                   <Copy className="w-4 h-4 mr-2" /> Copy
                 </Button>
               </div>
-              <a href="https://stake.com/?offer=rekz&c=3eo7TyQF" target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
-                Open Stake.com
+              <a href="https://gamba.com/?c=VinnyVH" target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
+                Open Gamba.com
               </a>
             </div>
           </div>
@@ -232,7 +230,7 @@ export default function Home() {
       {/* ── COMMUNITY CTA ────────────────────────────────── */}
       <section className="py-24 relative">
         <div className="container mx-auto px-4 md:px-6 text-center">
-          <img src={logoSrc} alt="rekztv" className="w-16 h-16 rounded-full mx-auto mb-6 ring-2 ring-primary/30 ring-offset-2 ring-offset-background" />
+          <img src={logoSrc} alt="VinnyVH" className="w-16 h-16 rounded-full mx-auto mb-6 ring-2 ring-primary/30 ring-offset-2 ring-offset-background" />
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight mb-3">
             Join the <span className="text-primary">Community</span>
           </h2>
@@ -240,7 +238,7 @@ export default function Home() {
             Claim your bonuses, get support, and stay updated on new competitions — all in the Discord.
           </p>
           <a
-            href="https://discord.gg/GGE2bxRkCB"
+            href="https://discord.gg/VinnyVH"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-3 h-14 px-8 rounded-lg bg-[#5865F2] text-white font-bold text-lg hover:bg-[#4752c4] transition-all hover:scale-105"

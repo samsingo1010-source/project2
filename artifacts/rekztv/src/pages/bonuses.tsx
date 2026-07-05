@@ -1,4 +1,3 @@
-import stakeLogo from "@assets/stake-full.tLL7usOz_1781971184835.svg";
 import { CalendarDays, Calendar, Percent, TrendingUp, MessageSquare, ArrowRight, DollarSign, Gift, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -94,18 +93,17 @@ export default function Bonuses() {
             <h1 className="text-3xl font-black tracking-tight">Exclusive Rewards</h1>
           </div>
           <p className="text-muted-foreground text-sm">
-            Sign up on Stake.com with code <strong className="text-foreground">rekz</strong> to unlock all of these rewards.
+            Sign up on Gamba.com with code <strong className="text-foreground">VinnyVH</strong> to unlock all of these rewards.
           </p>
         </div>
         <a
-          href="https://stake.com/?offer=rekz&c=3eo7TyQF"
+          href="https://gamba.com/?c=VinnyVH"
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group shrink-0"
         >
-          <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
           <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
-            Use code <strong className="text-foreground">rekz</strong>
+            Use code <strong className="text-foreground">VinnyVH</strong>
           </span>
         </a>
       </div>
@@ -126,7 +124,7 @@ export default function Bonuses() {
               <span className="text-amber-300/80">+</span>
             </div>
             <p className="text-muted-foreground text-sm mt-1">
-              Paid out to rekztv community members through bonuses, leaderboard prizes, and giveaways.
+              Paid out to VinnyVH community members through bonuses, leaderboard prizes, and giveaways.
             </p>
           </div>
         </div>
@@ -161,13 +159,13 @@ export default function Bonuses() {
         </div>
         <div className="p-5 flex flex-col sm:flex-row items-center gap-5">
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-foreground font-semibold mb-1">Signed up with <strong>rekz</strong>?</p>
+            <p className="text-sm text-foreground font-semibold mb-1">Signed up with <strong>VinnyVH</strong>?</p>
             <p className="text-sm text-muted-foreground">
               Join the Discord and open a ticket — our team will verify your account and apply your rewards.
             </p>
           </div>
           <a
-            href="https://discord.gg/GGE2bxRkCB"
+            href="https://discord.gg/VinnyVH"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-bold hover:bg-primary/20 hover:border-primary/50 transition-all shrink-0 text-sm"

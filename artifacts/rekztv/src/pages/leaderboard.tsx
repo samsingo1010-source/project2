@@ -3,7 +3,7 @@ import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-clien
 import { Trophy, Users, Clock, Crown, Medal, History, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import stakeLogo from "@assets/stake-full.tLL7usOz_1781970607146.svg";
+import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
 import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
 
 const fmt = (n: number) =>
@@ -97,7 +97,7 @@ function PodiumCard({
       <div className={`flex flex-col items-center justify-center text-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}>
         <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? "bg-amber-400/60" : position === 2 ? "bg-slate-400/40" : "bg-orange-500/40"}`} />
 
-        <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-50 mb-3" />
+        <img src={logoSrc} alt="VinnyVH" className="h-6 w-6 rounded-full opacity-50 mb-3" />
 
         <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
           {position === 1 ? <Crown className="w-3 h-3" /> : null}
@@ -145,12 +145,12 @@ export default function Leaderboard() {
           The monthly wager competition hasn't started yet. Check back soon — prizes and rankings will appear here once it kicks off.
         </p>
         <a
-          href="https://stake.com/?offer=rekz&c=3eo7TyQF"
+          href="https://gamba.com/?c=VinnyVH"
           target="_blank"
           rel="noreferrer"
           className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 transition-all text-sm"
         >
-          Sign up on Stake with code <strong>rekz</strong>
+          Sign up on Gamba with code <strong>VinnyVH</strong>
         </a>
       </div>
     );
@@ -167,15 +167,14 @@ export default function Leaderboard() {
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
           <a
-            href="https://stake.com/?offer=rekz&c=3eo7TyQF"
+            href="https://gamba.com/?c=VinnyVH"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
             data-testid="link-stake-logo"
           >
-            <img src={stakeLogo} alt="Stake.com" className="h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
             <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
-              Use code <strong className="text-foreground">rekz</strong>
+              Use code <strong className="text-foreground">VinnyVH</strong> on Gamba
             </span>
           </a>
 

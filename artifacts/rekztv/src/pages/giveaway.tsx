@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Gift, Shuffle, Trash2, Trophy, Users, Radio, ExternalLink } from "lucide-react";
 import { proxyImage } from "@/lib/proxy-image";
 
-const ADMIN_USERNAMES = ["rekztv", "azlo26"];
+const ADMIN_USERNAMES = ["vinnyvh"];
 const MIN_REEL = 15;
 
 interface GiveawayEntry {

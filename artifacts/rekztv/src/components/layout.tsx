@@ -17,9 +17,9 @@ import KickOverlay from "./kick-overlay";
 import ProfileModal from "./profile-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { usePointsContext } from "@/context/points-context";
-import logoSrc from "@assets/Rekz_1781970501715.png";
+import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
 
-const ADMIN_USERNAMES = ["rekztv", "azlo26"];
+const ADMIN_USERNAMES = ["vinnyvh"];
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -52,9 +52,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <img src={logoSrc} alt="rekztv" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-header" />
+            <img src={logoSrc} alt="VinnyVH" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-header" />
             <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
-              REKZ<span className="text-primary">TV</span>
+              Vinny<span className="text-primary">VH</span>
             </span>
           </Link>
 
@@ -194,8 +194,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {/* Drawer header */}
               <div className="flex items-center justify-between px-5 h-16 border-b border-white/5 shrink-0">
                 <div className="flex items-center gap-2">
-                  <img src={logoSrc} alt="rekztv" className="h-6 w-6 rounded-full object-cover" />
-                  <span className="font-bold text-lg tracking-tight uppercase">REKZ<span className="text-primary">TV</span></span>
+                  <img src={logoSrc} alt="VinnyVH" className="h-6 w-6 rounded-full object-cover" />
+                  <span className="font-bold text-lg tracking-tight uppercase">Vinny<span className="text-primary">VH</span></span>
                 </div>
                 <button
                   onClick={() => setMobileOpen(false)}
@@ -305,13 +305,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
                 {/* Socials */}
                 <div className="flex items-center justify-center gap-5 pt-2">
-                  <a href="https://discord.gg/GGE2bxRkCB" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="https://discord.gg/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                     <SiDiscord className="w-5 h-5" />
                   </a>
-                  <a href="https://x.com/rekztvkick" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="https://x.com/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                     <SiX className="w-4 h-4" />
                   </a>
-                  <a href="https://kick.com/rekztv" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                     <SiKick className="w-5 h-5" />
                   </a>
                 </div>
@@ -336,10 +336,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Brand */}
             <div className="flex flex-col items-center md:items-start gap-2">
               <div className="flex items-center gap-2">
-                <img src={logoSrc} alt="rekztv" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-footer" />
-                <span className="font-bold text-xl tracking-tight uppercase">REKZ<span className="text-primary">TV</span></span>
+                <img src={logoSrc} alt="VinnyVH" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-footer" />
+                <span className="font-bold text-xl tracking-tight uppercase">Vinny<span className="text-primary">VH</span></span>
               </div>
-              <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} rekztv. All rights reserved.</span>
+              <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} VinnyVH. All rights reserved.</span>
             </div>
 
             {/* Nav links */}
@@ -359,24 +359,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Socials + Partner */}
             <div className="flex flex-col items-center md:items-end gap-3">
               <div className="flex items-center gap-4">
-                <a href="https://discord.gg/GGE2bxRkCB" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                <a href="https://discord.gg/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiDiscord className="w-5 h-5" />
                 </a>
-                <a href="https://x.com/rekztvkick" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                <a href="https://x.com/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiX className="w-4 h-4" />
                 </a>
-                <a href="https://kick.com/rekztv" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiKick className="w-5 h-5" />
                 </a>
               </div>
               <a
-                href="https://stake.com/?offer=rekz&c=3eo7TyQF"
+                href="https://gamba.com/?c=VinnyVH"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
               >
                 <span className="text-muted-foreground/50 font-normal">Partner</span>
-                <span className="text-primary font-bold">Stake.com</span>
+                <span className="text-primary font-bold">Gamba.com</span>
               </a>
             </div>
           </div>
