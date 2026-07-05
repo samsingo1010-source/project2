@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">
-      <GalaxyBackground />
+      <GalaxyBackground color={location === "/leaderboard" || location === "/previous-results" ? "75,222,150" : "245,168,0"} />
       <CursorGlow />
 
       <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-md">

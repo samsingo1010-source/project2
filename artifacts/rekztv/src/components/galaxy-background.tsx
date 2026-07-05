@@ -33,7 +33,12 @@ function spawnSpark(w: number, h: number): Spark {
   };
 }
 
-export default function GalaxyBackground() {
+interface Props {
+  /** RGB triplet e.g. "245,168,0" for gold, "75,222,150" for mint */
+  color?: string;
+}
+
+export default function GalaxyBackground({ color = "245,168,0" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -50,7 +55,9 @@ export default function GalaxyBackground() {
     resize();
     window.addEventListener("resize", resize);
 
-    // Drifting gold orbs
+    const c = color;
+
+    // Drifting orbs
     const orbs: Orb[] = [
       { baseX: 0.50, baseY: -0.05, driftRX: 0.10, driftRY: 0.06, driftSpeedX: 0.00012, driftSpeedY: 0.00009, driftOffX: 0, driftOffY: 0, radius: 0.48, opacity: 0.22, pulseSpeed: 0.00025, pulseOffset: 0 },
       { baseX: 0.15, baseY: 0.75,  driftRX: 0.07, driftRY: 0.06, driftSpeedX: 0.00016, driftSpeedY: 0.00011, driftOffX: 1, driftOffY: 0.5, radius: 0.30, opacity: 0.14, pulseSpeed: 0.00030, pulseOffset: 1.8 },
@@ -78,7 +85,7 @@ export default function GalaxyBackground() {
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // ── Drifting orbs ────────────────────────────────────────────────────────
+      // ── Drifting orbs ──────────────────────────────────────────────────────
       orbs.forEach((orb) => {
         const cx = (orb.baseX + orb.driftRX * Math.sin(t * orb.driftSpeedX * 60 + orb.driftOffX)) * w;
         const cy = (orb.baseY + orb.driftRY * Math.cos(t * orb.driftSpeedY * 60 + orb.driftOffY)) * h;
@@ -87,31 +94,31 @@ export default function GalaxyBackground() {
         const alpha = orb.opacity * pulse;
 
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        grad.addColorStop(0,    `rgba(245,168,0,${(alpha * 1.9).toFixed(3)})`);
-        grad.addColorStop(0.30, `rgba(245,168,0,${(alpha * 0.6).toFixed(3)})`);
-        grad.addColorStop(0.65, `rgba(245,168,0,${(alpha * 0.12).toFixed(3)})`);
-        grad.addColorStop(1,    "rgba(245,168,0,0)");
+        grad.addColorStop(0,    `rgba(${c},${(alpha * 1.9).toFixed(3)})`);
+        grad.addColorStop(0.30, `rgba(${c},${(alpha * 0.6).toFixed(3)})`);
+        grad.addColorStop(0.65, `rgba(${c},${(alpha * 0.12).toFixed(3)})`);
+        grad.addColorStop(1,    `rgba(${c},0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // ── Sweeping light beam ──────────────────────────────────────────────────
+      // ── Sweeping light beam ────────────────────────────────────────────────
       beamX += beamSpeed;
       if (beamX > 1.3) beamX = -0.3;
 
       const bx = beamX * w;
       const beamW = w * 0.18;
       const beam = ctx.createLinearGradient(bx - beamW, 0, bx + beamW, 0);
-      beam.addColorStop(0,    "rgba(245,168,0,0)");
-      beam.addColorStop(0.45, `rgba(245,168,0,${(0.055 * Math.max(0, Math.sin(beamX * Math.PI))).toFixed(3)})`);
-      beam.addColorStop(0.55, `rgba(245,180,20,${(0.09 * Math.max(0, Math.sin(beamX * Math.PI))).toFixed(3)})`);
-      beam.addColorStop(1,    "rgba(245,168,0,0)");
+      beam.addColorStop(0,    `rgba(${c},0)`);
+      beam.addColorStop(0.45, `rgba(${c},${(0.055 * Math.max(0, Math.sin(beamX * Math.PI))).toFixed(3)})`);
+      beam.addColorStop(0.55, `rgba(${c},${(0.09  * Math.max(0, Math.sin(beamX * Math.PI))).toFixed(3)})`);
+      beam.addColorStop(1,    `rgba(${c},0)`);
       ctx.fillStyle = beam;
       ctx.fillRect(0, 0, w, h);
 
-      // ── Floating sparks ──────────────────────────────────────────────────────
+      // ── Floating sparks ────────────────────────────────────────────────────
       sparks.forEach((s, i) => {
         s.life++;
         s.x += s.vx + Math.sin(s.life * 0.04 + i * 0.9) * 0.12;
@@ -121,17 +128,15 @@ export default function GalaxyBackground() {
         const fade = prog < 0.1 ? prog / 0.1 : prog > 0.78 ? 1 - (prog - 0.78) / 0.22 : 1;
         const alpha = s.opacity * fade;
 
-        // Glow halo
         const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.size * 4);
-        glow.addColorStop(0, `rgba(245,168,0,${(alpha * 0.5).toFixed(3)})`);
-        glow.addColorStop(1, "rgba(245,168,0,0)");
+        glow.addColorStop(0, `rgba(${c},${(alpha * 0.5).toFixed(3)})`);
+        glow.addColorStop(1, `rgba(${c},0)`);
         ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size * 4, 0, Math.PI * 2);
         ctx.fill();
 
-        // Core
-        ctx.fillStyle = `rgba(255,210,60,${alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${c},${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
         ctx.fill();
@@ -151,24 +156,24 @@ export default function GalaxyBackground() {
       cancelAnimationFrame(animRef.current);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [color]);
 
   return (
     <div className="fixed inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0 }}>
       {/* Static halftone dot grid */}
       <div style={{
         position: "absolute", inset: 0,
-        backgroundImage: "radial-gradient(circle, rgba(245,168,0,0.28) 1px, transparent 1px)",
+        backgroundImage: `radial-gradient(circle, rgba(${color},0.28) 1px, transparent 1px)`,
         backgroundSize: "28px 28px",
       }} />
 
-      {/* Vignette so dots fade out at bottom */}
+      {/* Vignette */}
       <div style={{
         position: "absolute", inset: 0,
         background: "linear-gradient(180deg, rgba(6,4,1,0) 0%, rgba(6,4,1,0.50) 50%, rgba(6,4,1,0.90) 100%)",
       }} />
 
-      {/* Animated canvas layer on top */}
+      {/* Animated canvas layer */}
       <canvas
         ref={canvasRef}
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
