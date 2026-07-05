@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, leaderboardTable } from "@workspace/db";
 import { settingsTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
+import { logger } from "../lib/logger.js";
 import {
   ListLeaderboardResponse,
   CreateLeaderboardEntryBody,
@@ -10,6 +11,139 @@ import {
   UpdateLeaderboardEntryBody,
   DeleteLeaderboardEntryParams,
 } from "@workspace/api-zod";
+
+const GAMBA_URL = "https://gamba.com/promotions/exclusive-leaderboards/14917";
+const JINA_URL = `https://r.jina.ai/${GAMBA_URL}`;
+const POLL_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+
+// ── Gamba scraper ─────────────────────────────────────────────────────────────
+
+interface ScrapedEntry {
+  rank: number;
+  username: string;
+  wagered: number;
+  prize: number;
+  month: string;
+}
+
+interface ScrapeResult {
+  entries: ScrapedEntry[];
+  endDate: string | null;
+  month: string;
+}
+
+function parseGambaMarkdown(md: string): ScrapeResult {
+  const entries: ScrapedEntry[] = [];
+
+  const dateMatch = md.match(/(\d{2}\/\d{2}\/\d{2})-(\d{2}\/\d{2}\/\d{2})/);
+  let endDate: string | null = null;
+  if (dateMatch) {
+    const [mm, dd, yy] = dateMatch[2].split("/");
+    endDate = `20${yy}-${mm}-${dd}T23:59:59.000Z`;
+  }
+  const month = endDate
+    ? new Date(endDate).toLocaleString("en-US", { month: "long", year: "numeric" })
+    : new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
+
+  // Podium (1st/2nd/3rd) — rank icon URL ends in /icon20 (optional for hidden players)
+  const podiumRe =
+    /(\d)(?:st|nd|rd) Place\n\n!\[[^\]]*\]\([^)]+\)\n\n(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+  let pm: RegExpExecArray | null;
+  while ((pm = podiumRe.exec(md)) !== null) {
+    entries.push({
+      rank: parseInt(pm[1]),
+      username: pm[2].trim(),
+      wagered: parseFloat(pm[3].replace(/,/g, "")),
+      prize: parseFloat(pm[4]),
+      month,
+    });
+  }
+
+  // Table rows (4+) — rank icon URL always ends in /icon20
+  const tableRe =
+    /\n\n(\d+)\n\n!\[[^\]]*\]\([^)]+\)\n\n!\[[^\]]*\]\([^)]*\/icon20\)([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+  let tm: RegExpExecArray | null;
+  while ((tm = tableRe.exec(md)) !== null) {
+    const rank = parseInt(tm[1]);
+    if (rank >= 4) {
+      entries.push({
+        rank,
+        username: tm[2].trim(),
+        wagered: parseFloat(tm[3].replace(/,/g, "")),
+        prize: parseFloat(tm[4]),
+        month,
+      });
+    }
+  }
+
+  const seen = new Set<number>();
+  const sorted = entries
+    .filter((e) => { if (seen.has(e.rank)) return false; seen.add(e.rank); return true; })
+    .sort((a, b) => a.rank - b.rank);
+
+  return { entries: sorted, endDate, month };
+}
+
+async function scrapeGamba(): Promise<ScrapeResult> {
+  const res = await fetch(JINA_URL, {
+    headers: {
+      Accept: "text/plain",
+      "X-Wait-For-Selector": "tbody",
+      "X-Timeout": "20",
+    },
+  });
+  if (!res.ok) throw new Error(`Jina Reader HTTP ${res.status}`);
+  const md = await res.text();
+  const result = parseGambaMarkdown(md);
+  if (result.entries.length < 3) throw new Error(`Only ${result.entries.length} entries parsed — page may not have loaded`);
+  return result;
+}
+
+async function syncFromScrape(result: ScrapeResult): Promise<number> {
+  await db.delete(leaderboardTable);
+  const inserted = await db
+    .insert(leaderboardTable)
+    .values(
+      result.entries.map((e) => ({
+        rank: e.rank,
+        username: e.username,
+        wagered: String(e.wagered),
+        prize: String(e.prize),
+        month: e.month,
+      }))
+    )
+    .returning();
+
+  if (result.endDate) {
+    await db
+      .insert(settingsTable)
+      .values({ key: "leaderboard_date_end", value: result.endDate })
+      .onConflictDoUpdate({ target: settingsTable.key, set: { value: result.endDate } });
+  }
+
+  await db
+    .insert(settingsTable)
+    .values({ key: "leaderboard_last_sync", value: new Date().toISOString() })
+    .onConflictDoUpdate({ target: settingsTable.key, set: { value: new Date().toISOString() } });
+
+  return inserted.length;
+}
+
+async function runAutoSync(): Promise<void> {
+  try {
+    const result = await scrapeGamba();
+    const count = await syncFromScrape(result);
+    logger.info({ count, month: result.month }, "Auto-synced Gamba leaderboard");
+  } catch (err) {
+    logger.error({ err }, "Auto-sync failed");
+  }
+}
+
+// Run immediately on startup (after a short delay to let DB settle), then every 30 min
+setTimeout(() => { void runAutoSync(); }, 5000);
+setInterval(() => { void runAutoSync(); }, POLL_INTERVAL_MS);
+
+// ── Router ────────────────────────────────────────────────────────────────────
 
 const router = Router();
 
@@ -40,7 +174,7 @@ router.get("/leaderboard", async (req, res) => {
 });
 
 // ── GET /leaderboard/previous ──────────────────────────────────────────────
-router.get("/leaderboard/previous", async (req, res) => {
+router.get("/leaderboard/previous", async (_req, res) => {
   res.status(503).json({ error: "Previous results not available" });
 });
 
@@ -52,11 +186,15 @@ router.get("/leaderboard/stats", async (req, res) => {
     const totalPrizePool = entries.reduce((sum, e) => sum + Number(e.prize), 0);
     const totalEntries = entries.length;
     const topWagered = entries.length > 0 ? Number(entries[0].wagered) : 0;
-    const month = entries.length > 0
-      ? entries[0].month
-      : new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
+    const month =
+      entries.length > 0
+        ? entries[0].month
+        : new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
 
-    const dateEndRow = await db.select().from(settingsTable).where(eq(settingsTable.key, "leaderboard_date_end"));
+    const dateEndRow = await db
+      .select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, "leaderboard_date_end"));
     const storedDateEnd = dateEndRow[0]?.value;
 
     const parsed = GetLeaderboardStatsResponse.parse({
@@ -70,6 +208,39 @@ router.get("/leaderboard/stats", async (req, res) => {
   } catch (err) {
     req.log.error({ err }, "Failed to get leaderboard stats");
     res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── GET /leaderboard/last-sync ─────────────────────────────────────────────
+router.get("/leaderboard/last-sync", async (req, res) => {
+  try {
+    const row = await db
+      .select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, "leaderboard_last_sync"));
+    res.json({ lastSync: row[0]?.value ?? null });
+  } catch (err) {
+    req.log.error({ err }, "Failed to get last sync");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── POST /leaderboard/trigger-sync ────────────────────────────────────────
+router.post("/leaderboard/trigger-sync", async (req, res) => {
+  try {
+    const syncKey = process.env.SYNC_KEY || "vinnyvh2025";
+    const body = req.body as { key?: string };
+    if (body?.key !== syncKey) {
+      res.status(401).json({ error: "Invalid sync key" });
+      return;
+    }
+    const result = await scrapeGamba();
+    const count = await syncFromScrape(result);
+    req.log.info({ count }, "Manual trigger-sync completed");
+    res.json({ success: true, count, month: result.month, endDate: result.endDate });
+  } catch (err) {
+    req.log.error({ err }, "Trigger-sync failed");
+    res.status(500).json({ error: String(err) });
   }
 });
 
@@ -88,7 +259,6 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
 
   function log(msg){ console.log('[VinnyVH Sync]', msg); }
 
-  /* Method 1 – Vue 3 component tree: walk provides looking for currentRace */
   function extractFromVue(){
     try{
       var el = document.getElementById('__nuxt');
@@ -124,7 +294,6 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
     }catch(e){ log('Vue error: '+e.message); return null; }
   }
 
-  /* Method 2 – DOM table parsing */
   function extractFromDOM(){
     log('Trying DOM parsing...');
     var entries = [];
@@ -139,22 +308,6 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
       var amounts = cells.slice(2).map(function(c){ return parseFloat(c.replace(/[^0-9.]/g,'')); }).filter(function(n){ return !isNaN(n) && n>0; });
       if(amounts.length >= 2) entries.push({rank:rank, username:username, wagered:amounts[0], prize:amounts[1]});
     });
-    if(entries.length < 3){
-      var cards = Array.from(document.querySelectorAll('[class*="podium"],[class*="winner"],[class*="first"],[class*="second"],[class*="third"]'));
-      cards.forEach(function(card){
-        var text = card.innerText;
-        var rankMatch = text.match(/#?(\\d)/);
-        var nameMatch = text.match(/([A-Za-z0-9_]{3,20})/);
-        var amounts = [];
-        (text.match(/\\$[\\d,]+(?:\\.\\d{1,2})?/g)||[]).forEach(function(m){ amounts.push(parseFloat(m.replace(/[^0-9.]/g,''))); });
-        if(rankMatch && nameMatch && amounts.length >= 2){
-          var rank = parseInt(rankMatch[1],10);
-          if(!entries.some(function(e){ return e.rank===rank; })){
-            entries.push({rank:rank, username:nameMatch[1], wagered:amounts[0], prize:amounts[1]});
-          }
-        }
-      });
-    }
     return entries.length>0 ? {leaderboard:entries, end_date:null} : null;
   }
 
@@ -202,7 +355,7 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
   res.send(script);
 });
 
-// ── POST /leaderboard/sync ─────────────────────────────────────────────────
+// ── POST /leaderboard/sync (manual bookmarklet endpoint) ───────────────────
 interface SyncEntry {
   rank: number;
   username: string;
@@ -233,7 +386,9 @@ function parseSyncBody(raw: unknown): SyncBody {
       username: String(entry.username || "Hidden").slice(0, 100),
       wagered: Number(entry.wagered),
       prize: Number(entry.prize),
-      month: String(entry.month || new Date().toLocaleString("en-US", { month: "long", year: "numeric" })),
+      month: String(
+        entry.month || new Date().toLocaleString("en-US", { month: "long", year: "numeric" })
+      ),
     };
   });
   return { key: b.key as string, entries, dateEnd: typeof b.dateEnd === "string" ? b.dateEnd : null };
@@ -250,7 +405,6 @@ router.post("/leaderboard/sync", async (req, res) => {
     }
 
     await db.delete(leaderboardTable);
-
     const inserted = await db
       .insert(leaderboardTable)
       .values(

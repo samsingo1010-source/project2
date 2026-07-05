@@ -1,0 +1,1 @@
+- [Gamba auto-scraper](gamba-scraper.md) — Jina Reader scrapes Gamba leaderboard server-side with no API key; runs every 30 min via setInterval in leaderboard.ts.
