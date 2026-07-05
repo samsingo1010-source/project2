@@ -40,14 +40,14 @@ export default function Home() {
               WebkitTextFillColor: "transparent",
               filter: "drop-shadow(0 0 35px rgba(245,168,0,0.80))",
             }}>
-              Play.
+              Bet Big.
             </span>
             <span className="block" style={{
               background: "linear-gradient(180deg, #ffffff 30%, rgba(255,255,255,0.65) 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}>
-              Get Rewarded.
+              Cash Out.
             </span>
           </h1>
 
