@@ -22,9 +22,9 @@ const fmt = (n: number) =>
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 
-const MEDAL: Record<number, string> = { 1: G.mint, 2: G.mint, 3: G.mint };
-const MEDAL_GLOW: Record<number, string> = { 1: G.mintGlow, 2: G.mintGlow, 3: G.mintFaint };
-const MEDAL_BORDER: Record<number, string> = { 1: G.borderHi, 2: G.borderHi, 3: G.border };
+const MEDAL: Record<number, string> = { 1: G.mint, 2: "rgba(75,222,150,0.65)", 3: G.mint };
+const MEDAL_GLOW: Record<number, string> = { 1: G.mintGlow, 2: "rgba(75,222,150,0.11)", 3: G.mintFaint };
+const MEDAL_BORDER: Record<number, string> = { 1: G.borderHi, 2: "rgba(75,222,150,0.25)", 3: G.border };
 const RANK_LABELS: Record<number, string> = { 1: "1st Place", 2: "2nd Place", 3: "3rd Place" };
 
 export default function PreviousResults() {
