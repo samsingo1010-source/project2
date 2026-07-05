@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Copy, ChevronRight, Trophy, Flame, Gift, Crown, ArrowRight, Timer } from "lucide-react";
+import { Copy, ChevronRight, Trophy, Flame, Gift, Crown, ArrowRight, Timer, TrendingUp, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
@@ -177,26 +177,66 @@ export default function Home() {
 
       {/* ── BONUSES TEASER ───────────────────────────────── */}
       <section className="py-20 relative">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-10">
+        {/* subtle bg glow */}
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at center, rgba(245,168,0,0.04) 0%, transparent 70%)" }} />
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+          <div className="text-center mb-12">
             <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Perks</p>
-            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight">
               Exclusive <span className="text-primary">Bonuses</span>
             </h2>
-            <p className="text-muted-foreground mt-2 text-sm">Only available when you sign up with code <strong className="text-foreground">VinnyVH</strong>.</p>
+            <p className="text-muted-foreground mt-3 text-sm">
+              Sign up with code <span className="font-bold text-foreground">VinnyVH</span> to unlock every perk below.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8">
-            {[
-              { label: "Weekly Lossback", value: "10%", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
-              { label: "Giveaways", value: "🎁", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
-              { label: "& More", value: "+", color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" },
-            ].map(({ label, value, color, bg }) => (
-              <div key={label} className={`rounded-xl border p-5 flex flex-col items-center text-center gap-2 ${bg}`}>
-                <span className={`text-2xl font-black ${color}`}>{value}</span>
-                <span className="text-xs text-muted-foreground font-medium leading-tight">{label}</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+            {/* Lossback */}
+            <div className="relative rounded-2xl p-7 flex flex-col gap-4 overflow-hidden group"
+              style={{ background: "radial-gradient(ellipse at top left, rgba(245,168,0,0.10) 0%, rgba(10,8,4,0.4) 100%)", border: "1px solid rgba(245,168,0,0.22)" }}>
+              <div className="absolute top-0 left-0 right-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(245,168,0,0.6), transparent)" }} />
+              <div className="flex items-start justify-between">
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(245,168,0,0.12)", border: "1px solid rgba(245,168,0,0.25)" }}>
+                  <TrendingUp className="w-6 h-6 text-primary" />
+                </div>
+                <span className="text-4xl font-black text-primary" style={{ filter: "drop-shadow(0 0 12px rgba(245,168,0,0.5))" }}>10%</span>
               </div>
-            ))}
+              <div>
+                <p className="font-black text-lg uppercase tracking-wide mb-1">Weekly Lossback</p>
+                <p className="text-muted-foreground text-sm leading-relaxed">Get 10% of your weekly losses back, every single week. Cushion your downswings automatically.</p>
+              </div>
+            </div>
+
+            {/* Giveaways */}
+            <div className="relative rounded-2xl p-7 flex flex-col gap-4 overflow-hidden group"
+              style={{ background: "radial-gradient(ellipse at top left, rgba(245,168,0,0.10) 0%, rgba(10,8,4,0.4) 100%)", border: "1px solid rgba(245,168,0,0.22)" }}>
+              <div className="absolute top-0 left-0 right-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(245,168,0,0.6), transparent)" }} />
+              <div className="flex items-start justify-between">
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(245,168,0,0.12)", border: "1px solid rgba(245,168,0,0.25)" }}>
+                  <Gift className="w-6 h-6 text-primary" />
+                </div>
+                <span className="text-4xl">🎁</span>
+              </div>
+              <div>
+                <p className="font-black text-lg uppercase tracking-wide mb-1">Giveaways</p>
+                <p className="text-muted-foreground text-sm leading-relaxed">Regular cash and prize giveaways exclusive to the VinnyVH community. Just show up and win.</p>
+              </div>
+            </div>
+
+            {/* More */}
+            <div className="relative rounded-2xl p-7 flex flex-col gap-4 overflow-hidden group"
+              style={{ background: "radial-gradient(ellipse at top left, rgba(245,168,0,0.07) 0%, rgba(10,8,4,0.4) 100%)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div className="flex items-start justify-between">
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.10)" }}>
+                  <Zap className="w-6 h-6 text-primary" />
+                </div>
+                <span className="text-4xl font-black text-primary/40">+</span>
+              </div>
+              <div>
+                <p className="font-black text-lg uppercase tracking-wide mb-1">& Much More</p>
+                <p className="text-muted-foreground text-sm leading-relaxed">Extra bonuses, surprise drops, and community events — open a Discord ticket to see everything.</p>
+              </div>
+            </div>
           </div>
 
           <div className="text-center">
@@ -204,9 +244,10 @@ export default function Home() {
               href="https://discord.gg/8KYsppsNmn"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm transition-all hover:scale-105"
+              style={{ background: "rgba(245,168,0,0.12)", border: "1px solid rgba(245,168,0,0.35)", color: "#f5a800" }}
             >
-              <Gift className="w-4 h-4" /> Claim via Discord ticket <ArrowRight className="w-4 h-4" />
+              <Gift className="w-4 h-4" /> Claim via Discord Ticket
             </a>
           </div>
         </div>
