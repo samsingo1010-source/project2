@@ -103,7 +103,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed top-0 right-0 bottom-0 z-[70] w-72 bg-[#0a0d1a] border-l border-white/8 flex flex-col md:hidden shadow-2xl"
+              className="fixed top-0 right-0 bottom-0 z-[70] w-72 bg-black border-l border-white/8 flex flex-col md:hidden shadow-2xl"
             >
               <div className="flex items-center justify-between px-5 h-16 border-b border-white/5 shrink-0">
                 <div className="flex items-center gap-2">
