@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -10,6 +10,10 @@ export default function PageTransition({ children }: { children: React.ReactNode
     prevLocation.current = location;
     keyRef.current += 1;
   }
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location]);
 
   return (
     <div key={keyRef.current} className="page-enter" style={{ width: "100%" }}>
