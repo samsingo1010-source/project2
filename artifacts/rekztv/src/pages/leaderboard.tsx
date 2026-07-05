@@ -3,8 +3,22 @@ import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-clien
 import { Trophy, Users, Clock, Crown, Medal, History, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
 import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
+
+// ── Gamba brand palette ──────────────────────────────────────────────────────
+const G = {
+  bg:       "#0D1117",
+  panel:    "#131722",
+  panel2:   "#1A2030",
+  border:   "rgba(75,222,150,0.15)",
+  borderHi: "rgba(75,222,150,0.40)",
+  mint:     "#4BDE96",
+  mintDim:  "rgba(75,222,150,0.65)",
+  mintGlow: "rgba(75,222,150,0.18)",
+  mintFaint:"rgba(75,222,150,0.07)",
+  text:     "#E8EDF5",
+  muted:    "#6B7A99",
+};
 
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -34,49 +48,31 @@ function useCountdown(endDate?: string) {
 const PODIUM_CONFIG = {
   1: {
     label: "1st Place",
-    bg: "bg-gradient-to-b from-amber-500/20 to-amber-500/5",
-    border: "border-amber-500/40",
-    glow: "shadow-[0_0_30px_rgba(245,158,11,0.15)]",
-    iconColor: "text-amber-400",
-    prizeColor: "text-amber-400",
-    nameColor: "text-amber-100",
-    badgeBg: "bg-amber-500/20 border-amber-500/40",
-    badgeText: "text-amber-300",
+    medalColor: "#F5A800",
+    borderColor: "rgba(245,168,0,0.45)",
+    glowColor: "rgba(245,168,0,0.12)",
+    topBar: "#F5A800",
     height: "pt-14",
     order: "order-1 md:order-2",
   },
   2: {
     label: "2nd Place",
-    bg: "bg-gradient-to-b from-slate-400/15 to-slate-400/5",
-    border: "border-slate-400/35",
-    glow: "shadow-[0_0_20px_rgba(148,163,184,0.10)]",
-    iconColor: "text-slate-300",
-    prizeColor: "text-slate-300",
-    nameColor: "text-slate-100",
-    badgeBg: "bg-slate-400/15 border-slate-400/30",
-    badgeText: "text-slate-300",
+    medalColor: G.mint,
+    borderColor: G.borderHi,
+    glowColor: G.mintGlow,
+    topBar: G.mint,
     height: "pt-10",
     order: "order-2 md:order-1",
   },
   3: {
     label: "3rd Place",
-    bg: "bg-gradient-to-b from-orange-600/15 to-orange-600/5",
-    border: "border-orange-600/35",
-    glow: "shadow-[0_0_20px_rgba(234,88,12,0.10)]",
-    iconColor: "text-orange-400",
-    prizeColor: "text-orange-400",
-    nameColor: "text-orange-100",
-    badgeBg: "bg-orange-600/15 border-orange-600/30",
-    badgeText: "text-orange-300",
+    medalColor: G.mint,
+    borderColor: G.border,
+    glowColor: G.mintFaint,
+    topBar: G.mintDim,
     height: "pt-10",
     order: "order-3 md:order-3",
   },
-} as const;
-
-const TROPHY_ICONS = {
-  1: <Trophy className="w-14 h-14 text-amber-400 drop-shadow-[0_0_16px_rgba(251,191,36,0.9)]" />,
-  2: <Medal className="w-12 h-12 text-slate-300 drop-shadow-[0_0_14px_rgba(203,213,225,0.8)]" />,
-  3: <Medal className="w-12 h-12 text-orange-400 drop-shadow-[0_0_14px_rgba(251,146,60,0.8)]" />,
 } as const;
 
 function PodiumCard({
@@ -87,32 +83,50 @@ function PodiumCard({
   position: 1 | 2 | 3;
 }) {
   const cfg = PODIUM_CONFIG[position];
+  const Icon = position === 1 ? Trophy : Medal;
+
   return (
     <div className={`relative pt-6 ${cfg.order}`} data-testid={`card-podium-${position}`}>
-      {/* Overlapping trophy icon */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full bg-card border border-white/10 shadow-lg">
-        {TROPHY_ICONS[position]}
+      {/* Floating icon */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full"
+        style={{ background: G.panel, border: `1px solid ${cfg.borderColor}`, boxShadow: `0 0 24px ${cfg.glowColor}` }}
+      >
+        <Icon
+          className={position === 1 ? "w-10 h-10" : "w-9 h-9"}
+          style={{ color: cfg.medalColor, filter: `drop-shadow(0 0 10px ${cfg.medalColor}aa)` }}
+        />
       </div>
 
-      <div className={`flex flex-col items-center justify-center text-center rounded-2xl border ${cfg.bg} ${cfg.border} ${cfg.glow} ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}>
-        <div className={`absolute top-0 left-0 right-0 h-0.5 ${position === 1 ? "bg-amber-400/60" : position === 2 ? "bg-slate-400/40" : "bg-orange-500/40"}`} />
+      <div
+        className={`flex flex-col items-center justify-center text-center rounded-2xl ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}
+        style={{
+          background: `linear-gradient(180deg, ${cfg.glowColor} 0%, ${G.panel} 100%)`,
+          border: `1px solid ${cfg.borderColor}`,
+          boxShadow: `0 0 30px ${cfg.glowColor}`,
+        }}
+      >
+        {/* Top accent bar */}
+        <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: cfg.topBar }} />
 
-        <img src={logoSrc} alt="VinnyVH" className="h-6 w-6 rounded-full opacity-50 mb-3" />
-
-        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${cfg.badgeBg} ${cfg.badgeText}`}>
-          {position === 1 ? <Crown className="w-3 h-3" /> : null}
+        {/* Place badge */}
+        <div
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4"
+          style={{ background: `${cfg.glowColor}`, border: `1px solid ${cfg.borderColor}`, color: cfg.medalColor }}
+        >
+          {position === 1 && <Crown className="w-3 h-3" />}
           {cfg.label}
         </div>
 
-        <div className={`text-xl font-black mb-1 ${cfg.nameColor}`} data-testid={`text-podium-username-${position}`}>
+        <div className="text-xl font-black mb-1" style={{ color: G.text }} data-testid={`text-podium-username-${position}`}>
           {entry.username}
         </div>
 
-        <div className="text-xs text-muted-foreground mb-3">
+        <div className="text-xs mb-3" style={{ color: G.muted }}>
           {fmt(entry.wagered)} wagered
         </div>
 
-        <div className={`text-3xl font-black ${cfg.prizeColor}`} data-testid={`text-podium-prize-${position}`}>
+        <div className="text-3xl font-black" style={{ color: cfg.medalColor }} data-testid={`text-podium-prize-${position}`}>
           {fmt(entry.prize)}
         </div>
       </div>
@@ -135,20 +149,24 @@ export default function Leaderboard() {
   if (!LEADERBOARD_ACTIVE) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
-        <div className="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6">
-          <Trophy className="w-9 h-9 text-muted-foreground/40" />
+        <div
+          className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+          style={{ background: G.panel, border: `1px solid ${G.border}` }}
+        >
+          <Trophy className="w-9 h-9" style={{ color: G.muted }} />
         </div>
-        <h1 className="text-3xl font-black uppercase tracking-tight mb-3">
-          No Leaderboard <span className="text-primary">Active</span>
+        <h1 className="text-3xl font-black uppercase tracking-tight mb-3" style={{ color: G.text }}>
+          No Leaderboard <span style={{ color: G.mint }}>Active</span>
         </h1>
-        <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">
-          The monthly wager competition hasn't started yet. Check back soon — prizes and rankings will appear here once it kicks off.
+        <p className="text-sm leading-relaxed max-w-sm" style={{ color: G.muted }}>
+          The monthly wager competition hasn't started yet. Check back soon.
         </p>
         <a
           href="https://gamba.com/?c=VinnyVH"
           target="_blank"
           rel="noreferrer"
-          className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 transition-all text-sm"
+          className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all"
+          style={{ background: G.mintFaint, border: `1px solid ${G.borderHi}`, color: G.mint }}
         >
           Sign up on Gamba with code <strong>VinnyVH</strong>
         </a>
@@ -159,85 +177,108 @@ export default function Leaderboard() {
   return (
     <div className="w-full pb-24">
 
-      {/* ── HEADER ─────────────────────────────── */}
+      {/* ── HEADER ──────────────────────────────────────────────────────────── */}
       <div
         className="pt-14 pb-10 text-center"
-        style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.7) 0%, transparent 100%)", backdropFilter: "blur(2px)" }}
+        style={{ background: `linear-gradient(180deg, ${G.panel}cc 0%, transparent 100%)` }}
       >
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
+          {/* Gamba affiliate badge */}
           <a
             href="https://gamba.com/?c=VinnyVH"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all"
+            style={{ background: G.mintFaint, border: `1px solid ${G.border}` }}
             data-testid="link-stake-logo"
           >
-            <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
-              Use code <strong className="text-foreground">VinnyVH</strong> on Gamba
+            <span
+              className="text-xs font-bold tracking-wider uppercase"
+              style={{ color: G.mint }}
+            >
+              Use code <strong>VinnyVH</strong> on Gamba
             </span>
           </a>
 
           <div>
-            <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none mb-2">
-              Monthly <span className="text-primary">Leaderboard</span>
+            <h1
+              className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none mb-2"
+              style={{ color: G.text }}
+            >
+              Monthly{" "}
+              <span style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}>
+                Leaderboard
+              </span>
             </h1>
-            <div className="text-muted-foreground">
-              {loadingStats ? <Skeleton className="h-5 w-40 mx-auto" /> : `${stats?.month || "Current Month"} Wager Competition`}
+            <div style={{ color: G.muted }}>
+              {loadingStats
+                ? <Skeleton className="h-5 w-40 mx-auto" />
+                : `${stats?.month || "Current Month"} Wager Competition`}
             </div>
           </div>
 
           {/* Stats row */}
           <div className="flex flex-wrap justify-center gap-3">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span className="text-muted-foreground">Prize Pool</span>
-              <span className="font-bold text-amber-400">
+            <div
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+              style={{ background: G.mintFaint, border: `1px solid ${G.border}` }}
+            >
+              <Trophy className="w-4 h-4" style={{ color: G.mint }} />
+              <span style={{ color: G.muted }}>Prize Pool</span>
+              <span className="font-bold" style={{ color: G.mint }}>
                 {loadingStats ? "—" : fmt(stats?.totalPrizePool || 0)}
               </span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
-              <Users className="w-4 h-4 text-primary" />
-              <span className="text-muted-foreground">Players</span>
-              <span className="font-bold">{loadingStats ? "—" : stats?.totalEntries ?? 0}</span>
+            <div
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+              style={{ background: G.panel, border: `1px solid ${G.border}` }}
+            >
+              <Users className="w-4 h-4" style={{ color: G.mint }} />
+              <span style={{ color: G.muted }}>Players</span>
+              <span className="font-bold" style={{ color: G.text }}>
+                {loadingStats ? "—" : stats?.totalEntries ?? 0}
+              </span>
             </div>
           </div>
 
-          {/* Last updated */}
           {!loadingEntries && dataUpdatedAt > 0 && (
-            <p className="text-xs text-muted-foreground/60">
+            <p className="text-xs" style={{ color: G.muted + "99" }}>
               Last updated:{" "}
-              {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short" })}
+              {new Date(dataUpdatedAt).toLocaleTimeString([], {
+                hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
+              })}
             </p>
           )}
 
           {/* Countdown */}
           <div
-            className="flex flex-col items-center gap-1.5 px-6 py-3 rounded-xl border border-primary/20 bg-primary/5 w-full max-w-xs sm:max-w-none sm:w-auto sm:flex-row sm:gap-4"
-            style={{ backdropFilter: "blur(8px)" }}
+            className="flex flex-col items-center gap-1.5 px-6 py-3 rounded-xl w-full max-w-xs sm:max-w-none sm:w-auto sm:flex-row sm:gap-4"
+            style={{ background: G.mintFaint, border: `1px solid ${G.borderHi}`, backdropFilter: "blur(8px)" }}
           >
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-widest">
-              <Clock className="w-3.5 h-3.5" /> Resets in
+            <div className="flex items-center gap-1.5 text-xs uppercase tracking-widest" style={{ color: G.muted }}>
+              <Clock className="w-3.5 h-3.5" style={{ color: G.mint }} /> Resets in
             </div>
             <div className="flex items-center gap-1 tabular-nums font-black text-lg">
-              <span className="text-foreground">{String(countdown.days).padStart(2, "0")}</span>
-              <span className="text-primary/50">d</span>
-              <span className="text-muted-foreground mx-1">:</span>
-              <span className="text-foreground">{String(countdown.hours).padStart(2, "0")}</span>
-              <span className="text-primary/50">h</span>
-              <span className="text-muted-foreground mx-1">:</span>
-              <span className="text-foreground">{String(countdown.minutes).padStart(2, "0")}</span>
-              <span className="text-primary/50">m</span>
-              <span className="text-muted-foreground mx-1">:</span>
-              <span className="text-primary">{String(countdown.seconds).padStart(2, "0")}</span>
-              <span className="text-primary/70">s</span>
+              {[
+                [String(countdown.days).padStart(2, "0"), "d"],
+                [String(countdown.hours).padStart(2, "0"), "h"],
+                [String(countdown.minutes).padStart(2, "0"), "m"],
+                [String(countdown.seconds).padStart(2, "0"), "s"],
+              ].map(([val, unit], i) => (
+                <span key={unit} className="flex items-baseline gap-0.5">
+                  {i > 0 && <span className="mx-1" style={{ color: G.muted }}>:</span>}
+                  <span style={{ color: unit === "s" ? G.mint : G.text }}>{val}</span>
+                  <span className="text-xs" style={{ color: G.mint + "99" }}>{unit}</span>
+                </span>
+              ))}
             </div>
           </div>
 
         </div>
       </div>
 
-      {/* ── PODIUM ─────────────────────────────── */}
+      {/* ── PODIUM ──────────────────────────────────────────────────────────── */}
       <div className="container mx-auto px-4 md:px-6 mt-10">
         {loadingEntries ? (
           <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
@@ -254,45 +295,59 @@ export default function Leaderboard() {
           </div>
         ) : null}
 
-        {/* ── REST OF TABLE ───────────────────── */}
+        {/* ── RANKINGS TABLE ──────────────────────────────────────────────── */}
         {rest.length > 0 && (
           <div
-            className="rounded-2xl overflow-hidden border border-white/8"
-            style={{ background: "rgba(8,12,24,0.6)", backdropFilter: "blur(12px)" }}
+            className="rounded-2xl overflow-hidden"
+            style={{ background: G.panel, border: `1px solid ${G.border}` }}
           >
-            <div className="px-6 py-4 border-b border-white/5 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-primary" />
-              <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Rankings</span>
+            <div
+              className="px-6 py-4 flex items-center gap-2"
+              style={{ borderBottom: `1px solid ${G.border}` }}
+            >
+              <Zap className="w-4 h-4" style={{ color: G.mint }} />
+              <span className="text-sm font-bold uppercase tracking-widest" style={{ color: G.muted }}>Rankings</span>
             </div>
             <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-white/5">
-                  <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest w-20 text-center">Rank</th>
-                  <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Player</th>
-                  <th className="py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-widest text-right">Wagered</th>
-                  <th className="py-3 px-6 text-xs font-semibold text-primary/70 uppercase tracking-widest text-right">Prize</th>
+                <tr style={{ borderBottom: `1px solid ${G.border}` }}>
+                  {["Rank", "Player", "Wagered", "Prize"].map((h, i) => (
+                    <th
+                      key={h}
+                      className="py-3 px-6 text-xs font-semibold uppercase tracking-widest"
+                      style={{ color: i === 3 ? G.mint : G.muted, textAlign: i === 0 ? "center" : i >= 2 ? "right" : "left", width: i === 0 ? "80px" : undefined }}
+                    >
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {rest.map((entry, i) => (
                   <tr
                     key={entry.id}
-                    className="border-b border-white/[0.04] hover:bg-white/[0.025] transition-colors"
+                    className="transition-colors"
+                    style={{ borderBottom: `1px solid rgba(255,255,255,0.03)` }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = G.mintFaint)}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                     data-testid={`row-leaderboard-${entry.id}`}
                   >
                     <td className="py-4 px-6 text-center">
-                      <span className="text-base font-black text-muted-foreground/60 tabular-nums">
+                      <span className="text-base font-black tabular-nums" style={{ color: G.muted }}>
                         {String(entry.rank).padStart(2, "0")}
                       </span>
                     </td>
                     <td className="py-4 px-6">
-                      <span className="font-bold text-foreground">{entry.username}</span>
+                      <span className="font-bold" style={{ color: G.text }}>{entry.username}</span>
                     </td>
                     <td className="py-4 px-6 text-right tabular-nums">
-                      <span className="text-sm text-muted-foreground">{fmt(entry.wagered)}</span>
+                      <span className="text-sm" style={{ color: G.muted }}>{fmt(entry.wagered)}</span>
                     </td>
                     <td className="py-4 px-6 text-right tabular-nums">
-                      <span className={`text-sm font-bold ${entry.prize > 0 ? "text-primary" : "text-muted-foreground/40"}`}>
+                      <span
+                        className="text-sm font-bold"
+                        style={{ color: entry.prize > 0 ? G.mint : G.muted + "66" }}
+                      >
                         {entry.prize > 0 ? fmt(entry.prize) : "—"}
                       </span>
                     </td>
@@ -305,17 +360,22 @@ export default function Leaderboard() {
 
         {/* Empty state */}
         {!loadingEntries && sorted.length === 0 && (
-          <div className="py-20 text-center text-muted-foreground">
-            <Trophy className="w-14 h-14 mx-auto mb-5 opacity-15" />
-            <p className="text-lg font-semibold">No entries yet</p>
-            <p className="text-sm mt-1 opacity-60">Start wagering to claim the top spot!</p>
+          <div className="py-20 text-center">
+            <Trophy className="w-14 h-14 mx-auto mb-5" style={{ color: G.muted, opacity: 0.2 }} />
+            <p className="text-lg font-semibold" style={{ color: G.text }}>No entries yet</p>
+            <p className="text-sm mt-1" style={{ color: G.muted }}>Start wagering on Gamba to claim the top spot!</p>
           </div>
         )}
 
         {/* Previous results */}
         <div className="mt-10 text-center">
           <Link href="/previous-results">
-            <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all text-sm font-medium text-muted-foreground hover:text-foreground">
+            <button
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all"
+              style={{ background: G.panel, border: `1px solid ${G.border}`, color: G.muted }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = G.borderHi; (e.currentTarget as HTMLButtonElement).style.color = G.text; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = G.border; (e.currentTarget as HTMLButtonElement).style.color = G.muted; }}
+            >
               <History className="w-4 h-4" />
               Previous Month's Results
             </button>
