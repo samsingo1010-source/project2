@@ -27,7 +27,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <CursorGlow />
 
       <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+        <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between relative">
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
@@ -37,9 +37,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-6">
-            {navLinks.filter(l => l.href !== "/").map(({ href, label }) => (
+          {/* Desktop nav — centered absolutely */}
+          <nav className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
+            {navLinks.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
@@ -57,14 +57,31 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-white/5 transition-colors text-muted-foreground hover:text-foreground"
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Right side — socials + mobile hamburger */}
+          <div className="flex items-center gap-1 shrink-0">
+            <div className="hidden md:flex items-center gap-1 mr-1">
+              <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer"
+                className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
+                <SiDiscord className="w-4 h-4" />
+              </a>
+              <a href="https://x.com/realvinnyvh" target="_blank" rel="noreferrer"
+                className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
+                <SiX className="w-3.5 h-3.5" />
+              </a>
+              <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer"
+                className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
+                <SiKick className="w-4 h-4" />
+              </a>
+            </div>
+
+            <button
+              onClick={() => setMobileOpen((v) => !v)}
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-white/5 transition-colors text-muted-foreground hover:text-foreground"
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </header>
 
