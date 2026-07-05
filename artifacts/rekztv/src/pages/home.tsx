@@ -80,10 +80,10 @@ export default function Home() {
 
           {/* socials */}
           <div className="flex items-center gap-4 mt-10">
-            <a href="https://discord.gg/VinnyVH" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiDiscord className="w-4 h-4" />
             </a>
-            <a href="https://x.com/VinnyVH" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://x.com/realvinnyvh" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiX className="w-4 h-4" />
             </a>
             <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
@@ -185,11 +185,14 @@ export default function Home() {
           </div>
 
           <div className="text-center">
-            <Link href="/rewards">
-              <button className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium">
-                <Gift className="w-4 h-4" /> See all bonuses <ArrowRight className="w-4 h-4" />
-              </button>
-            </Link>
+            <a
+              href="https://gamba.com/?c=VinnyVH"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium"
+            >
+              <Gift className="w-4 h-4" /> Claim on Gamba.com <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
         </div>
       </section>
@@ -238,7 +241,7 @@ export default function Home() {
             Claim your bonuses, get support, and stay updated on new competitions — all in the Discord.
           </p>
           <a
-            href="https://discord.gg/VinnyVH"
+            href="https://discord.gg/8KYsppsNmn"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-3 h-14 px-8 rounded-lg bg-[#5865F2] text-white font-bold text-lg hover:bg-[#4752c4] transition-all hover:scale-105"

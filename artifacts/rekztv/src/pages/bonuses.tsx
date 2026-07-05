@@ -165,7 +165,7 @@ export default function Bonuses() {
             </p>
           </div>
           <a
-            href="https://discord.gg/VinnyVH"
+            href="https://discord.gg/8KYsppsNmn"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-bold hover:bg-primary/20 hover:border-primary/50 transition-all shrink-0 text-sm"
