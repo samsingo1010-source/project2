@@ -110,7 +110,7 @@ export default function Home() {
       </section>
 
       {/* ── LEADERBOARD PREVIEW ──────────────────────────── */}
-      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
+      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.60) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Live Rankings</p>
@@ -254,7 +254,7 @@ export default function Home() {
       </section>
 
       {/* ── HOW TO START ────────────────────────────────── */}
-      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(10,15,30,0.55) 0%, rgba(10,15,30,0.2) 100%)", backdropFilter: "blur(2px)" }}>
+      <section className="py-20" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.60) 100%)", backdropFilter: "blur(2px)" }}>
         <div className="container mx-auto px-4 md:px-6 max-w-3xl">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Get Started</p>
@@ -265,9 +265,8 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             {/* Step 1 */}
-            <div className="relative rounded-2xl p-6 flex flex-col gap-3 overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(245,158,11,0.13) 0%, rgba(245,158,11,0.03) 100%)", border: "1px solid rgba(245,168,0,0.30)" }}>
-              <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: "linear-gradient(90deg, transparent, #f5a800, transparent)" }} />
-              <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.20)", lineHeight: 1 }}>01</span>
+            <div className="relative rounded-2xl p-6 flex flex-col gap-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+              <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.15)", lineHeight: 1 }}>01</span>
               <div>
                 <p className="font-black text-base uppercase tracking-wide">Visit Gamba.com</p>
                 <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Create a new account — it only takes a minute.</p>
@@ -278,10 +277,10 @@ export default function Home() {
               </a>
             </div>
 
-            {/* Step 2 */}
-            <div className="relative rounded-2xl p-6 flex flex-col gap-3 overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(245,158,11,0.13) 0%, rgba(245,158,11,0.03) 100%)", border: "1px solid rgba(245,168,0,0.30)" }}>
+            {/* Step 2 — highlighted */}
+            <div className="relative rounded-2xl p-6 flex flex-col gap-3 overflow-hidden" style={{ background: "radial-gradient(ellipse at top, rgba(245,168,0,0.13) 0%, rgba(245,168,0,0.04) 100%)", border: "1px solid rgba(245,168,0,0.35)" }}>
               <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: "linear-gradient(90deg, transparent, #f5a800, transparent)" }} />
-              <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.20)", lineHeight: 1 }}>02</span>
+              <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.25)", lineHeight: 1 }}>02</span>
               <div>
                 <p className="font-black text-base uppercase tracking-wide">Enter Your Code</p>
                 <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Type the code below when signing up.</p>
@@ -297,8 +296,7 @@ export default function Home() {
             </div>
 
             {/* Step 3 */}
-            <div className="relative rounded-2xl p-6 flex flex-col gap-3 overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(245,158,11,0.13) 0%, rgba(245,158,11,0.03) 100%)", border: "1px solid rgba(245,168,0,0.30)" }}>
-              <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: "linear-gradient(90deg, transparent, #f5a800, transparent)" }} />
+            <div className="relative rounded-2xl p-6 flex flex-col gap-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
               <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.15)", lineHeight: 1 }}>03</span>
               <div>
                 <p className="font-black text-base uppercase tracking-wide">Claim Rewards</p>
