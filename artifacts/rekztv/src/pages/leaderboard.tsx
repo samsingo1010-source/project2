@@ -246,26 +246,17 @@ export default function Leaderboard() {
 
           {/* Countdown */}
           <div
-            className="flex flex-col items-center gap-1.5 px-6 py-3 rounded-xl w-full max-w-xs sm:max-w-none sm:w-auto sm:flex-row sm:gap-4"
-            style={{ background: G.mintFaint, border: `1px solid ${G.borderHi}`, backdropFilter: "blur(8px)" }}
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+            style={{ background: G.panel, border: `1px solid ${G.border}` }}
           >
-            <div className="flex items-center gap-1.5 text-xs uppercase tracking-widest" style={{ color: G.muted }}>
-              <Clock className="w-3.5 h-3.5" style={{ color: G.mint }} /> Resets in
-            </div>
-            <div className="flex items-center gap-1 tabular-nums font-black text-lg">
-              {[
-                [String(countdown.days).padStart(2, "0"), "d"],
-                [String(countdown.hours).padStart(2, "0"), "h"],
-                [String(countdown.minutes).padStart(2, "0"), "m"],
-                [String(countdown.seconds).padStart(2, "0"), "s"],
-              ].map(([val, unit], i) => (
-                <span key={unit} className="flex items-baseline gap-0.5">
-                  {i > 0 && <span className="mx-1" style={{ color: G.muted }}>:</span>}
-                  <span style={{ color: unit === "s" ? G.mint : G.text }}>{val}</span>
-                  <span className="text-xs" style={{ color: G.mint + "99" }}>{unit}</span>
-                </span>
-              ))}
-            </div>
+            <Clock className="w-4 h-4" style={{ color: G.mint }} />
+            <span style={{ color: G.muted }}>Resets in</span>
+            <span className="font-bold tabular-nums" style={{ color: G.text }}>
+              {String(countdown.days).padStart(2, "0")}d{" "}
+              {String(countdown.hours).padStart(2, "0")}h{" "}
+              {String(countdown.minutes).padStart(2, "0")}m{" "}
+              <span style={{ color: G.mint }}>{String(countdown.seconds).padStart(2, "0")}s</span>
+            </span>
           </div>
 
         </div>
