@@ -1,0 +1,327 @@
+import { useState, useEffect, useRef } from "react";
+import { Youtube, Tv2, ExternalLink, RefreshCw } from "lucide-react";
+import { SiX, SiKick } from "react-icons/si";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+
+interface YTVideo {
+  videoId: string;
+  title: string;
+  published: string;
+  thumbnail: string;
+  views: string | null;
+}
+
+interface KickClip {
+  thumbnailUrl: string;
+  clipUrl: string;
+  category: string;
+  timeAgo: string;
+  views: number;
+}
+
+interface Feed {
+  youtube: YTVideo[];
+  kick: KickClip[];
+  cachedAt: string;
+}
+
+type Tab = "youtube" | "kick" | "x";
+
+const TAB_CONFIG: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "youtube", label: "YouTube", icon: Youtube },
+  { id: "kick", label: "Kick Clips", icon: SiKick },
+  { id: "x", label: "X Posts", icon: SiX },
+];
+
+function fmtDate(iso: string) {
+  const d = new Date(iso);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function fmtViews(n: number | string | null) {
+  if (n == null) return null;
+  const num = typeof n === "string" ? parseInt(n) : n;
+  if (isNaN(num)) return null;
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
+  return String(num);
+}
+
+function YTCard({ v }: { v: YTVideo }) {
+  const [imgErr, setImgErr] = useState(false);
+  const thumb = imgErr
+    ? `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+    : v.thumbnail;
+
+  return (
+    <a
+      href={`https://www.youtube.com/watch?v=${v.videoId}`}
+      target="_blank"
+      rel="noreferrer"
+      className="group block rounded-xl overflow-hidden border border-white/5 hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5"
+      style={{ background: "#0D1117" }}
+    >
+      <div className="relative aspect-video overflow-hidden bg-black/40">
+        <img
+          src={thumb}
+          alt={v.title}
+          onError={() => setImgErr(true)}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-red-600/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-xl">
+            <Youtube className="w-5 h-5 text-white ml-0.5" />
+          </div>
+        </div>
+        {v.views && (
+          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-xs font-medium bg-black/70 text-white">
+            {fmtViews(v.views)} views
+          </div>
+        )}
+      </div>
+      <div className="p-3">
+        <p className="text-sm font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+          {v.title}
+        </p>
+        <p className="text-xs text-muted-foreground mt-1">{fmtDate(v.published)}</p>
+      </div>
+    </a>
+  );
+}
+
+function KickCard({ c }: { c: KickClip }) {
+  return (
+    <a
+      href={c.clipUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="group block rounded-xl overflow-hidden border border-white/5 hover:border-[#53FC18]/30 transition-all hover:shadow-lg hover:shadow-[#53FC18]/5"
+      style={{ background: "#0D1117" }}
+    >
+      <div className="relative aspect-video overflow-hidden bg-black/40">
+        <img
+          src={c.thumbnailUrl}
+          alt={`${c.category} clip`}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-[#53FC18]/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-xl">
+            <SiKick className="w-5 h-5 text-black" />
+          </div>
+        </div>
+        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-xs font-medium bg-black/70 text-white">
+          {fmtViews(c.views)} views
+        </div>
+      </div>
+      <div className="p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ background: "rgba(83,252,24,0.1)", color: "#53FC18" }}>
+            {c.category}
+          </span>
+          <span className="text-xs text-muted-foreground">{c.timeAgo} ago</span>
+        </div>
+      </div>
+    </a>
+  );
+}
+
+function TwitterEmbed() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    container.innerHTML = `<a class="twitter-timeline" data-theme="dark" data-chrome="nofooter noborders" data-height="600" href="https://twitter.com/realvinnyvh">Tweets by @realvinnyvh</a>`;
+    const script = document.createElement("script");
+    script.src = "https://platform.twitter.com/widgets.js";
+    script.async = true;
+    script.charset = "utf-8";
+    container.appendChild(script);
+    return () => { container.innerHTML = ""; };
+  }, []);
+  return (
+    <div className="flex justify-center">
+      <div
+        ref={ref}
+        className="rounded-xl overflow-hidden border border-white/5"
+        style={{ maxWidth: 550, width: "100%" }}
+      />
+    </div>
+  );
+}
+
+export default function ContentPage() {
+  const [tab, setTab] = useState<Tab>("youtube");
+  const [feed, setFeed] = useState<Feed | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  async function loadFeed() {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await fetch(`${BASE}/api/content/feed`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setFeed(await res.json());
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void loadFeed(); }, []);
+
+  const GridSkeleton = () => (
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="rounded-xl overflow-hidden">
+          <Skeleton className="aspect-video w-full" />
+          <div className="p-3 space-y-2">
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="w-full pb-24">
+      {/* Header */}
+      <div className="pt-12 pb-8 text-center" style={{ background: "linear-gradient(180deg, rgba(13,17,23,0.9) 0%, transparent 100%)" }}>
+        <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-4">
+          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
+            <span className="text-foreground">Latest </span>
+            <span className="text-primary">Content</span>
+          </h1>
+          <p className="text-sm text-muted-foreground max-w-sm">
+            Clips, videos, and posts from VinnyVH across all platforms
+          </p>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 md:px-6">
+        {/* Tabs */}
+        <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-1">
+          {TAB_CONFIG.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
+                tab === id
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/8 border border-white/5"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
+
+          {!loading && feed && (
+            <div className="ml-auto flex items-center gap-2 shrink-0">
+              <span className="text-xs text-muted-foreground hidden sm:block">
+                Updated {new Date(feed.cachedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </span>
+              <button
+                onClick={() => void loadFeed()}
+                className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* YouTube tab */}
+        {tab === "youtube" && (
+          <div>
+            <div className="flex items-center gap-2 mb-5">
+              <Youtube className="w-5 h-5 text-red-500" />
+              <h2 className="text-base font-bold text-foreground">Latest Videos & Shorts</h2>
+              <a
+                href="https://www.youtube.com/@RealVinnyVH"
+                target="_blank"
+                rel="noreferrer"
+                className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+              >
+                View channel <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+            {loading ? (
+              <GridSkeleton />
+            ) : error || !feed?.youtube.length ? (
+              <div className="py-16 text-center">
+                <Tv2 className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
+                <p className="text-sm text-muted-foreground">Couldn't load videos right now</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {feed.youtube.map((v) => <YTCard key={v.videoId} v={v} />)}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Kick tab */}
+        {tab === "kick" && (
+          <div>
+            <div className="flex items-center gap-2 mb-5">
+              <SiKick className="w-5 h-5 text-[#53FC18]" />
+              <h2 className="text-base font-bold text-foreground">Recent Clips</h2>
+              <a
+                href="https://kick.com/VinnyVH/clips"
+                target="_blank"
+                rel="noreferrer"
+                className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-[#53FC18] transition-colors"
+              >
+                View all clips <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+            {loading ? (
+              <GridSkeleton />
+            ) : error || !feed?.kick.length ? (
+              <div className="py-16 text-center">
+                <SiKick className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
+                <p className="text-sm text-muted-foreground">No clips found right now</p>
+                <a
+                  href="https://kick.com/VinnyVH/clips"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-sm text-[#53FC18] hover:underline"
+                >
+                  Watch on Kick <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {feed.kick.map((c) => <KickCard key={c.clipUrl} c={c} />)}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* X tab */}
+        {tab === "x" && (
+          <div>
+            <div className="flex items-center gap-2 mb-5">
+              <SiX className="w-4 h-4 text-foreground" />
+              <h2 className="text-base font-bold text-foreground">Latest Posts</h2>
+              <a
+                href="https://x.com/realvinnyvh"
+                target="_blank"
+                rel="noreferrer"
+                className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                @realvinnyvh <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+            <TwitterEmbed />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

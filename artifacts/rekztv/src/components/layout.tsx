@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
-import { Menu, X, Home, Trophy } from "lucide-react";
+import { Menu, X, Home, Trophy, PlaySquare } from "lucide-react";
 import GalaxyBackground from "./galaxy-background";
 import CursorGlow from "./cursor-glow";
 import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
@@ -11,6 +11,7 @@ const gambaLogoSrc = "/gamba-logo.png";
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
+  { href: "/content", label: "Content", icon: PlaySquare },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -20,7 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const isActive = (href: string) =>
     href === "/"
       ? location === "/"
-      : location === href || (href === "/leaderboard" && location === "/previous-results");
+      : location === href || (href === "/leaderboard" && location === "/previous-results") || location.startsWith(href + "/");
 
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">

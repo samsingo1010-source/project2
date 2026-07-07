@@ -11,6 +11,7 @@ import giveawayRouter from "./giveaway";
 import tournamentRouter from "./tournament";
 import bonusHuntRouter from "./bonus-hunt";
 import proxyRouter from "./proxy";
+import contentRouter from "./content";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(giveawayRouter);
 router.use(tournamentRouter);
 router.use(bonusHuntRouter);
 router.use(proxyRouter);
+router.use(contentRouter);
 
 export default router;
