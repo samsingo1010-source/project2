@@ -167,7 +167,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 md:px-6 space-y-8">
           <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8">
 
-            <div className="flex flex-col items-center md:items-start gap-2">
+            <div className="flex flex-col items-center md:items-start gap-2 md:flex-1">
               <div className="flex items-center gap-2">
                 <img src={logoSrc} alt="VinnyVH" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-footer" />
                 <span className="font-bold text-xl tracking-tight uppercase">Vinny<span className="text-primary">VH</span></span>
@@ -175,7 +175,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} VinnyVH. All rights reserved.</span>
             </div>
 
-            <nav className="flex items-center gap-6 flex-wrap justify-center">
+            <nav className="flex items-center gap-6 flex-wrap justify-center md:flex-1">
               {[
                 { label: "Home", href: "/" },
                 { label: "Leaderboard", href: "/leaderboard" },
@@ -187,7 +187,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
 
-            <div className="flex flex-col items-center md:items-end gap-3">
+            <div className="flex flex-col items-center md:items-end gap-3 md:flex-1">
               <div className="flex items-center gap-4">
                 <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiDiscord className="w-5 h-5" />
