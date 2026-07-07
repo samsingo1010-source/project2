@@ -311,7 +311,7 @@ export default function ContentPage() {
             </div>
             {loading ? (
               <GridSkeleton />
-            ) : error || !feed?.youtube.length ? (
+            ) : error || !feed?.youtube?.length ? (
               <div className="py-16 text-center">
                 <Tv2 className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
                 <p className="text-sm text-muted-foreground">Couldn't load videos right now</p>
@@ -341,7 +341,7 @@ export default function ContentPage() {
             </div>
             {loading ? (
               <GridSkeleton />
-            ) : error || !feed?.kick.length ? (
+            ) : error || !feed?.kick?.length ? (
               <div className="py-16 text-center">
                 <SiKick className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
                 <p className="text-sm text-muted-foreground">No clips found right now</p>
@@ -380,7 +380,7 @@ export default function ContentPage() {
 
             {loading ? (
               <TweetSkeleton />
-            ) : error || !feed?.tweets.length ? (
+            ) : error || !feed?.tweets?.length ? (
               <div className="py-16 text-center">
                 <SiX className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
                 <p className="text-sm text-muted-foreground">Couldn't load posts right now</p>
