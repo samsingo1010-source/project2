@@ -1,4 +1,5 @@
 import { Router } from "express";
+import https from "https";
 import { logger } from "../lib/logger.js";
 
 const router = Router();
@@ -7,6 +8,7 @@ const YT_CHANNEL_ID = "UCXe_JvepomPKM34bPsQxhlA";
 const YT_RSS = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
 const KICK_CLIPS_URL = "https://kick.com/vinnyvh/clips";
 const JINA_URL = `https://r.jina.ai/${KICK_CLIPS_URL}`;
+const NITTER_RSS = "https://nitter.net/realvinnyvh/rss";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
 interface YTVideo {
@@ -25,10 +27,20 @@ interface KickClip {
   views: number;
 }
 
+interface Tweet {
+  id: string;
+  text: string;
+  html: string;
+  images: string[];
+  pubDate: string;
+  twitterUrl: string;
+}
+
 interface ContentCache {
   at: number;
   youtube: YTVideo[];
   kick: KickClip[];
+  tweets: Tweet[];
 }
 
 let cache: ContentCache | null = null;
@@ -51,7 +63,6 @@ function parseYoutubeRSS(xml: string): YTVideo[] {
 
 function parseKickClips(md: string): KickClip[] {
   const clips: KickClip[] = [];
-  // Pattern: "N views\n![...VinnyVH...](THUMB)\n[CATEGORY](url)[·TIME](CLIP_URL)"
   const re =
     /(\d+) views\n!\[[^\]]*VinnyVH[^\]]*\]\(([^)]+)\)\n\[([^\]]+)\]\([^)]+\)\[·([^\]]+)\]\(([^)]+)\)/g;
   let m: RegExpExecArray | null;
@@ -65,6 +76,37 @@ function parseKickClips(md: string): KickClip[] {
     });
   }
   return clips;
+}
+
+// Nitter serves images as https://nitter.net/pic/pbs.twimg.com%2Fmedia%2FXXX.jpg
+// Convert to direct pbs.twimg.com URLs for reliability
+function nitterImgToTwitter(src: string): string {
+  const m = src.match(/\/pic\/(.+)$/);
+  if (!m) return src;
+  return decodeURIComponent(m[1].replace(/^pbs\.twimg\.com/, "https://pbs.twimg.com"));
+}
+
+function parseNitterRSS(xml: string): Tweet[] {
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+  return items.map((m) => {
+    const raw = m[1];
+    const title = (raw.match(/<title><!\[CDATA\[([^\]]*)\]\]>/) ?? raw.match(/<title>([^<]+)</))?.[1]?.trim() ?? "";
+    const descMatch = raw.match(/<description><!\[CDATA\[([\s\S]*?)\]\]>/);
+    const htmlDesc = descMatch?.[1] ?? "";
+    const pubDate = (raw.match(/<pubDate>([^<]+)<\/pubDate>/) ?? [])[1] ?? "";
+    const id = (raw.match(/<guid[^>]*>(\d+)<\/guid>/) ?? [])[1] ?? "";
+    const nitterLink = (raw.match(/<link>([^<]+)<\/link>/) ?? [])[1] ?? "";
+    const twitterUrl = nitterLink.replace("https://nitter.net/", "https://x.com/").replace(/#m$/, "");
+
+    // Extract images from description
+    const imgMatches = [...htmlDesc.matchAll(/src="(https?:\/\/nitter\.net\/pic\/[^"]+)"/g)];
+    const images = imgMatches.map((img) => nitterImgToTwitter(img[1]));
+
+    // Strip HTML tags for plain text
+    const text = title || htmlDesc.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 280);
+
+    return { id, text, html: htmlDesc, images, pubDate, twitterUrl };
+  }).filter((t) => t.id);
 }
 
 async function fetchYoutube(): Promise<YTVideo[]> {
@@ -81,21 +123,61 @@ async function fetchKickClips(): Promise<KickClip[]> {
   return parseKickClips(await res.text());
 }
 
+// Use https module (HTTP/1.1) — nitter.net blocks HTTP/2 from Node.js fetch
+function httpsGet(url: string, headers: Record<string, string> = {}): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(url);
+    const req = https.request(
+      {
+        hostname: parsed.hostname,
+        path: parsed.pathname + parsed.search,
+        method: "GET",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.5",
+          ...headers,
+        },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (c: Buffer) => chunks.push(c));
+        res.on("end", () => {
+          if (res.statusCode && res.statusCode >= 400)
+            reject(new Error(`HTTP ${res.statusCode}`));
+          else resolve(Buffer.concat(chunks).toString("utf8"));
+        });
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+async function fetchTweets(): Promise<Tweet[]> {
+  const text = await httpsGet(NITTER_RSS);
+  if (!text.includes("<item>")) throw new Error("Nitter returned empty feed");
+  return parseNitterRSS(text);
+}
+
 async function getContentFeed(): Promise<ContentCache> {
   if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache;
 
-  const [ytResult, kickResult] = await Promise.allSettled([
+  const [ytResult, kickResult, tweetResult] = await Promise.allSettled([
     fetchYoutube(),
     fetchKickClips(),
+    fetchTweets(),
   ]);
 
   const youtube = ytResult.status === "fulfilled" ? ytResult.value : (cache?.youtube ?? []);
   const kick = kickResult.status === "fulfilled" ? kickResult.value : (cache?.kick ?? []);
+  const tweets = tweetResult.status === "fulfilled" ? tweetResult.value : (cache?.tweets ?? []);
 
   if (ytResult.status === "rejected") logger.warn({ err: ytResult.reason }, "YouTube fetch failed");
   if (kickResult.status === "rejected") logger.warn({ err: kickResult.reason }, "Kick fetch failed");
+  if (tweetResult.status === "rejected") logger.warn({ err: tweetResult.reason }, "Nitter fetch failed");
 
-  cache = { at: Date.now(), youtube, kick };
+  cache = { at: Date.now(), youtube, kick, tweets };
   return cache;
 }
 
@@ -109,6 +191,7 @@ router.get("/content/feed", async (req, res) => {
     res.json({
       youtube: feed.youtube.slice(0, 12),
       kick: feed.kick.slice(0, 12),
+      tweets: feed.tweets.slice(0, 20),
       cachedAt: new Date(feed.at).toISOString(),
     });
   } catch (err) {

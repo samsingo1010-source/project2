@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Youtube, Tv2, ExternalLink, RefreshCw } from "lucide-react";
 import { SiX, SiKick } from "react-icons/si";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,9 +21,18 @@ interface KickClip {
   views: number;
 }
 
+interface Tweet {
+  id: string;
+  text: string;
+  images: string[];
+  pubDate: string;
+  twitterUrl: string;
+}
+
 interface Feed {
   youtube: YTVideo[];
   kick: KickClip[];
+  tweets: Tweet[];
   cachedAt: string;
 }
 
@@ -127,27 +136,56 @@ function KickCard({ c }: { c: KickClip }) {
   );
 }
 
-function TwitterEmbed() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const container = ref.current;
-    if (!container) return;
-    container.innerHTML = `<a class="twitter-timeline" data-theme="dark" data-chrome="nofooter noborders" data-height="600" href="https://twitter.com/realvinnyvh">Tweets by @realvinnyvh</a>`;
-    const script = document.createElement("script");
-    script.src = "https://platform.twitter.com/widgets.js";
-    script.async = true;
-    script.charset = "utf-8";
-    container.appendChild(script);
-    return () => { container.innerHTML = ""; };
-  }, []);
+function TweetCard({ t }: { t: Tweet }) {
+  const date = new Date(t.pubDate);
+  const formatted = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const time = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
   return (
-    <div className="flex justify-center">
-      <div
-        ref={ref}
-        className="rounded-xl overflow-hidden border border-white/5"
-        style={{ maxWidth: 550, width: "100%" }}
-      />
-    </div>
+    <a
+      href={t.twitterUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="group block rounded-xl border border-white/5 hover:border-white/15 transition-all p-4 hover:shadow-lg hover:shadow-white/3"
+      style={{ background: "#0D1117" }}
+    >
+      {/* Author row */}
+      <div className="flex items-center gap-2.5 mb-3">
+        <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+          <SiX className="w-3.5 h-3.5 text-foreground" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-foreground leading-tight">VinnyVH</p>
+          <p className="text-xs text-muted-foreground">@RealVinnyVH</p>
+        </div>
+        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+      </div>
+
+      {/* Tweet text */}
+      <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words mb-3">
+        {t.text}
+      </p>
+
+      {/* Images */}
+      {t.images.length > 0 && (
+        <div className={`grid gap-1.5 mb-3 ${t.images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+          {t.images.slice(0, 4).map((src, i) => (
+            <img
+              key={i}
+              src={src}
+              alt=""
+              className="w-full rounded-lg object-cover"
+              style={{ maxHeight: t.images.length === 1 ? 300 : 160 }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Date */}
+      <p className="text-xs text-muted-foreground mt-1">
+        {time} · {formatted}
+      </p>
+    </a>
   );
 }
 
@@ -187,10 +225,31 @@ export default function ContentPage() {
     </div>
   );
 
+  const TweetSkeleton = () => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i} className="rounded-xl border border-white/5 p-4" style={{ background: "#0D1117" }}>
+          <div className="flex items-center gap-2.5 mb-3">
+            <Skeleton className="w-9 h-9 rounded-full" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-4/5" />
+            <Skeleton className="h-3.5 w-3/5" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div className="w-full pb-24">
       {/* Header */}
-      <div className="pt-12 pb-8 text-center" style={{ background: "linear-gradient(180deg, rgba(13,17,23,0.9) 0%, transparent 100%)" }}>
+      <div className="pt-12 pb-8 text-center">
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-4">
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
             <span className="text-foreground">Latest </span>
@@ -303,7 +362,7 @@ export default function ContentPage() {
           </div>
         )}
 
-        {/* X tab */}
+        {/* X Posts tab */}
         {tab === "x" && (
           <div>
             <div className="flex items-center gap-2 mb-5">
@@ -318,7 +377,27 @@ export default function ContentPage() {
                 @realvinnyvh <ExternalLink className="w-3 h-3" />
               </a>
             </div>
-            <TwitterEmbed />
+
+            {loading ? (
+              <TweetSkeleton />
+            ) : error || !feed?.tweets.length ? (
+              <div className="py-16 text-center">
+                <SiX className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
+                <p className="text-sm text-muted-foreground">Couldn't load posts right now</p>
+                <a
+                  href="https://x.com/realvinnyvh"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-sm text-foreground hover:underline"
+                >
+                  View on X <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+                {feed.tweets.map((t) => <TweetCard key={t.id} t={t} />)}
+              </div>
+            )}
           </div>
         )}
       </div>
