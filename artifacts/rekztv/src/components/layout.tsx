@@ -179,6 +179,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {[
                 { label: "Home", href: "/" },
                 { label: "Leaderboard", href: "/leaderboard" },
+                { label: "Content", href: "/content" },
               ].map(({ label, href }) => (
                 <Link key={href} href={href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                   {label}
