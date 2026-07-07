@@ -16,6 +16,7 @@ interface YTVideo {
 interface KickClip {
   thumbnailUrl: string;
   clipUrl: string;
+  title: string;
   category: string;
   timeAgo: string;
   views: number;
@@ -125,6 +126,11 @@ function KickCard({ c }: { c: KickClip }) {
         </div>
       </div>
       <div className="p-3">
+        {c.title && (
+          <p className="text-sm font-semibold text-foreground line-clamp-1 leading-snug mb-1.5 group-hover:text-[#53FC18] transition-colors">
+            {c.title}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ background: "rgba(83,252,24,0.1)", color: "#53FC18" }}>
             {c.category}

@@ -22,6 +22,7 @@ interface YTVideo {
 interface KickClip {
   thumbnailUrl: string;
   clipUrl: string;
+  title: string;
   category: string;
   timeAgo: string;
   views: number;
@@ -63,16 +64,27 @@ function parseYoutubeRSS(xml: string): YTVideo[] {
 
 function parseKickClips(md: string): KickClip[] {
   const clips: KickClip[] = [];
+  // Current Jina markdown format (blank lines between every element):
+  //   N views
+  //
+  //   ![thumb](THUMB_URL)
+  //
+  //   [![profile](PROFILE_URL)](https://kick.com/vinnyvh)
+  //
+  //   [VinnyVH](url "VinnyVH")CLIP TITLE
+  //
+  //   [CATEGORY](url)[·TIME ago](CLIP_URL)
   const re =
-    /(\d+) views\n!\[[^\]]*VinnyVH[^\]]*\]\(([^)]+)\)\n\[([^\]]+)\]\([^)]+\)\[·([^\]]+)\]\(([^)]+)\)/g;
+    /(\d+) views\n\n!\[[^\]]*VinnyVH[^\]]*\]\(([^)]+)\)\n\n\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)\n\n\[[^\]]+\]\([^)\s]+(?:\s"[^"]+")?\)([^\n]*)\n\n\[([^\]]+)\]\([^)]+\)\[·([^\]]+)\]\(([^)]+)\)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(md)) !== null) {
     clips.push({
       views: parseInt(m[1]),
       thumbnailUrl: m[2],
-      category: m[3],
-      timeAgo: m[4],
-      clipUrl: m[5],
+      title: m[3].trim(),
+      category: m[4],
+      timeAgo: m[5],
+      clipUrl: m[6],
     });
   }
   return clips;
