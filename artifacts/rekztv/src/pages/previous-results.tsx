@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useListPreviousLeaderboard } from "@workspace/api-client-react";
 import { Trophy, Crown, Medal, History, ArrowLeft, Users, Zap } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +24,35 @@ const MEDAL: Record<number, string> = { 1: G.mint, 2: "rgba(75,222,150,0.65)", 3
 const MEDAL_GLOW: Record<number, string> = { 1: G.mintGlow, 2: "rgba(75,222,150,0.11)", 3: G.mintFaint };
 const MEDAL_BORDER: Record<number, string> = { 1: G.borderHi, 2: "rgba(75,222,150,0.25)", 3: G.border };
 const RANK_LABELS: Record<number, string> = { 1: "1st Place", 2: "2nd Place", 3: "3rd Place" };
+
+function Avatar({ url, username, size = 48 }: { url?: string | null; username: string; size?: number }) {
+  const [errored, setErrored] = useState(false);
+  if (url && !errored) {
+    return (
+      <img
+        src={url}
+        alt={username}
+        width={size}
+        height={size}
+        onError={() => setErrored(true)}
+        style={{ width: size, height: size, objectFit: "cover", borderRadius: "50%" }}
+      />
+    );
+  }
+  const initials = username.slice(0, 2).toUpperCase();
+  return (
+    <div
+      style={{
+        width: size, height: size, borderRadius: "50%",
+        background: "rgba(75,222,150,0.15)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        fontSize: size * 0.35, fontWeight: 700, color: G.mint,
+      }}
+    >
+      {initials}
+    </div>
+  );
+}
 
 export default function PreviousResults() {
   const { data, isLoading, isError } = useListPreviousLeaderboard();
@@ -171,6 +201,10 @@ export default function PreviousResults() {
                       {RANK_LABELS[pos]}
                     </div>
 
+                    <div className="mb-2" style={{ border: `2px solid ${MEDAL_BORDER[pos]}`, borderRadius: "50%" }}>
+                      <Avatar url={entry.avatarUrl} username={entry.username} size={pos === 1 ? 56 : 48} />
+                    </div>
+
                     <div className="text-lg font-black mb-1" style={{ color: G.text }}>{entry.username}</div>
                     <div className="text-xs mb-3" style={{ color: G.muted }}>{fmt(entry.wagered)} wagered</div>
                     <div className="text-3xl font-black" style={{ color: MEDAL[pos] }}>{fmt(entry.prize)}</div>
@@ -231,7 +265,10 @@ export default function PreviousResults() {
                       </span>
                     </td>
                     <td className="py-4 px-6">
-                      <span className="font-bold" style={{ color: G.text }}>{entry.username}</span>
+                      <div className="flex items-center gap-3">
+                        <Avatar url={entry.avatarUrl} username={entry.username} size={32} />
+                        <span className="font-bold" style={{ color: G.text }}>{entry.username}</span>
+                      </div>
                     </td>
                     <td className="py-4 px-6 text-right tabular-nums">
                       <span className="text-sm" style={{ color: G.muted }}>{fmt(entry.wagered)}</span>
