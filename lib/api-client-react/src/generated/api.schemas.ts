@@ -19,6 +19,8 @@ export interface LeaderboardEntry {
   prize: number;
   /** Month label e.g. June 2026 */
   month: string;
+  /** Player avatar image URL from Gamba */
+  avatarUrl?: string | null;
   createdAt: string;
 }
 
@@ -43,6 +45,7 @@ export interface PreviousLeaderboardEntry {
   username: string;
   wagered: number;
   prize: number;
+  avatarUrl?: string | null;
 }
 
 export interface PreviousLeaderboardResponse {
@@ -65,5 +68,7 @@ export interface LeaderboardStats {
   totalEntries: number;
   topWagered: number;
   endDate?: string;
+  /** Whether a leaderboard competition is currently active */
+  active: boolean;
 }
 

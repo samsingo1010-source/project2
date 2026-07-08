@@ -12,4 +12,6 @@ export interface LeaderboardStats {
   totalEntries: number;
   topWagered: number;
   endDate?: string;
+  /** Whether a leaderboard competition is currently active */
+  active: boolean;
 }

@@ -11,4 +11,5 @@ export interface PreviousLeaderboardEntry {
   username: string;
   wagered: number;
   prize: number;
+  avatarUrl?: string | null;
 }

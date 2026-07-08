@@ -28,7 +28,7 @@ export const ListLeaderboardResponseItem = zod.object({
   "wagered": zod.number().describe('Total wagered amount in USD'),
   "prize": zod.number().describe('Prize amount in USD'),
   "month": zod.string().describe('Month label e.g. June 2026'),
-  "avatarUrl": zod.string().nullable().optional().describe('Player avatar image URL from Gamba'),
+  "avatarUrl": zod.string().nullish().describe('Player avatar image URL from Gamba'),
   "createdAt": zod.coerce.date()
 })
 export const ListLeaderboardResponse = zod.array(ListLeaderboardResponseItem)
@@ -60,7 +60,8 @@ export const ListPreviousLeaderboardResponse = zod.object({
   "rank": zod.number(),
   "username": zod.string(),
   "wagered": zod.number(),
-  "prize": zod.number()
+  "prize": zod.number(),
+  "avatarUrl": zod.string().nullish()
 }))
 })
 
@@ -74,7 +75,8 @@ export const GetLeaderboardStatsResponse = zod.object({
   "totalPrizePool": zod.number(),
   "totalEntries": zod.number(),
   "topWagered": zod.number(),
-  "endDate": zod.string().optional()
+  "endDate": zod.string().optional(),
+  "active": zod.boolean().describe('Whether a leaderboard competition is currently active')
 })
 
 
@@ -102,6 +104,7 @@ export const UpdateLeaderboardEntryResponse = zod.object({
   "wagered": zod.number().describe('Total wagered amount in USD'),
   "prize": zod.number().describe('Prize amount in USD'),
   "month": zod.string().describe('Month label e.g. June 2026'),
+  "avatarUrl": zod.string().nullish().describe('Player avatar image URL from Gamba'),
   "createdAt": zod.coerce.date()
 })
 

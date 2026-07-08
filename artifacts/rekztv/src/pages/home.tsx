@@ -5,7 +5,6 @@ import { useToast } from "@/hooks/use-toast";
 import { SiDiscord, SiX, SiKick } from "react-icons/si";
 import { useGetLeaderboardStats, useListLeaderboard } from "@workspace/api-client-react";
 import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
-import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
 
 const MEDAL_COLORS = ["#F59E0B", "#94A3B8", "#CD7C2F"];
 const RANK_LABELS = ["1ST", "2ND", "3RD"];
@@ -14,6 +13,7 @@ export default function Home() {
   const { toast } = useToast();
   const { data: stats } = useGetLeaderboardStats();
   const { data: entries } = useListLeaderboard();
+  const leaderboardActive = stats?.active ?? false;
 
   const top3 = (entries ?? []).filter((e) => e.rank <= 3).sort((a, b) => a.rank - b.rank);
 
@@ -77,7 +77,7 @@ export default function Home() {
             </Link>
           </div>
 
-          {LEADERBOARD_ACTIVE ? (
+          {leaderboardActive ? (
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold mb-14 mt-4">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
@@ -119,7 +119,7 @@ export default function Home() {
             </h2>
           </div>
 
-          {LEADERBOARD_ACTIVE && top3.length > 0 ? (
+          {leaderboardActive && top3.length > 0 ? (
             <>
               <div className="flex flex-col sm:flex-row gap-4 max-w-3xl mx-auto mb-8">
                 {top3.map((entry, i) => (

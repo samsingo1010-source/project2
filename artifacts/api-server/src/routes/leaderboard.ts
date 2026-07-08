@@ -1,12 +1,13 @@
 import { Router } from "express";
-import { db, leaderboardTable } from "@workspace/db";
+import { db, leaderboardTable, previousLeaderboardTable } from "@workspace/db";
 import { settingsTable } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
 import {
   ListLeaderboardResponse,
   CreateLeaderboardEntryBody,
   GetLeaderboardStatsResponse,
+  ListPreviousLeaderboardResponse,
   UpdateLeaderboardEntryParams,
   UpdateLeaderboardEntryBody,
   DeleteLeaderboardEntryParams,
@@ -15,6 +16,72 @@ import {
 const GAMBA_URL = "https://gamba.com/promotions/exclusive-leaderboards/14917";
 const JINA_URL = `https://r.jina.ai/${GAMBA_URL}`;
 const POLL_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+const EXPIRY_CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
+
+// ── Settings helpers ────────────────────────────────────────────────────────
+
+async function getSetting(key: string): Promise<string | null> {
+  const row = await db.select().from(settingsTable).where(eq(settingsTable.key, key));
+  return row[0]?.value ?? null;
+}
+
+async function setSetting(key: string, value: string): Promise<void> {
+  await db
+    .insert(settingsTable)
+    .values({ key, value })
+    .onConflictDoUpdate({ target: settingsTable.key, set: { value } });
+}
+
+async function isLeaderboardActive(): Promise<boolean> {
+  const value = await getSetting("leaderboard_active");
+  return value !== "false";
+}
+
+// ── Expiry / archival ────────────────────────────────────────────────────────
+
+/**
+ * If the leaderboard is active but its end date has passed, archive the current
+ * entries into "previous results" and mark the leaderboard as inactive until a
+ * new leaderboard link is provided.
+ * Returns true if the leaderboard is (now) inactive/expired.
+ */
+async function checkExpiryAndArchive(): Promise<boolean> {
+  const active = await isLeaderboardActive();
+  if (!active) return true;
+
+  const endDateValue = await getSetting("leaderboard_date_end");
+  if (!endDateValue) return false;
+
+  const endDate = new Date(endDateValue);
+  if (isNaN(endDate.getTime()) || endDate.getTime() > Date.now()) return false;
+
+  const entries = await db.select().from(leaderboardTable).orderBy(leaderboardTable.rank);
+
+  if (entries.length > 0) {
+    const startDateValue = await getSetting("leaderboard_date_start");
+    const archivedAt = new Date();
+
+    await db.insert(previousLeaderboardTable).values(
+      entries.map((e) => ({
+        rank: e.rank,
+        username: e.username,
+        wagered: e.wagered,
+        prize: e.prize,
+        month: e.month,
+        avatarUrl: e.avatarUrl,
+        dateStart: startDateValue ? new Date(startDateValue) : null,
+        dateEnd: endDate,
+        archivedAt,
+      }))
+    );
+  }
+
+  await db.delete(leaderboardTable);
+  await setSetting("leaderboard_active", "false");
+
+  logger.info({ archivedCount: entries.length }, "Leaderboard expired — archived to previous results, now inactive");
+  return true;
+}
 
 // ── Gamba scraper ─────────────────────────────────────────────────────────────
 
@@ -29,6 +96,7 @@ interface ScrapedEntry {
 
 interface ScrapeResult {
   entries: ScrapedEntry[];
+  startDate: string | null;
   endDate: string | null;
   month: string;
 }
@@ -37,8 +105,11 @@ function parseGambaMarkdown(md: string): ScrapeResult {
   const entries: ScrapedEntry[] = [];
 
   const dateMatch = md.match(/(\d{2}\/\d{2}\/\d{2})-(\d{2}\/\d{2}\/\d{2})/);
+  let startDate: string | null = null;
   let endDate: string | null = null;
   if (dateMatch) {
+    const [smm, sdd, syy] = dateMatch[1].split("/");
+    startDate = `20${syy}-${smm}-${sdd}T00:00:00.000Z`;
     const [mm, dd, yy] = dateMatch[2].split("/");
     endDate = `20${yy}-${mm}-${dd}T23:59:59.000Z`;
   }
@@ -84,7 +155,7 @@ function parseGambaMarkdown(md: string): ScrapeResult {
     .filter((e) => { if (seen.has(e.rank)) return false; seen.add(e.rank); return true; })
     .sort((a, b) => a.rank - b.rank);
 
-  return { entries: sorted, endDate, month };
+  return { entries: sorted, startDate, endDate, month };
 }
 
 async function scrapeGamba(): Promise<ScrapeResult> {
@@ -118,23 +189,27 @@ async function syncFromScrape(result: ScrapeResult): Promise<number> {
     )
     .returning();
 
+  if (result.startDate) {
+    await setSetting("leaderboard_date_start", result.startDate);
+  }
   if (result.endDate) {
-    await db
-      .insert(settingsTable)
-      .values({ key: "leaderboard_date_end", value: result.endDate })
-      .onConflictDoUpdate({ target: settingsTable.key, set: { value: result.endDate } });
+    await setSetting("leaderboard_date_end", result.endDate);
   }
 
-  await db
-    .insert(settingsTable)
-    .values({ key: "leaderboard_last_sync", value: new Date().toISOString() })
-    .onConflictDoUpdate({ target: settingsTable.key, set: { value: new Date().toISOString() } });
+  await setSetting("leaderboard_last_sync", new Date().toISOString());
+  // A fresh sync means a new leaderboard link/data was provided — reactivate.
+  await setSetting("leaderboard_active", "true");
 
   return inserted.length;
 }
 
 async function runAutoSync(): Promise<void> {
   try {
+    const expired = await checkExpiryAndArchive();
+    if (expired) {
+      logger.info("Leaderboard inactive — skipping auto-sync until a new leaderboard link is provided");
+      return;
+    }
     const result = await scrapeGamba();
     const count = await syncFromScrape(result);
     logger.info({ count, month: result.month }, "Auto-synced Gamba leaderboard");
@@ -146,6 +221,8 @@ async function runAutoSync(): Promise<void> {
 // Run immediately on startup (after a short delay to let DB settle), then every 30 min
 setTimeout(() => { void runAutoSync(); }, 5000);
 setInterval(() => { void runAutoSync(); }, POLL_INTERVAL_MS);
+// Check more frequently for expiry so the countdown transitions to "inactive" promptly
+setInterval(() => { void checkExpiryAndArchive(); }, EXPIRY_CHECK_INTERVAL_MS);
 
 // ── Router ────────────────────────────────────────────────────────────────────
 
@@ -179,8 +256,44 @@ router.get("/leaderboard", async (req, res) => {
 });
 
 // ── GET /leaderboard/previous ──────────────────────────────────────────────
-router.get("/leaderboard/previous", async (_req, res) => {
-  res.status(503).json({ error: "Previous results not available" });
+router.get("/leaderboard/previous", async (req, res) => {
+  try {
+    const latest = await db
+      .select({ archivedAt: previousLeaderboardTable.archivedAt })
+      .from(previousLeaderboardTable)
+      .orderBy(desc(previousLeaderboardTable.archivedAt))
+      .limit(1);
+
+    if (latest.length === 0) {
+      res.status(404).json({ error: "Previous results not available" });
+      return;
+    }
+
+    const batchTime = latest[0].archivedAt;
+    const entries = await db
+      .select()
+      .from(previousLeaderboardTable)
+      .where(eq(previousLeaderboardTable.archivedAt, batchTime))
+      .orderBy(previousLeaderboardTable.rank);
+
+    const first = entries[0];
+    const parsed = ListPreviousLeaderboardResponse.parse({
+      month: first?.month ?? "",
+      dateStart: (first?.dateStart ?? batchTime).toISOString(),
+      dateEnd: (first?.dateEnd ?? batchTime).toISOString(),
+      entries: entries.map((e) => ({
+        rank: e.rank,
+        username: e.username,
+        wagered: Number(e.wagered),
+        prize: Number(e.prize),
+        avatarUrl: e.avatarUrl ?? null,
+      })),
+    });
+    res.json(parsed);
+  } catch (err) {
+    req.log.error({ err }, "Failed to get previous leaderboard");
+    res.status(500).json({ error: "Internal server error" });
+  }
 });
 
 // ── GET /leaderboard/stats ─────────────────────────────────────────────────
@@ -201,12 +314,14 @@ router.get("/leaderboard/stats", async (req, res) => {
       .from(settingsTable)
       .where(eq(settingsTable.key, "leaderboard_date_end"));
     const storedDateEnd = dateEndRow[0]?.value;
+    const active = await isLeaderboardActive();
 
     const parsed = GetLeaderboardStatsResponse.parse({
       month,
       totalPrizePool,
       totalEntries,
       topWagered,
+      active,
       ...(storedDateEnd ? { endDate: storedDateEnd } : {}),
     });
     res.json(parsed);
@@ -424,16 +539,12 @@ router.post("/leaderboard/sync", async (req, res) => {
       .returning();
 
     if (body.dateEnd) {
-      await db
-        .insert(settingsTable)
-        .values({ key: "leaderboard_date_end", value: body.dateEnd })
-        .onConflictDoUpdate({ target: settingsTable.key, set: { value: body.dateEnd } });
+      await setSetting("leaderboard_date_end", body.dateEnd);
     }
 
-    await db
-      .insert(settingsTable)
-      .values({ key: "leaderboard_last_sync", value: new Date().toISOString() })
-      .onConflictDoUpdate({ target: settingsTable.key, set: { value: new Date().toISOString() } });
+    await setSetting("leaderboard_last_sync", new Date().toISOString());
+    // A fresh manual sync means new leaderboard data was provided — reactivate.
+    await setSetting("leaderboard_active", "true");
 
     req.log.info({ count: inserted.length }, "Leaderboard synced via bookmarklet");
     res.json({ success: true, count: inserted.length });

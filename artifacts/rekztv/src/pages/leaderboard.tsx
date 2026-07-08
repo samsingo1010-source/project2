@@ -3,7 +3,6 @@ import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-clien
 import { Trophy, Users, Clock, Crown, Medal, History, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LEADERBOARD_ACTIVE } from "@/lib/leaderboard-config";
 
 // ── Gamba brand palette ──────────────────────────────────────────────────────
 const G = {
@@ -172,7 +171,7 @@ export default function Leaderboard() {
   const second = top3.find((e) => e.rank === 2);
   const third = top3.find((e) => e.rank === 3);
 
-  if (!LEADERBOARD_ACTIVE) {
+  if (!loadingStats && stats && !stats.active) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
         <div

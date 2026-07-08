@@ -159,6 +159,6 @@ overrides:
   "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"
   esbuild: ">=0.28.1"
   qs: ">=6.15.2"
-  js-yaml: ">=4.2.0"
+  js-yaml: ">=4.2.0 <5.0.0"
   markdown-it: ">=14.2.0"
   "@babel/core": ">=7.29.6"

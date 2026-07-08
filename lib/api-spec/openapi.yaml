@@ -231,6 +231,9 @@ components:
           type: number
         prize:
           type: number
+        avatarUrl:
+          type: string
+          nullable: true
       required:
         - rank
         - username
@@ -285,8 +288,12 @@ components:
           type: number
         endDate:
           type: string
+        active:
+          type: boolean
+          description: Whether a leaderboard competition is currently active
       required:
         - month
         - totalPrizePool
         - totalEntries
         - topWagered
+        - active
