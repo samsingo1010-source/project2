@@ -195,6 +195,17 @@ export default function Leaderboard() {
         >
           Sign up on Gamba with code <strong>VinnyVH</strong>
         </a>
+        <Link href="/previous-results">
+          <button
+            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all"
+            style={{ background: G.panel, border: `1px solid ${G.border}`, color: G.muted }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = G.borderHi; (e.currentTarget as HTMLButtonElement).style.color = G.text; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = G.border; (e.currentTarget as HTMLButtonElement).style.color = G.muted; }}
+          >
+            <History className="w-4 h-4" />
+            View Previous Results
+          </button>
+        </Link>
       </div>
     );
   }
