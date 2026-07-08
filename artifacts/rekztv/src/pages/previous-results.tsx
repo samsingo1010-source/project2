@@ -90,13 +90,6 @@ export default function PreviousResults() {
               Previous{" "}
               <span style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}>Results</span>
             </h1>
-            <div style={{ color: G.muted }}>
-              {isLoading ? (
-                <Skeleton className="h-5 w-64 mx-auto" />
-              ) : data ? (
-                data.month
-              ) : null}
-            </div>
           </div>
 
           {!isLoading && data && (
