@@ -19,9 +19,6 @@ const G = {
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 
-const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
-
 const MEDAL: Record<number, string> = { 1: G.mint, 2: "rgba(75,222,150,0.65)", 3: G.mint };
 const MEDAL_GLOW: Record<number, string> = { 1: G.mintGlow, 2: "rgba(75,222,150,0.11)", 3: G.mintFaint };
 const MEDAL_BORDER: Record<number, string> = { 1: G.borderHi, 2: "rgba(75,222,150,0.25)", 3: G.border };
@@ -67,7 +64,7 @@ export default function PreviousResults() {
               {isLoading ? (
                 <Skeleton className="h-5 w-64 mx-auto" />
               ) : data ? (
-                `${data.month} · ${fmtDate(data.dateStart)} – ${fmtDate(data.dateEnd)}`
+                data.month
               ) : null}
             </div>
           </div>
