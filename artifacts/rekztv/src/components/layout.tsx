@@ -29,20 +29,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <CursorGlow />
 
       <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto px-4 md:px-6 h-16 flex items-center relative">
+        <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between relative">
 
           {/* Logo */}
-          <div className="flex-1 flex items-center min-w-0">
-            <Link href="/" className="flex items-center gap-2 group shrink-0">
-              <img src={logoSrc} alt="VinnyVH" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-header" />
-              <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
-                Vinny<span className="text-primary">VH</span>
-              </span>
-            </Link>
-          </div>
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <img src={logoSrc} alt="VinnyVH" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-header" />
+            <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
+              Vinny<span className="text-primary">VH</span>
+            </span>
+          </Link>
 
-          {/* Desktop nav — centered in available space */}
-          <nav className="hidden md:flex items-center gap-6 justify-center shrink-0">
+          {/* Desktop nav — centered to the page */}
+          <nav className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
             {navLinks.map(({ href, label }) => (
               <Link
                 key={href}
@@ -62,7 +60,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right side — gamba logo + socials + mobile hamburger */}
-          <div className="flex-1 flex items-center justify-end gap-1 min-w-0">
+          <div className="flex items-center gap-1 shrink-0">
             <div className="hidden md:flex items-center gap-1 mr-1">
               <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer"
                 className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
