@@ -117,32 +117,32 @@ function parseGambaMarkdown(md: string): ScrapeResult {
     ? new Date(endDate).toLocaleString("en-US", { month: "long", year: "numeric" })
     : new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
 
-  // Podium (1st/2nd/3rd) — capture avatar URL, rank icon URL ends in /icon20 (optional for hidden)
+  // Podium (1st/2nd/3rd) — avatar and rank icon (/icon20) are optional (hidden usernames may omit them)
   const podiumRe =
-    /(\d)(?:st|nd|rd) Place\n\n!\[[^\]]*\]\(([^)]+)\)\n\n(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+    /(\d)(?:st|nd|rd) Place\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\)\n\n)?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
   let pm: RegExpExecArray | null;
   while ((pm = podiumRe.exec(md)) !== null) {
     entries.push({
       rank: parseInt(pm[1]),
-      avatarUrl: pm[2].trim() || null,
-      username: pm[3].trim(),
+      avatarUrl: pm[2]?.trim() || null,
+      username: pm[3].trim() || "Hidden",
       wagered: parseFloat(pm[4].replace(/,/g, "")),
       prize: parseFloat(pm[5]),
       month,
     });
   }
 
-  // Table rows (4+) — capture avatar URL, rank icon URL ends in /icon20
+  // Table rows (4+) — avatar and rank icon (/icon20) are optional (hidden usernames may omit them)
   const tableRe =
-    /\n\n(\d+)\n\n!\[[^\]]*\]\(([^)]+)\)\n\n!\[[^\]]*\]\([^)]*\/icon20\)([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+    /\n\n(\d+)\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\)\n\n)?([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
   let tm: RegExpExecArray | null;
   while ((tm = tableRe.exec(md)) !== null) {
     const rank = parseInt(tm[1]);
     if (rank >= 4) {
       entries.push({
         rank,
-        avatarUrl: tm[2].trim() || null,
-        username: tm[3].trim(),
+        avatarUrl: tm[2]?.trim() || null,
+        username: tm[3].trim() || "Hidden",
         wagered: parseFloat(tm[4].replace(/,/g, "")),
         prize: parseFloat(tm[5]),
         month,
@@ -368,8 +368,8 @@ router.post("/leaderboard/trigger-sync", async (req, res) => {
       result = {
         entries: body.entries.map((e) => ({ ...e, avatarUrl: e.avatarUrl ?? null, month: body.month || "July 2026" })),
         month: body.month || "July 2026",
-        startDate: body.startDate,
-        endDate: body.endDate,
+        startDate: body.startDate ?? null,
+        endDate: body.endDate ?? null,
       };
     } else {
       result = await scrapeGamba(body.url);
