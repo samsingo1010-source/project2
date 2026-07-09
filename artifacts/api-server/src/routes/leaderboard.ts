@@ -13,7 +13,7 @@ import {
   DeleteLeaderboardEntryParams,
 } from "@workspace/api-zod";
 
-const GAMBA_URL = "https://gamba.com/promotions/exclusive-leaderboards/14917";
+const GAMBA_URL = "https://gamba.com/promotions/exclusive-leaderboards/15709";
 const JINA_URL = `https://r.jina.ai/${GAMBA_URL}`;
 const POLL_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 const EXPIRY_CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
@@ -158,8 +158,9 @@ function parseGambaMarkdown(md: string): ScrapeResult {
   return { entries: sorted, startDate, endDate, month };
 }
 
-async function scrapeGamba(): Promise<ScrapeResult> {
-  const res = await fetch(JINA_URL, {
+async function scrapeGamba(url?: string): Promise<ScrapeResult> {
+  const jinaUrl = url ? `https://r.jina.ai/${url}` : JINA_URL;
+  const res = await fetch(jinaUrl, {
     headers: {
       Accept: "text/plain",
       "X-Wait-For-Selector": "tbody",
@@ -349,12 +350,12 @@ router.get("/leaderboard/last-sync", async (req, res) => {
 router.post("/leaderboard/trigger-sync", async (req, res) => {
   try {
     const syncKey = process.env.SYNC_KEY || "vinnyvh2025";
-    const body = req.body as { key?: string };
+    const body = req.body as { key?: string; url?: string };
     if (body?.key !== syncKey) {
       res.status(401).json({ error: "Invalid sync key" });
       return;
     }
-    const result = await scrapeGamba();
+    const result = await scrapeGamba(body.url);
     const count = await syncFromScrape(result);
     req.log.info({ count }, "Manual trigger-sync completed");
     res.json({ success: true, count, month: result.month, endDate: result.endDate });
