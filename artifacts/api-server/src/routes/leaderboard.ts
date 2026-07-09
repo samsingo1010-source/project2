@@ -350,12 +350,31 @@ router.get("/leaderboard/last-sync", async (req, res) => {
 router.post("/leaderboard/trigger-sync", async (req, res) => {
   try {
     const syncKey = process.env.SYNC_KEY || "vinnyvh2025";
-    const body = req.body as { key?: string; url?: string };
+    const body = req.body as {
+      key?: string;
+      url?: string;
+      entries?: Array<{ rank: number; username: string; wagered: number; prize: number; avatarUrl?: string | null }>;
+      month?: string;
+      startDate?: string;
+      endDate?: string;
+    };
     if (body?.key !== syncKey) {
       res.status(401).json({ error: "Invalid sync key" });
       return;
     }
-    const result = await scrapeGamba(body.url);
+
+    let result: ScrapeResult;
+    if (body.entries && body.entries.length > 0) {
+      result = {
+        entries: body.entries.map((e) => ({ ...e, avatarUrl: e.avatarUrl ?? null, month: body.month || "July 2026" })),
+        month: body.month || "July 2026",
+        startDate: body.startDate,
+        endDate: body.endDate,
+      };
+    } else {
+      result = await scrapeGamba(body.url);
+    }
+
     const count = await syncFromScrape(result);
     req.log.info({ count }, "Manual trigger-sync completed");
     res.json({ success: true, count, month: result.month, endDate: result.endDate });
