@@ -332,7 +332,7 @@ export default function Leaderboard() {
         ) : null}
 
         {/* ── RANKINGS TABLE ──────────────────────────────────────────────── */}
-        {rest.length > 0 && (
+        {(rest.length > 0 || sorted.length > 0) && (
           <div
             className="rounded-2xl overflow-hidden"
             style={{ background: G.panel, border: `1px solid ${G.border}` }}
@@ -360,7 +360,9 @@ export default function Leaderboard() {
                 </tr>
               </thead>
               <tbody>
-                {rest.map((entry, i) => (
+                {Array.from({ length: 7 }, (_, i) => i + 4).map((rank) => {
+                  const entry = rest.find((e) => e.rank === rank);
+                  return entry ? (
                   <tr
                     key={entry.id}
                     className="transition-colors"
@@ -392,7 +394,25 @@ export default function Leaderboard() {
                       </span>
                     </td>
                   </tr>
-                ))}
+                  ) : (
+                  <tr key={`empty-${rank}`} style={{ borderBottom: `1px solid rgba(255,255,255,0.03)` }}>
+                    <td className="py-4 px-6 text-center">
+                      <span className="text-base font-black tabular-nums" style={{ color: G.muted + "40" }}>
+                        {String(rank).padStart(2, "0")}
+                      </span>
+                    </td>
+                    <td className="py-4 px-6">
+                      <span className="text-sm italic" style={{ color: G.muted + "50" }}>No entry</span>
+                    </td>
+                    <td className="py-4 px-6 text-right">
+                      <span style={{ color: G.muted + "30" }}>—</span>
+                    </td>
+                    <td className="py-4 px-6 text-right">
+                      <span style={{ color: G.muted + "30" }}>—</span>
+                    </td>
+                  </tr>
+                  );
+                })}
               </tbody>
             </table>
             </div>
