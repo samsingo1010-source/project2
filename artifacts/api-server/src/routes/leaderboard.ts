@@ -119,7 +119,7 @@ function parseGambaMarkdown(md: string): ScrapeResult {
 
   // Podium (1st/2nd/3rd) — avatar and rank icon (/icon20) are optional (hidden usernames may omit them)
   const podiumRe =
-    /(\d)(?:st|nd|rd) Place\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\)\n\n)?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+    /(\d)(?:st|nd|rd) Place\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
   let pm: RegExpExecArray | null;
   while ((pm = podiumRe.exec(md)) !== null) {
     entries.push({
@@ -134,7 +134,7 @@ function parseGambaMarkdown(md: string): ScrapeResult {
 
   // Table rows (4+) — avatar and rank icon (/icon20) are optional (hidden usernames may omit them)
   const tableRe =
-    /\n\n(\d+)\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\)\n\n)?([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
+    /\n\n(\d+)\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
   let tm: RegExpExecArray | null;
   while ((tm = tableRe.exec(md)) !== null) {
     const rank = parseInt(tm[1]);
