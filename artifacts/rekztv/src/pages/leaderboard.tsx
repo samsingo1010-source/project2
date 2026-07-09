@@ -20,7 +20,7 @@ const G = {
 };
 
 const fmt = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 
 function useCountdown(endDate?: string) {
   const [t, setT] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
