@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "wouter";
 import { Copy, ChevronRight, Trophy, Gift, ArrowRight, TrendingUp, Zap, Swords } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -81,6 +82,14 @@ export default function Home() {
   const { data: stats } = useGetLeaderboardStats();
   const { data: entries } = useListLeaderboard();
   const leaderboardActive = stats?.active ?? false;
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Home │ INVICTUS";
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
 
   const top3 = (entries ?? []).filter((e) => e.rank <= 3).sort((a, b) => a.rank - b.rank);
 

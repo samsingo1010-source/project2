@@ -158,6 +158,14 @@ export default function Leaderboard() {
   const { data: stats, isLoading: loadingStats } = useGetLeaderboardStats();
   const countdown = useCountdown(stats?.endDate);
 
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Leaderboard │ INVICTUS";
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
+
   const sorted = entries ? [...entries].sort((a, b) => a.rank - b.rank) : [];
   const top3 = sorted.filter((e) => e.rank <= 3);
   const rest = sorted.filter((e) => e.rank > 3);

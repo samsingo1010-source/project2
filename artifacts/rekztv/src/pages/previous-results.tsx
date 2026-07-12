@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useListPreviousLeaderboard } from "@workspace/api-client-react";
 import { Trophy, Crown, Medal, History, ArrowLeft, Users, Zap } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -77,6 +77,14 @@ export default function PreviousResults() {
   const top3 = (data?.entries ?? []).filter((e) => e.rank <= 3).sort((a, b) => a.rank - b.rank);
   const rest = (data?.entries ?? []).filter((e) => e.rank > 3);
   const totalPrize = (data?.entries ?? []).reduce((s, e) => s + e.prize, 0);
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Previous Results │ INVICTUS";
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
 
   return (
     <div className="w-full pb-24">
