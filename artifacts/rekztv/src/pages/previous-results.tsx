@@ -166,7 +166,7 @@ export default function PreviousResults() {
 
         {/* Podium skeleton */}
         {isLoading && (
-          <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
             {[0, 1, 2].map((i) => <Skeleton key={i} className={`rounded-2xl ${i === 1 ? "h-56" : "h-44"}`} />)}
           </div>
         )}
@@ -241,7 +241,8 @@ export default function PreviousResults() {
               <Zap className="w-4 h-4" style={{ color: G.mint }} />
               <span className="font-cinzel text-sm font-bold uppercase tracking-widest" style={{ color: G.muted }}>Rankings</span>
             </div>
-            <table className="w-full text-left">
+            <div className="overflow-x-auto">
+            <table className="w-full text-left min-w-[420px]">
               <thead>
                 <tr style={{ borderBottom: `1px solid ${G.border}` }}>
                   {["Rank", "Player", "Wagered", "Prize"].map((h, i) => (
@@ -294,6 +295,7 @@ export default function PreviousResults() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 

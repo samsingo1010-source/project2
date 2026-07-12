@@ -296,7 +296,7 @@ export default function Leaderboard() {
       {/* ── PODIUM ──────────────────────────────────────────────────────────── */}
       <div className="container mx-auto px-4 md:px-6 mt-10">
         {loadingEntries ? (
-          <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
             {[0, 1, 2].map((i) => <Skeleton key={i} className={`rounded-2xl ${i === 1 ? "h-56" : "h-44"}`} />)}
           </div>
         ) : first && second && third ? (

@@ -258,7 +258,7 @@ export default function SocialPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-1">
+        <div className="flex flex-wrap items-center gap-2 mb-8">
           {TAB_CONFIG.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -275,7 +275,7 @@ export default function SocialPage() {
           ))}
 
           {!loading && feed && (
-            <div className="ml-auto flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 ml-auto sm:ml-auto">
               <span className="text-xs text-muted-foreground hidden sm:block">
                 Updated {new Date(feed.cachedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </span>
