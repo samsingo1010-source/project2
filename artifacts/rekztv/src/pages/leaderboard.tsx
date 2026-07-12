@@ -9,12 +9,12 @@ const G = {
   bg:       "#0F212E",
   panel:    "#182B3A",
   panel2:   "#1E3547",
-  border:   "rgba(0,231,1,0.15)",
-  borderHi: "rgba(0,231,1,0.40)",
-  mint:     "#00E701",
-  mintDim:  "rgba(0,231,1,0.65)",
-  mintGlow: "rgba(0,231,1,0.18)",
-  mintFaint:"rgba(0,231,1,0.07)",
+  border:   "rgba(20,117,225,0.15)",
+  borderHi: "rgba(20,117,225,0.40)",
+  mint:     "#1475E1",
+  mintDim:  "rgba(20,117,225,0.65)",
+  mintGlow: "rgba(20,117,225,0.18)",
+  mintFaint:"rgba(20,117,225,0.07)",
   text:     "#E8EDF5",
   muted:    "#7C93A8",
 };
@@ -57,8 +57,8 @@ const PODIUM_CONFIG = {
   2: {
     label: "2nd Place",
     medalColor: G.mintDim,
-    borderColor: "rgba(75,222,150,0.25)",
-    glowColor: "rgba(75,222,150,0.11)",
+    borderColor: "rgba(20,117,225,0.25)",
+    glowColor: "rgba(20,117,225,0.11)",
     topBar: G.mintDim,
     height: "pt-10",
     order: "order-2 md:order-1",
@@ -94,7 +94,7 @@ function Avatar({ url, username, size = 48 }: { url?: string | null; username: s
     <div
       style={{
         width: size, height: size, borderRadius: "50%",
-        background: "rgba(75,222,150,0.15)",
+        background: "rgba(20,117,225,0.15)",
         display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: size * 0.35, fontWeight: 700, color: G.mint,
       }}

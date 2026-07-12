@@ -8,11 +8,11 @@ import { Link } from "wouter";
 const G = {
   bg:       "#0F212E",
   panel:    "#182B3A",
-  border:   "rgba(0,231,1,0.15)",
-  borderHi: "rgba(0,231,1,0.40)",
-  mint:     "#00E701",
-  mintGlow: "rgba(0,231,1,0.18)",
-  mintFaint:"rgba(0,231,1,0.07)",
+  border:   "rgba(20,117,225,0.15)",
+  borderHi: "rgba(20,117,225,0.40)",
+  mint:     "#1475E1",
+  mintGlow: "rgba(20,117,225,0.18)",
+  mintFaint:"rgba(20,117,225,0.07)",
   text:     "#E8EDF5",
   muted:    "#7C93A8",
 };
@@ -20,9 +20,9 @@ const G = {
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 
-const MEDAL: Record<number, string> = { 1: G.mint, 2: "rgba(75,222,150,0.65)", 3: G.mint };
-const MEDAL_GLOW: Record<number, string> = { 1: G.mintGlow, 2: "rgba(75,222,150,0.11)", 3: G.mintFaint };
-const MEDAL_BORDER: Record<number, string> = { 1: G.borderHi, 2: "rgba(75,222,150,0.25)", 3: G.border };
+const MEDAL: Record<number, string> = { 1: G.mint, 2: "rgba(20,117,225,0.65)", 3: G.mint };
+const MEDAL_GLOW: Record<number, string> = { 1: G.mintGlow, 2: "rgba(20,117,225,0.11)", 3: G.mintFaint };
+const MEDAL_BORDER: Record<number, string> = { 1: G.borderHi, 2: "rgba(20,117,225,0.25)", 3: G.border };
 const RANK_LABELS: Record<number, string> = { 1: "1st Place", 2: "2nd Place", 3: "3rd Place" };
 
 function Avatar({ url, username, size = 48 }: { url?: string | null; username: string; size?: number }) {
@@ -44,7 +44,7 @@ function Avatar({ url, username, size = 48 }: { url?: string | null; username: s
     <div
       style={{
         width: size, height: size, borderRadius: "50%",
-        background: "rgba(75,222,150,0.15)",
+        background: "rgba(20,117,225,0.15)",
         display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: size * 0.35, fontWeight: 700, color: G.mint,
       }}
