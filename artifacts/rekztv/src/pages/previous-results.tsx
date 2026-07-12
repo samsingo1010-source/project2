@@ -214,10 +214,6 @@ export default function PreviousResults() {
                       {RANK_LABELS[pos]}
                     </div>
 
-                    <div className="mb-2" style={{ border: `2px solid ${MEDAL_BORDER[pos]}`, borderRadius: "50%" }}>
-                      <Avatar url={entry.avatarUrl} username={entry.username} size={pos === 1 ? 56 : 48} />
-                    </div>
-
                     <div className="text-lg font-black mb-1" style={{ color: G.text }}>{entry.username}</div>
                     <div className="text-xs mb-3" style={{ color: G.muted }}>{fmt(entry.wagered)} wagered</div>
                     <div className="text-3xl font-black" style={{ color: MEDAL[pos] }}>{fmt(entry.prize)}</div>
