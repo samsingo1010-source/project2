@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useListLeaderboard, useGetLeaderboardStats } from "@workspace/api-client-react";
-import { Trophy, Users, Clock, Crown, Medal, History, Zap, Info } from "lucide-react";
+import { Trophy, Users, Clock, Crown, Medal, History, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -268,19 +268,6 @@ export default function Leaderboard() {
                 {loadingStats ? "—" : stats?.totalEntries ?? 0}
               </span>
             </div>
-          </div>
-
-          {/* Weighted wager info */}
-          <div
-            className="inline-flex items-center gap-3 px-4 py-2 rounded-full text-xs"
-            style={{ background: G.panel, border: `1px solid ${G.border}` }}
-          >
-            <Info className="w-3.5 h-3.5 shrink-0" style={{ color: G.mint }} />
-            <span className="font-semibold" style={{ color: G.text }}>Weighted Wager</span>
-            <span style={{ color: G.border }}>|</span>
-            <span style={{ color: G.muted }}><span className="font-semibold" style={{ color: G.text }}>Originals</span> 50% · <span className="font-semibold" style={{ color: G.text }}>Slots/Live</span> 100% · <span className="font-semibold" style={{ color: G.text }}>Sports</span> 200%</span>
-            <span style={{ color: G.border }}>|</span>
-            <span style={{ color: G.muted }}><span className="font-semibold" style={{ color: G.text }}>&lt;1.5% edge</span> 75% · <span className="font-semibold" style={{ color: G.text }}>1.5%+ edge</span> 100%</span>
           </div>
 
           {!loadingEntries && dataUpdatedAt > 0 && (
