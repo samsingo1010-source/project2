@@ -178,7 +178,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight">
-              Current <span className="font-cinzel italic gold-gradient-text">Top 3</span>
+              Current <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Top 3</span>
             </h2>
           </div>
 
@@ -219,7 +219,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6 max-w-5xl relative z-10">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight">
-              Exclusive <span className="font-cinzel italic gold-gradient-text">Bonuses</span>
+              Exclusive <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Bonuses</span>
             </h2>
             <p className="text-white/50 mt-3 text-sm">
               Sign up with code <span className="font-bold text-white">INVICTUS</span> to unlock every perk below.
@@ -276,7 +276,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6 max-w-5xl relative z-10">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight">
-              3 Steps to <span className="font-cinzel italic gold-gradient-text">Free Rewards</span>
+              3 Steps to <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Free Rewards</span>
             </h2>
           </div>
 
@@ -339,7 +339,7 @@ export default function Home() {
         <div className="relative z-10 container mx-auto px-4 md:px-6 max-w-2xl">
           <Trophy className="w-16 h-16 text-primary mx-auto mb-8 opacity-90 drop-shadow-[0_0_15px_rgba(245,168,0,0.5)]" />
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight mb-6">
-            Join the <span className="font-cinzel italic gold-gradient-text">Conquest</span>
+            Join the <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Conquest</span>
           </h2>
           <p className="text-white/60 text-lg max-w-md mx-auto mb-10 leading-relaxed">
             Claim your bonuses, get support, and stay updated on new competitions — all in the Discord.

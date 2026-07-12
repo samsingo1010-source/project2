@@ -201,7 +201,7 @@ export default function Leaderboard() {
           <Trophy className="w-9 h-9" style={{ color: G.muted }} />
         </div>
         <h1 className="text-3xl font-black uppercase tracking-tight mb-3" style={{ color: G.text }}>
-          No Leaderboard <span className="font-cinzel italic" style={{ color: G.mint }}>Active</span>
+          No Leaderboard <span className="font-cinzel italic pr-1" style={{ color: G.mint }}>Active</span>
         </h1>
         <p className="text-sm leading-relaxed max-w-sm" style={{ color: G.muted }}>
           The monthly wager competition hasn't started yet. Check back soon.

@@ -105,7 +105,7 @@ export default function PreviousResults() {
               style={{ color: G.text }}
             >
               Previous{" "}
-              <span className="font-cinzel italic" style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}>Results</span>
+              <span className="font-cinzel italic pr-1" style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}>Results</span>
             </h1>
           </div>
 

@@ -209,7 +209,7 @@ export default function ContentPage() {
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-4">
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
             <span className="text-foreground">Latest </span>
-            <span className="font-cinzel italic gold-gradient-text">Content</span>
+            <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Content</span>
           </h1>
           <p className="text-sm text-muted-foreground max-w-sm">
             Clips, videos, and posts from INVICTUS across all platforms
