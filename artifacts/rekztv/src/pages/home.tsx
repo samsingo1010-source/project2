@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Copy, ChevronRight, Trophy, Gift, Crown, ArrowRight, TrendingUp, Zap, Swords } from "lucide-react";
+import { Copy, ChevronRight, Trophy, Gift, ArrowRight, TrendingUp, Zap, Swords } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { SiDiscord, SiX, SiKick, SiInstagram } from "react-icons/si";
 import { useGetLeaderboardStats, useListLeaderboard } from "@workspace/api-client-react";
@@ -103,14 +103,6 @@ export default function Home() {
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary/10 blur-[100px] rounded-full pointer-events-none" />
 
         <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="h-[1px] w-8 md:w-16 bg-gradient-to-r from-transparent to-primary/60" />
-            <span className="font-cinzel text-xs md:text-sm font-bold uppercase tracking-[0.3em] text-primary">
-              Fortune Favors The Unconquered
-            </span>
-            <div className="h-[1px] w-8 md:w-16 bg-gradient-to-l from-transparent to-primary/60" />
-          </div>
-
           <h1
             className="font-black uppercase tracking-tighter leading-[0.85] mb-8"
             style={{ fontSize: "clamp(60px, 11vw, 110px)" }}
@@ -185,11 +177,6 @@ export default function Home() {
 
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="text-center mb-16">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <Crown className="w-4 h-4 text-primary" />
-              <p className="font-cinzel text-sm font-bold uppercase tracking-[0.2em] text-primary">The Victory Streak</p>
-              <Crown className="w-4 h-4 text-primary" />
-            </div>
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight">
               Current <span className="font-cinzel italic gold-gradient-text">Top 3</span>
             </h2>
@@ -231,7 +218,6 @@ export default function Home() {
 
         <div className="container mx-auto px-4 md:px-6 max-w-5xl relative z-10">
           <div className="text-center mb-16">
-            <p className="font-cinzel text-sm font-bold uppercase tracking-[0.2em] text-primary mb-4">Spoils of War</p>
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight">
               Exclusive <span className="font-cinzel italic gold-gradient-text">Bonuses</span>
             </h2>
@@ -289,7 +275,6 @@ export default function Home() {
 
         <div className="container mx-auto px-4 md:px-6 max-w-5xl relative z-10">
           <div className="text-center mb-16">
-            <p className="font-cinzel text-sm font-bold uppercase tracking-[0.2em] text-primary mb-4">Path to Glory</p>
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight">
               3 Steps to <span className="font-cinzel italic gold-gradient-text">Free Rewards</span>
             </h2>
