@@ -91,11 +91,17 @@ function parseKickClips(md: string): KickClip[] {
 }
 
 // Nitter serves images as https://nitter.net/pic/pbs.twimg.com%2Fmedia%2FXXX.jpg
-// Convert to direct pbs.twimg.com URLs for reliability
+// (full domain embedded) or https://nitter.net/pic/media%2FXXX.jpg (relative —
+// implicitly on pbs.twimg.com). Normalize both to a direct, absolute URL.
 function nitterImgToTwitter(src: string): string {
   const m = src.match(/\/pic\/(.+)$/);
   if (!m) return src;
-  return decodeURIComponent(m[1].replace(/^pbs\.twimg\.com/, "https://pbs.twimg.com"));
+  const decoded = decodeURIComponent(m[1]);
+  if (/^https?:\/\//.test(decoded)) return decoded;
+  if (decoded.startsWith("pbs.twimg.com/") || decoded.startsWith("video.twimg.com/")) {
+    return `https://${decoded}`;
+  }
+  return `https://pbs.twimg.com/${decoded}`;
 }
 
 function parseNitterRSS(xml: string): Tweet[] {
@@ -106,13 +112,24 @@ function parseNitterRSS(xml: string): Tweet[] {
     const descMatch = raw.match(/<description><!\[CDATA\[([\s\S]*?)\]\]>/);
     const htmlDesc = descMatch?.[1] ?? "";
     const pubDate = (raw.match(/<pubDate>([^<]+)<\/pubDate>/) ?? [])[1] ?? "";
-    const id = (raw.match(/<guid[^>]*>(\d+)<\/guid>/) ?? [])[1] ?? "";
     const nitterLink = (raw.match(/<link>([^<]+)<\/link>/) ?? [])[1] ?? "";
+    // Prefer the numeric status ID from the link — the <guid> tag isn't
+    // consistently numeric (some items use a full URL as the guid instead
+    // of isPermaLink="false"+digits), which was silently dropping any post
+    // with an image/video attached.
+    const id =
+      (nitterLink.match(/status\/(\d+)/) ?? [])[1] ??
+      (raw.match(/<guid[^>]*>(\d+)<\/guid>/) ?? [])[1] ??
+      "";
     const twitterUrl = nitterLink.replace("https://nitter.net/", "https://x.com/").replace(/#m$/, "");
 
-    // Extract images from description
-    const imgMatches = [...htmlDesc.matchAll(/src="(https?:\/\/nitter\.net\/pic\/[^"]+)"/g)];
-    const images = imgMatches.map((img) => nitterImgToTwitter(img[1]));
+    // Extract images from description: actual <img> photos, plus <video poster>
+    // thumbnails as a stand-in since we don't embed video playback. Scoped to
+    // <img>/<video poster> attributes specifically so raw .mp4 <source> URLs
+    // (not real images) never end up in the images list.
+    const imgMatches = [...htmlDesc.matchAll(/<img[^>]+src="(https?:\/\/nitter\.net\/pic\/[^"]+)"/g)];
+    const posterMatches = [...htmlDesc.matchAll(/<video[^>]+poster="(https?:\/\/nitter\.net\/pic\/[^"]+)"/g)];
+    const images = [...imgMatches, ...posterMatches].map((img) => nitterImgToTwitter(img[1]));
 
     // Strip HTML tags for plain text
     const text = title || htmlDesc.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 280);
