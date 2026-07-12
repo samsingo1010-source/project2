@@ -219,9 +219,6 @@ export default function ContentPage() {
             <span className="text-foreground">Latest </span>
             <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Socials</span>
           </h1>
-          <p className="text-sm text-muted-foreground max-w-sm">
-            Clips, videos, and posts from INVICTUS across all platforms
-          </p>
         </div>
       </div>
 
