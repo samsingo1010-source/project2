@@ -264,7 +264,7 @@ export default function Leaderboard() {
             <div style={{ color: G.muted }}>
               {loadingStats
                 ? <Skeleton className="h-5 w-40 mx-auto" />
-                : `${stats?.month || "Current Month"} Wager Competition`}
+                : "Wager Competition"}
             </div>
           </div>
 
