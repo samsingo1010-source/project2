@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { useRef, useEffect } from "react";
+import { useRef, useLayoutEffect } from "react";
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -11,8 +11,10 @@ export default function PageTransition({ children }: { children: React.ReactNode
     keyRef.current += 1;
   }
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  // Snap scroll to top synchronously, before the new page paints, so it
+  // doesn't visually race against the sticky header's nav-pill animation.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [location]);
 
   return (
