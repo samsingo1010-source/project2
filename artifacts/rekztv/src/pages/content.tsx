@@ -1,17 +1,10 @@
 import { useState, useEffect } from "react";
-import { Youtube, Tv2, ExternalLink, RefreshCw } from "lucide-react";
-import { SiX, SiKick } from "react-icons/si";
+import { ExternalLink, RefreshCw } from "lucide-react";
+import { SiX, SiKick, SiInstagram } from "react-icons/si";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-
-interface YTVideo {
-  videoId: string;
-  title: string;
-  published: string;
-  thumbnail: string;
-  views: string | null;
-}
+const INSTAGRAM_URL = "https://www.instagram.com/ljubicicleonn/";
 
 interface KickClip {
   thumbnailUrl: string;
@@ -31,16 +24,15 @@ interface Tweet {
 }
 
 interface Feed {
-  youtube: YTVideo[];
   kick: KickClip[];
   tweets: Tweet[];
   cachedAt: string;
 }
 
-type Tab = "youtube" | "kick" | "x";
+type Tab = "instagram" | "kick" | "x";
 
 const TAB_CONFIG: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "youtube", label: "YouTube", icon: Youtube },
+  { id: "instagram", label: "Instagram", icon: SiInstagram },
   { id: "kick", label: "Kick Clips", icon: SiKick },
   { id: "x", label: "X Posts", icon: SiX },
 ];
@@ -57,48 +49,6 @@ function fmtViews(n: number | string | null) {
   if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
   if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
   return String(num);
-}
-
-function YTCard({ v }: { v: YTVideo }) {
-  const [imgErr, setImgErr] = useState(false);
-  const thumb = imgErr
-    ? `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
-    : v.thumbnail;
-
-  return (
-    <a
-      href={`https://www.youtube.com/watch?v=${v.videoId}`}
-      target="_blank"
-      rel="noreferrer"
-      className="group block rounded-xl overflow-hidden border border-white/5 hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5"
-      style={{ background: "#0D1117" }}
-    >
-      <div className="relative aspect-video overflow-hidden bg-black/40">
-        <img
-          src={thumb}
-          alt={v.title}
-          onError={() => setImgErr(true)}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-        />
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-          <div className="w-12 h-12 rounded-full bg-red-600/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-xl">
-            <Youtube className="w-5 h-5 text-white ml-0.5" />
-          </div>
-        </div>
-        {v.views && (
-          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-xs font-medium bg-black/70 text-white">
-            {fmtViews(v.views)} views
-          </div>
-        )}
-      </div>
-      <div className="p-3">
-        <p className="text-sm font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-          {v.title}
-        </p>
-        <p className="text-xs text-muted-foreground mt-1">{fmtDate(v.published)}</p>
-      </div>
-    </a>
-  );
 }
 
 function KickCard({ c }: { c: KickClip }) {
@@ -196,7 +146,7 @@ function TweetCard({ t }: { t: Tweet }) {
 }
 
 export default function ContentPage() {
-  const [tab, setTab] = useState<Tab>("youtube");
+  const [tab, setTab] = useState<Tab>("instagram");
   const [feed, setFeed] = useState<Feed | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -300,33 +250,43 @@ export default function ContentPage() {
           )}
         </div>
 
-        {/* YouTube tab */}
-        {tab === "youtube" && (
+        {/* Instagram tab */}
+        {tab === "instagram" && (
           <div>
             <div className="flex items-center gap-2 mb-5">
-              <Youtube className="w-5 h-5 text-red-500" />
-              <h2 className="text-base font-bold text-foreground">Latest Videos & Shorts</h2>
+              <SiInstagram className="w-5 h-5" style={{ color: "#E1306C" }} />
+              <h2 className="text-base font-bold text-foreground">Follow on Instagram</h2>
               <a
-                href="https://www.youtube.com/@invictusleon"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+                className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                View channel <ExternalLink className="w-3 h-3" />
+                @ljubicicleonn <ExternalLink className="w-3 h-3" />
               </a>
             </div>
-            {loading ? (
-              <GridSkeleton />
-            ) : error || !feed?.youtube?.length ? (
-              <div className="py-16 text-center">
-                <Tv2 className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
-                <p className="text-sm text-muted-foreground">Couldn't load videos right now</p>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex flex-col items-center justify-center gap-4 rounded-xl border border-white/5 hover:border-white/15 transition-all py-16 px-6 text-center"
+              style={{ background: "#0D1117" }}
+            >
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center"
+                style={{ background: "linear-gradient(45deg, #F58529, #DD2A7B, #8134AF, #515BD4)" }}
+              >
+                <SiInstagram className="w-7 h-7 text-white" />
               </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {feed.youtube.map((v) => <YTCard key={v.videoId} v={v} />)}
+              <div>
+                <p className="text-lg font-bold text-foreground">@ljubicicleonn</p>
+                <p className="text-sm text-muted-foreground mt-1">Photos, stories, and behind-the-scenes from INVICTUS</p>
               </div>
-            )}
+              <span className="inline-flex items-center gap-1.5 mt-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-transform group-hover:scale-105"
+                style={{ background: "linear-gradient(45deg, #F58529, #DD2A7B, #8134AF, #515BD4)" }}>
+                View on Instagram <ExternalLink className="w-3.5 h-3.5" />
+              </span>
+            </a>
           </div>
         )}
 
