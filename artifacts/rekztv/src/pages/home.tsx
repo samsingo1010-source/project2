@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
-import { Copy, ChevronRight, Trophy, Gift, ArrowRight, TrendingUp, Zap, Swords } from "lucide-react";
+import { Copy, ChevronRight, Trophy, Gift, ArrowRight, TrendingUp, Zap, Swords, DollarSign } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { SiDiscord, SiX, SiKick, SiInstagram } from "react-icons/si";
 import { useGetLeaderboardStats, useListLeaderboard } from "@workspace/api-client-react";
@@ -243,8 +243,8 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
             {[
-              { icon: TrendingUp, big: "10%", title: "Weekly Lossback", desc: "Get 10% of your weekly losses back, every single week. A shield for your bankroll." },
-              { icon: Gift, big: "🎁", title: "Giveaways", desc: "Regular cash and prize giveaways exclusive to the unconquered community." },
+              { icon: DollarSign, big: "$3", title: "Deposit Bonus", desc: "Deposit $21 or more and wager $21 to get a $3 daily reload for 7 days." },
+              { icon: Gift, big: "🎁", title: "Giveaways", desc: "Random tips, stream rewards, and exclusive community perks." },
               { icon: Zap, big: "+", title: "& Much More", desc: "Extra bonuses, surprise drops, and high-stakes community events." },
             ].map((b, i) => (
               <div key={i} className="glass-card rounded-2xl p-8 flex flex-col relative group overflow-hidden">
