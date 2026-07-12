@@ -6,7 +6,7 @@ const router = Router();
 
 const YT_CHANNEL_ID = "UCXe_JvepomPKM34bPsQxhlA";
 const YT_RSS = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
-const KICK_CLIPS_URL = "https://kick.com/invictusleon/clips";
+const KICK_CLIPS_URL = "https://kick.com/invictusleon/clips?sort=view&range=all";
 const JINA_URL = `https://r.jina.ai/${KICK_CLIPS_URL}`;
 const NITTER_RSS = "https://nitter.net/ljubicicleon/rss";
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -62,10 +62,23 @@ function parseYoutubeRSS(xml: string): YTVideo[] {
   }).filter((v) => v.videoId);
 }
 
+// Parses "1.2K", "3.4M", or plain "913" view-count strings into a number.
+function parseViewCount(raw: string): number {
+  const m = raw.trim().match(/^([\d.]+)\s*([KM])?$/i);
+  if (!m) return parseInt(raw) || 0;
+  const n = parseFloat(m[1]);
+  const mult = m[2]?.toUpperCase() === "M" ? 1_000_000 : m[2]?.toUpperCase() === "K" ? 1_000 : 1;
+  return Math.round(n * mult);
+}
+
 function parseKickClips(md: string): KickClip[] {
   const clips: KickClip[] = [];
-  // Current Jina markdown format (blank lines between every element):
-  //   N views
+  // Current Jina markdown format (blank lines between every element), with an
+  // optional leading clip-duration line (e.g. "00:30") before the view count.
+  // View counts may be abbreviated (e.g. "4.5K views", "913 views"):
+  //   [00:30]
+  //
+  //   N[.N][K|M] views
   //
   //   ![thumb](THUMB_URL)
   //
@@ -75,11 +88,11 @@ function parseKickClips(md: string): KickClip[] {
   //
   //   [CATEGORY](url)[·TIME ago](CLIP_URL)
   const re =
-    /(\d+) views\n\n!\[[^\]]*\]\(([^)]+)\)\n\n\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)\n\n\[[^\]]+\]\([^)\s]+(?:\s"[^"]+")?\)([^\n]*)\n\n\[([^\]]+)\]\([^)]+\)\[·([^\]]+)\]\(([^)]+)\)/g;
+    /(?:^|\n)(?:\d{2}:\d{2}\n\n)?([\d.]+[KM]?) views\n\n!\[[^\]]*\]\(([^)]+)\)\n\n\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)\n\n\[[^\]]+\]\([^)\s]+(?:\s"[^"]+")?\)([^\n]*)\n\n\[([^\]]+)\]\([^)]+\)\[·([^\]]+)\]\(([^)]+)\)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(md)) !== null) {
     clips.push({
-      views: parseInt(m[1]),
+      views: parseViewCount(m[1]),
       thumbnailUrl: m[2],
       title: m[3].trim(),
       category: m[4],
