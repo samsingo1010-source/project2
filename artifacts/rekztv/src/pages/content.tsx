@@ -1,10 +1,17 @@
 import { useState, useEffect } from "react";
 import { ExternalLink, RefreshCw } from "lucide-react";
-import { SiX, SiKick, SiInstagram } from "react-icons/si";
+import { SiX, SiKick, SiInstagram, SiDiscord } from "react-icons/si";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const INSTAGRAM_URL = "https://www.instagram.com/ljubicicleonn/";
+
+const SOCIAL_LINKS = [
+  { id: "discord", label: "Discord", handle: "Join the community", url: "https://discord.gg/8KYsppsNmn", icon: SiDiscord, color: "#5865F2" },
+  { id: "kick", label: "Kick", handle: "@invictusleon", url: "https://kick.com/invictusleon", icon: SiKick, color: "#53FC18" },
+  { id: "x", label: "X", handle: "@ljubicicleon", url: "https://x.com/ljubicicleon", icon: SiX, color: "#FFFFFF" },
+  { id: "instagram", label: "Instagram", handle: "@ljubicicleonn", url: INSTAGRAM_URL, icon: SiInstagram, color: "#E1306C" },
+] as const;
 
 interface KickClip {
   thumbnailUrl: string;
@@ -336,7 +343,7 @@ export default function ContentPage() {
                 <SiKick className="w-5 h-5 text-[#53FC18]" />
                 <h2 className="text-base font-bold text-foreground">Most Recent</h2>
                 <a
-                  href="https://kick.com/invictusleon/clips?sort=date&range=all"
+                  href="https://kick.com/invictusleon/clips"
                   target="_blank"
                   rel="noreferrer"
                   className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-[#53FC18] transition-colors"
@@ -406,6 +413,35 @@ export default function ContentPage() {
             )}
           </div>
         )}
+
+        {/* Social links */}
+        <div className="mt-16 pt-10 border-t border-white/5">
+          <h2 className="text-center text-base font-bold text-foreground mb-1">Follow Us Everywhere</h2>
+          <p className="text-center text-sm text-muted-foreground mb-6">Every platform INVICTUS posts on, in one place</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+            {SOCIAL_LINKS.map(({ id, label, handle, url, icon: Icon, color }) => (
+              <a
+                key={id}
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex flex-col items-center gap-3 rounded-xl border border-white/5 hover:border-white/15 transition-all py-6 px-4 text-center"
+                style={{ background: "#0D1117" }}
+              >
+                <div
+                  className="w-11 h-11 rounded-full flex items-center justify-center border border-white/10 group-hover:scale-105 transition-transform"
+                  style={{ background: `${color}1A` }}
+                >
+                  <Icon className="w-5 h-5" style={{ color }} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{handle}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
