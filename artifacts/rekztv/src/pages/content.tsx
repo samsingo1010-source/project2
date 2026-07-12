@@ -216,7 +216,6 @@ export default function ContentPage() {
       <div className="pt-12 pb-8 text-center">
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-4">
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
-            <span className="text-foreground">Latest </span>
             <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Socials</span>
           </h1>
         </div>
