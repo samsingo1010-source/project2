@@ -243,7 +243,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
             {[
-              { icon: DollarSign, big: "$3", title: "Deposit Bonus", desc: "Deposit $21 or more and wager $21 to get a $3 daily reload for 7 days." },
+              { icon: DollarSign, big: "$21", title: "Deposit Bonus", desc: "Deposit $21 or more and wager $21 to get a $3 daily reload for 7 days." },
               { icon: Gift, big: "🎁", title: "Giveaways", desc: "Random tips, stream rewards, and exclusive community perks." },
               { icon: Zap, big: "+", title: "& Much More", desc: "Extra bonuses, surprise drops, and high-stakes community events." },
             ].map((b, i) => (
