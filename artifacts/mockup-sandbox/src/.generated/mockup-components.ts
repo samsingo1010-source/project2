@@ -3,5 +3,10 @@ type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/home-variants/EmberParticles.tsx": () => import("../components/mockups/home-variants/EmberParticles.tsx"),
   "./components/mockups/home-variants/HalftoneGrid.tsx": () => import("../components/mockups/home-variants/HalftoneGrid.tsx"),
-  "./components/mockups/home-variants/NeonScanlines.tsx": () => import("../components/mockups/home-variants/NeonScanlines.tsx")
+  "./components/mockups/home-variants/NeonScanlines.tsx": () => import("../components/mockups/home-variants/NeonScanlines.tsx"),
+  "./components/mockups/invictus-redesign/CasinoVictory.tsx": () => import("../components/mockups/invictus-redesign/CasinoVictory.tsx"),
+  "./components/mockups/invictus-redesign/Current.tsx": () => import("../components/mockups/invictus-redesign/Current.tsx"),
+  "./components/mockups/invictus-redesign/DarkKnightArmor.tsx": () => import("../components/mockups/invictus-redesign/DarkKnightArmor.tsx"),
+  "./components/mockups/invictus-redesign/ModernUnconquered.tsx": () => import("../components/mockups/invictus-redesign/ModernUnconquered.tsx"),
+  "./components/mockups/invictus-redesign/RomanGladiator.tsx": () => import("../components/mockups/invictus-redesign/RomanGladiator.tsx")
 };

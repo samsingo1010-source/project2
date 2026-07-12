@@ -1,0 +1,40 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Roboto+Mono:wght@400;700&display=swap");
+
+/* INVICTUS palette — deep black background, vibrant amber/gold accent */
+:root, .dark {
+  --background: 30 40% 2%;
+  --foreground: 40 20% 90%;
+  --border: 35 15% 16%;
+
+  --card: 30 8% 9%;
+  --card-foreground: 40 20% 90%;
+  --card-border: 35 15% 17%;
+
+  --primary: 43 95% 50%;
+  --primary-foreground: 30 10% 8%;
+
+  --secondary: 35 15% 16%;
+  --secondary-foreground: 40 20% 90%;
+
+  --muted: 35 12% 18%;
+  --muted-foreground: 35 10% 50%;
+
+  --accent: 43 95% 50%;
+  --accent-foreground: 30 10% 8%;
+
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-mono: 'Roboto Mono', monospace;
+  --radius: .5rem;
+}
+
+.bg-background { background-color: hsl(var(--background)); }
+.text-foreground { color: hsl(var(--foreground)); }
+.bg-card { background-color: hsl(var(--card)); }
+.text-muted-foreground { color: hsl(var(--muted-foreground)); }
+.text-primary { color: hsl(var(--primary)); }
+.bg-primary { background-color: hsl(var(--primary)); }
+.border-border { border-color: hsl(var(--border)); }
+
+body, .invictus-root {
+  font-family: var(--app-font-sans);
+}
