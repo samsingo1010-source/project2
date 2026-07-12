@@ -25,6 +25,23 @@ const MEDAL_GLOW: Record<number, string> = { 1: G.mintGlow, 2: "rgba(20,117,225,
 const MEDAL_BORDER: Record<number, string> = { 1: G.borderHi, 2: "rgba(20,117,225,0.25)", 3: G.border };
 const RANK_LABELS: Record<number, string> = { 1: "1st Place", 2: "2nd Place", 3: "3rd Place" };
 
+function LaurelWreath({ color, className }: { color: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 200 200" className={className} fill="none" stroke={color} strokeWidth="2.5">
+      <path d="M 100,190 C 40,190 15,130 15,80 C 15,40 35,20 80,15" strokeLinecap="round" />
+      <path d="M 100,190 C 160,190 185,130 185,80 C 185,40 165,20 120,15" strokeLinecap="round" />
+      <path d="M 18,140 C 40,130 50,140 45,155 C 35,160 18,150 18,140 Z" fill={color} stroke="none" />
+      <path d="M 15,100 C 40,90 50,100 45,115 C 35,120 15,110 15,100 Z" fill={color} stroke="none" />
+      <path d="M 18,60 C 45,50 55,60 50,75 C 40,80 18,70 18,60 Z" fill={color} stroke="none" />
+      <path d="M 30,25 C 60,15 70,25 60,40 C 50,45 30,35 30,25 Z" fill={color} stroke="none" />
+      <path d="M 182,140 C 160,130 150,140 155,155 C 165,160 182,150 182,140 Z" fill={color} stroke="none" />
+      <path d="M 185,100 C 160,90 150,100 155,115 C 165,120 185,110 185,100 Z" fill={color} stroke="none" />
+      <path d="M 182,60 C 155,50 145,60 150,75 C 160,80 182,70 182,60 Z" fill={color} stroke="none" />
+      <path d="M 170,25 C 140,15 130,25 140,40 C 150,45 170,35 170,25 Z" fill={color} stroke="none" />
+    </svg>
+  );
+}
+
 function Avatar({ url, username, size = 48 }: { url?: string | null; username: string; size?: number }) {
   const [errored, setErrored] = useState(false);
   if (url && !errored) {
@@ -88,7 +105,7 @@ export default function PreviousResults() {
               style={{ color: G.text }}
             >
               Previous{" "}
-              <span style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}>Results</span>
+              <span className="font-cinzel italic" style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}>Results</span>
             </h1>
           </div>
 
@@ -169,6 +186,9 @@ export default function PreviousResults() {
                     className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-16 h-16 rounded-full"
                     style={{ background: G.panel, border: `1px solid ${MEDAL_BORDER[pos]}`, boxShadow: `0 0 20px ${MEDAL_GLOW[pos]}` }}
                   >
+                    {pos === 1 && (
+                      <LaurelWreath color={MEDAL[pos]} className="absolute -inset-3 opacity-70 pointer-events-none" />
+                    )}
                     <Icon
                       className={pos === 1 ? "w-9 h-9" : "w-8 h-8"}
                       style={{ color: MEDAL[pos], filter: `drop-shadow(0 0 8px ${MEDAL[pos]}aa)` }}
@@ -223,7 +243,7 @@ export default function PreviousResults() {
           >
             <div className="px-6 py-4 flex items-center gap-2" style={{ borderBottom: `1px solid ${G.border}` }}>
               <Zap className="w-4 h-4" style={{ color: G.mint }} />
-              <span className="text-sm font-bold uppercase tracking-widest" style={{ color: G.muted }}>Rankings</span>
+              <span className="font-cinzel text-sm font-bold uppercase tracking-widest" style={{ color: G.muted }}>Rankings</span>
             </div>
             <table className="w-full text-left">
               <thead>
