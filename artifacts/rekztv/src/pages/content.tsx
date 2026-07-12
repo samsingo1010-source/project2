@@ -24,7 +24,8 @@ interface Tweet {
 }
 
 interface Feed {
-  kick: KickClip[];
+  kickPopular: KickClip[];
+  kickRecent: KickClip[];
   tweets: Tweet[];
   cachedAt: string;
 }
@@ -292,39 +293,78 @@ export default function ContentPage() {
 
         {/* Kick tab */}
         {tab === "kick" && (
-          <div>
-            <div className="flex items-center gap-2 mb-5">
-              <SiKick className="w-5 h-5 text-[#53FC18]" />
-              <h2 className="text-base font-bold text-foreground">Recent Clips</h2>
-              <a
-                href="https://kick.com/invictusleon/clips"
-                target="_blank"
-                rel="noreferrer"
-                className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-[#53FC18] transition-colors"
-              >
-                View all clips <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-            {loading ? (
-              <GridSkeleton />
-            ) : error || !feed?.kick?.length ? (
-              <div className="py-16 text-center">
-                <SiKick className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
-                <p className="text-sm text-muted-foreground">No clips found right now</p>
+          <div className="space-y-12">
+            {/* Most Popular */}
+            <div>
+              <div className="flex items-center gap-2 mb-5">
+                <SiKick className="w-5 h-5 text-[#53FC18]" />
+                <h2 className="text-base font-bold text-foreground">Most Popular</h2>
                 <a
-                  href="https://kick.com/invictusleon/clips"
+                  href="https://kick.com/invictusleon/clips?sort=view&range=all"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1 text-sm text-[#53FC18] hover:underline"
+                  className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-[#53FC18] transition-colors"
                 >
-                  Watch on Kick <ExternalLink className="w-3.5 h-3.5" />
+                  View all clips <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {feed.kick.map((c) => <KickCard key={c.clipUrl} c={c} />)}
+              {loading ? (
+                <GridSkeleton />
+              ) : error || !feed?.kickPopular?.length ? (
+                <div className="py-16 text-center">
+                  <SiKick className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
+                  <p className="text-sm text-muted-foreground">No clips found right now</p>
+                  <a
+                    href="https://kick.com/invictusleon/clips"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 text-sm text-[#53FC18] hover:underline"
+                  >
+                    Watch on Kick <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {feed.kickPopular.map((c) => <KickCard key={c.clipUrl} c={c} />)}
+                </div>
+              )}
+            </div>
+
+            {/* Most Recent */}
+            <div>
+              <div className="flex items-center gap-2 mb-5">
+                <SiKick className="w-5 h-5 text-[#53FC18]" />
+                <h2 className="text-base font-bold text-foreground">Most Recent</h2>
+                <a
+                  href="https://kick.com/invictusleon/clips?sort=date&range=all"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-[#53FC18] transition-colors"
+                >
+                  View all clips <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
-            )}
+              {loading ? (
+                <GridSkeleton />
+              ) : error || !feed?.kickRecent?.length ? (
+                <div className="py-16 text-center">
+                  <SiKick className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
+                  <p className="text-sm text-muted-foreground">No clips found right now</p>
+                  <a
+                    href="https://kick.com/invictusleon/clips"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 text-sm text-[#53FC18] hover:underline"
+                  >
+                    Watch on Kick <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {feed.kickRecent.map((c) => <KickCard key={c.clipUrl} c={c} />)}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

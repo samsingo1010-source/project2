@@ -6,8 +6,10 @@ const router = Router();
 
 const YT_CHANNEL_ID = "UCXe_JvepomPKM34bPsQxhlA";
 const YT_RSS = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
-const KICK_CLIPS_URL = "https://kick.com/invictusleon/clips?sort=view&range=all";
-const JINA_URL = `https://r.jina.ai/${KICK_CLIPS_URL}`;
+const KICK_CLIPS_POPULAR_URL = "https://kick.com/invictusleon/clips?sort=view&range=all";
+const KICK_CLIPS_RECENT_URL = "https://kick.com/invictusleon/clips?sort=date&range=all";
+const JINA_POPULAR_URL = `https://r.jina.ai/${KICK_CLIPS_POPULAR_URL}`;
+const JINA_RECENT_URL = `https://r.jina.ai/${KICK_CLIPS_RECENT_URL}`;
 const NITTER_RSS = "https://nitter.net/ljubicicleon/rss";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
@@ -40,7 +42,8 @@ interface Tweet {
 interface ContentCache {
   at: number;
   youtube: YTVideo[];
-  kick: KickClip[];
+  kickPopular: KickClip[];
+  kickRecent: KickClip[];
   tweets: Tweet[];
 }
 
@@ -157,8 +160,8 @@ async function fetchYoutube(): Promise<YTVideo[]> {
   return parseYoutubeRSS(await res.text());
 }
 
-async function fetchKickClips(): Promise<KickClip[]> {
-  const res = await fetch(JINA_URL, {
+async function fetchKickClips(jinaUrl: string): Promise<KickClip[]> {
+  const res = await fetch(jinaUrl, {
     headers: { Accept: "text/plain", "X-Timeout": "15" },
   });
   if (!res.ok) throw new Error(`Jina/Kick ${res.status}`);
@@ -205,21 +208,24 @@ async function fetchTweets(): Promise<Tweet[]> {
 async function getContentFeed(): Promise<ContentCache> {
   if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache;
 
-  const [ytResult, kickResult, tweetResult] = await Promise.allSettled([
+  const [ytResult, kickPopularResult, kickRecentResult, tweetResult] = await Promise.allSettled([
     fetchYoutube(),
-    fetchKickClips(),
+    fetchKickClips(JINA_POPULAR_URL),
+    fetchKickClips(JINA_RECENT_URL),
     fetchTweets(),
   ]);
 
   const youtube = ytResult.status === "fulfilled" ? ytResult.value : (cache?.youtube ?? []);
-  const kick = kickResult.status === "fulfilled" ? kickResult.value : (cache?.kick ?? []);
+  const kickPopular = kickPopularResult.status === "fulfilled" ? kickPopularResult.value : (cache?.kickPopular ?? []);
+  const kickRecent = kickRecentResult.status === "fulfilled" ? kickRecentResult.value : (cache?.kickRecent ?? []);
   const tweets = tweetResult.status === "fulfilled" ? tweetResult.value : (cache?.tweets ?? []);
 
   if (ytResult.status === "rejected") logger.warn({ err: ytResult.reason }, "YouTube fetch failed");
-  if (kickResult.status === "rejected") logger.warn({ err: kickResult.reason }, "Kick fetch failed");
+  if (kickPopularResult.status === "rejected") logger.warn({ err: kickPopularResult.reason }, "Kick (popular) fetch failed");
+  if (kickRecentResult.status === "rejected") logger.warn({ err: kickRecentResult.reason }, "Kick (recent) fetch failed");
   if (tweetResult.status === "rejected") logger.warn({ err: tweetResult.reason }, "Nitter fetch failed");
 
-  cache = { at: Date.now(), youtube, kick, tweets };
+  cache = { at: Date.now(), youtube, kickPopular, kickRecent, tweets };
   return cache;
 }
 
@@ -232,7 +238,8 @@ router.get("/content/feed", async (req, res) => {
     const feed = await getContentFeed();
     res.json({
       youtube: feed.youtube.slice(0, 12),
-      kick: feed.kick.slice(0, 12),
+      kickPopular: feed.kickPopular.slice(0, 12),
+      kickRecent: feed.kickRecent.slice(0, 12),
       tweets: feed.tweets.slice(0, 20),
       cachedAt: new Date(feed.at).toISOString(),
     });
