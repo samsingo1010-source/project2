@@ -217,7 +217,7 @@ export default function ContentPage() {
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-4">
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
             <span className="text-foreground">Latest </span>
-            <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Content</span>
+            <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Social</span>
           </h1>
           <p className="text-sm text-muted-foreground max-w-sm">
             Clips, videos, and posts from INVICTUS across all platforms
@@ -226,6 +226,35 @@ export default function ContentPage() {
       </div>
 
       <div className="container mx-auto px-4 md:px-6">
+        {/* Social links */}
+        <div className="mb-14 pb-10 border-b border-white/5">
+          <h2 className="text-center text-base font-bold text-foreground mb-1">Follow Us Everywhere</h2>
+          <p className="text-center text-sm text-muted-foreground mb-6">Every platform INVICTUS posts on, in one place</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+            {SOCIAL_LINKS.map(({ id, label, handle, url, icon: Icon, color }) => (
+              <a
+                key={id}
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex flex-col items-center gap-3 rounded-xl border border-white/5 hover:border-white/15 transition-all py-6 px-4 text-center"
+                style={{ background: "#0D1117" }}
+              >
+                <div
+                  className="w-11 h-11 rounded-full flex items-center justify-center border border-white/10 group-hover:scale-105 transition-transform"
+                  style={{ background: `${color}1A` }}
+                >
+                  <Icon className="w-5 h-5" style={{ color }} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{handle}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+
         {/* Tabs */}
         <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-1">
           {TAB_CONFIG.map(({ id, label, icon: Icon }) => (
@@ -413,35 +442,6 @@ export default function ContentPage() {
             )}
           </div>
         )}
-
-        {/* Social links */}
-        <div className="mt-16 pt-10 border-t border-white/5">
-          <h2 className="text-center text-base font-bold text-foreground mb-1">Follow Us Everywhere</h2>
-          <p className="text-center text-sm text-muted-foreground mb-6">Every platform INVICTUS posts on, in one place</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-            {SOCIAL_LINKS.map(({ id, label, handle, url, icon: Icon, color }) => (
-              <a
-                key={id}
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex flex-col items-center gap-3 rounded-xl border border-white/5 hover:border-white/15 transition-all py-6 px-4 text-center"
-                style={{ background: "#0D1117" }}
-              >
-                <div
-                  className="w-11 h-11 rounded-full flex items-center justify-center border border-white/10 group-hover:scale-105 transition-transform"
-                  style={{ background: `${color}1A` }}
-                >
-                  <Icon className="w-5 h-5" style={{ color }} />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">{label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{handle}</p>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );
