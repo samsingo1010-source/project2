@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiDiscord, SiX, SiKick, SiInstagram } from "react-icons/si";
@@ -21,6 +21,28 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       ? location === "/"
       : location === href || (href === "/leaderboard" && location === "/previous-results") || location.startsWith(href + "/");
 
+  const activeHref = navLinks.find((l) => isActive(l.href))?.href ?? navLinks[0].href;
+
+  // Pill position/size is measured relative to the nav container (offsetLeft/offsetWidth),
+  // which is scroll-independent — avoids the sticky-header + shared-layout-animation glitch
+  // where a viewport-rect-based FLIP animation could fly in from off-screen after scrolling.
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [pillRect, setPillRect] = useState<{ left: number; width: number } | null>(null);
+
+  const measurePill = useCallback(() => {
+    const el = linkRefs.current[activeHref];
+    if (el) {
+      setPillRect({ left: el.offsetLeft, width: el.offsetWidth });
+    }
+  }, [activeHref]);
+
+  useLayoutEffect(() => {
+    measurePill();
+    window.addEventListener("resize", measurePill);
+    return () => window.removeEventListener("resize", measurePill);
+  }, [measurePill]);
+
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">
       <GalaxyBackground color={location === "/leaderboard" || location === "/previous-results" ? "20,117,225" : "245,168,0"} />
@@ -38,24 +60,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           {/* Desktop nav — centered to the page */}
-          <nav className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+          <nav ref={navRef} className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+            {pillRect && (
+              <motion.span
+                className="absolute top-0 h-full rounded-full bg-primary"
+                initial={false}
+                animate={{ left: pillRect.left, width: pillRect.width }}
+                transition={{ type: "spring", stiffness: 500, damping: 35 }}
+              />
+            )}
             {navLinks.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
+                ref={(el) => { linkRefs.current[href] = el; }}
                 className={`relative px-3.5 py-1.5 text-sm font-medium transition-colors rounded-full ${isActive(href) ? "text-background" : "text-muted-foreground hover:text-primary"}`}
               >
-                <AnimatePresence>
-                  {isActive(href) && (
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85 }}
-                      transition={{ duration: 0.16, ease: "easeOut" }}
-                      className="absolute inset-0 rounded-full bg-primary"
-                    />
-                  )}
-                </AnimatePresence>
                 <span className="relative z-10">{label}</span>
               </Link>
             ))}
