@@ -45,13 +45,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 href={href}
                 className={`relative px-3.5 py-1.5 text-sm font-medium transition-colors rounded-full ${isActive(href) ? "text-background" : "text-muted-foreground hover:text-primary"}`}
               >
-                {isActive(href) && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                  />
-                )}
+                <AnimatePresence>
+                  {isActive(href) && (
+                    <motion.span
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.85 }}
+                      transition={{ duration: 0.16, ease: "easeOut" }}
+                      className="absolute inset-0 rounded-full bg-primary"
+                    />
+                  )}
+                </AnimatePresence>
                 <span className="relative z-10">{label}</span>
               </Link>
             ))}
