@@ -38,21 +38,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           {/* Desktop nav — centered to the page */}
-          <nav className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
+          <nav className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
             {navLinks.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className={`relative pb-0.5 text-sm font-medium transition-colors hover:text-primary ${isActive(href) ? "text-primary" : "text-muted-foreground"}`}
+                className={`relative px-3.5 py-1.5 text-sm font-medium transition-colors rounded-full ${isActive(href) ? "text-background" : "text-muted-foreground hover:text-primary"}`}
               >
-                {label}
                 {isActive(href) && (
                   <motion.span
-                    layoutId="nav-underline"
-                    className="absolute inset-x-0 -bottom-[3px] h-[2px] rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    layoutId="nav-pill"
+                    className="absolute inset-0 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
                   />
                 )}
+                <span className="relative z-10">{label}</span>
               </Link>
             ))}
           </nav>
