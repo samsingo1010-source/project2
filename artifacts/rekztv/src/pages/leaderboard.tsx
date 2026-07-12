@@ -240,14 +240,13 @@ export default function Leaderboard() {
       >
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
-          {/* Stake wordmark */}
-          <div
-            className="font-black uppercase tracking-tight"
-            style={{ fontSize: "32px", color: G.text, letterSpacing: "-0.02em" }}
+          {/* Stake logo */}
+          <img
+            src="/brand/stake-logo.svg"
+            alt="Stake.com"
+            className="h-8 md:h-9 w-auto"
             data-testid="link-stake-logo"
-          >
-            STAKE<span style={{ color: G.mint }}>.COM</span>
-          </div>
+          />
 
           <div>
             <h1
