@@ -116,18 +116,18 @@ export default function Home() {
           </p>
 
           {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4 mb-12 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-4 mb-12 w-full sm:w-auto">
             <a
               href="https://stake.com"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full font-bold text-lg transition-all hover:scale-105"
+              className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full font-bold text-lg transition-all hover:scale-105 w-full max-w-xs sm:w-auto sm:max-w-none"
               style={{ background: "linear-gradient(135deg, #1E88F0, #1475E1)", color: "#fff", boxShadow: "0 0 25px rgba(30,136,240,0.3)" }}
             >
               Sign Up on Stake
             </a>
-            <Link href="/leaderboard">
-              <button className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full border border-white/20 bg-white/5 font-bold text-lg transition-all hover:bg-white/10 hover:border-white/30 backdrop-blur-md">
+            <Link href="/leaderboard" className="w-full max-w-xs sm:w-auto sm:max-w-none">
+              <button className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full border border-white/20 bg-white/5 font-bold text-lg transition-all hover:bg-white/10 hover:border-white/30 backdrop-blur-md w-full max-w-xs sm:w-auto sm:max-w-none">
                 View Leaderboard <ChevronRight className="w-5 h-5" />
               </button>
             </Link>
