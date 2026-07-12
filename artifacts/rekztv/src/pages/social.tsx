@@ -153,7 +153,7 @@ function TweetCard({ t }: { t: Tweet }) {
   );
 }
 
-export default function ContentPage() {
+export default function SocialPage() {
   const [tab, setTab] = useState<Tab>("kick");
   const [feed, setFeed] = useState<Feed | null>(null);
   const [loading, setLoading] = useState(true);

@@ -7,7 +7,7 @@ import Layout from "@/components/layout";
 import Home from "@/pages/home";
 import Leaderboard from "@/pages/leaderboard";
 import PreviousResults from "@/pages/previous-results";
-import ContentPage from "@/pages/content";
+import SocialPage from "@/pages/social";
 import PageTransition from "@/components/page-transition";
 import { useEffect } from "react";
 
@@ -47,7 +47,7 @@ function Router() {
               <Route path="/" component={Home} />
               <Route path="/leaderboard" component={Leaderboard} />
               <Route path="/previous-results" component={PreviousResults} />
-              <Route path="/content" component={ContentPage} />
+              <Route path="/social" component={SocialPage} />
               <Route path="/rewards"><Redirect to="/" /></Route>
               <Route path="/shop"><Redirect to="/" /></Route>
               <Route path="/admin"><Redirect to="/" /></Route>

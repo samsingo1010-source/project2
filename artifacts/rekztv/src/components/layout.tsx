@@ -9,7 +9,7 @@ import CursorGlow from "./cursor-glow";
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
-  { href: "/content", label: "Social", icon: PlaySquare },
+  { href: "/social", label: "Social", icon: PlaySquare },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -182,7 +182,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {[
                 { label: "Home", href: "/" },
                 { label: "Leaderboard", href: "/leaderboard" },
-                { label: "Social", href: "/content" },
+                { label: "Social", href: "/social" },
               ].map(({ label, href }) => (
                 <Link key={href} href={href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                   {label}
