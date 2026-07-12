@@ -163,7 +163,7 @@ export default function Home() {
 
           {/* socials */}
           <div className="flex items-center gap-4">
-            <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://discord.gg/kxGtTU7PvP" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary/40 transition-all">
               <SiDiscord className="w-4 h-4" />
             </a>
             <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary/40 transition-all">
@@ -270,7 +270,7 @@ export default function Home() {
 
           <div className="text-center">
             <a
-              href="https://discord.gg/8KYsppsNmn"
+              href="https://discord.gg/kxGtTU7PvP"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm transition-all hover:scale-105"
@@ -331,7 +331,7 @@ export default function Home() {
                     </a>
                   ) : (
                     <a
-                      href="https://discord.gg/8KYsppsNmn"
+                      href="https://discord.gg/kxGtTU7PvP"
                       target="_blank"
                       rel="noreferrer"
                       className="w-full mt-auto inline-flex items-center justify-center gap-2 py-3 text-sm font-bold text-white/40 group hover:text-primary transition-colors"
@@ -360,7 +360,7 @@ export default function Home() {
             Claim your bonuses, get support, and stay updated on new competitions — all in the Discord.
           </p>
           <a
-            href="https://discord.gg/8KYsppsNmn"
+            href="https://discord.gg/kxGtTU7PvP"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-3 h-14 px-10 rounded-lg bg-[#5865F2] text-white font-bold text-lg transition-all hover:bg-[#4752C4] hover:shadow-[0_0_25px_rgba(88,101,242,0.4)] hover:-translate-y-1"
