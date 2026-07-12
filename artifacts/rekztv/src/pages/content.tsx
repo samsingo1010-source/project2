@@ -32,8 +32,8 @@ interface Feed {
 type Tab = "instagram" | "kick" | "x";
 
 const TAB_CONFIG: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "instagram", label: "Instagram", icon: SiInstagram },
   { id: "kick", label: "Kick Clips", icon: SiKick },
+  { id: "instagram", label: "Instagram", icon: SiInstagram },
   { id: "x", label: "X Posts", icon: SiX },
 ];
 
@@ -146,7 +146,7 @@ function TweetCard({ t }: { t: Tweet }) {
 }
 
 export default function ContentPage() {
-  const [tab, setTab] = useState<Tab>("instagram");
+  const [tab, setTab] = useState<Tab>("kick");
   const [feed, setFeed] = useState<Feed | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
