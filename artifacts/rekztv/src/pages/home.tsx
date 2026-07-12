@@ -62,9 +62,9 @@ export default function Home() {
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full font-bold text-lg transition-all hover:scale-105"
               style={{
-                background: "linear-gradient(135deg, #4BDEA6, #2ab87a)",
-                color: "#000",
-                boxShadow: "0 4px 30px rgba(75,222,166,0.55), 0 0 60px rgba(75,222,166,0.20)",
+                background: "linear-gradient(135deg, #1E88F0, #1475E1)",
+                color: "#fff",
+                boxShadow: "0 4px 30px rgba(20,117,225,0.55), 0 0 60px rgba(20,117,225,0.20)",
               }}
             >
               Sign Up on Stake
