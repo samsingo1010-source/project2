@@ -217,7 +217,7 @@ export default function ContentPage() {
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-4">
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
             <span className="text-foreground">Latest </span>
-            <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Social</span>
+            <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Socials</span>
           </h1>
           <p className="text-sm text-muted-foreground max-w-sm">
             Clips, videos, and posts from INVICTUS across all platforms
@@ -253,6 +253,12 @@ export default function ContentPage() {
               </a>
             ))}
           </div>
+        </div>
+
+        {/* Content */}
+        <div className="mb-5">
+          <h2 className="text-center text-base font-bold text-foreground mb-1">Content</h2>
+          <p className="text-center text-sm text-muted-foreground mb-6">Clips, videos, and posts from INVICTUS</p>
         </div>
 
         {/* Tabs */}
