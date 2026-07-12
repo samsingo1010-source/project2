@@ -159,6 +159,14 @@ export default function SocialPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Social - INVICTUS";
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
+
   async function loadFeed() {
     setLoading(true);
     setError(false);
