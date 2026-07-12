@@ -46,7 +46,7 @@ export function DarkKnightArmor() {
           <nav className="hidden md:flex items-center gap-8 text-xs font-bold tracking-widest uppercase text-zinc-500">
             <span className="text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1">Home</span>
             <span className="hover:text-zinc-300 transition-colors cursor-pointer">Leaderboard</span>
-            <span className="hover:text-zinc-300 transition-colors cursor-pointer">Armory</span>
+            <span className="hover:text-zinc-300 transition-colors cursor-pointer">Content</span>
           </nav>
         </div>
       </header>
