@@ -31,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <img src="/logo-96.png" alt="INVICTUS" className="w-8 h-8 rounded-md object-cover" />
             <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
               INVICT<span className="text-primary">US</span>
             </span>
