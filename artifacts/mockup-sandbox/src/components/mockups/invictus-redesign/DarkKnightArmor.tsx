@@ -39,8 +39,8 @@ export function DarkKnightArmor() {
             <div className="w-8 h-8 bg-zinc-900 border border-zinc-700 flex items-center justify-center clip-chamfer-btn">
               <Shield className="w-4 h-4 text-[#D4AF37]" />
             </div>
-            <span className="font-black text-xl tracking-widest uppercase text-zinc-100">
-              INVICT<span className="text-[#D4AF37]">US</span>
+            <span className="font-black text-xl tracking-widest uppercase text-white">
+              INVICTUS
             </span>
           </div>
           <nav className="hidden md:flex items-center gap-8 text-xs font-bold tracking-widest uppercase text-zinc-500">
