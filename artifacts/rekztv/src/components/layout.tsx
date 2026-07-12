@@ -32,8 +32,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
             <img src="/logo-96.png" alt="INVICTUS" className="w-8 h-8 rounded-md object-cover" />
-            <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
-              INVICT<span className="text-primary">US</span>
+            <span className="font-bold text-xl tracking-tight uppercase text-white group-hover:text-primary transition-colors">
+              INVICTUS
             </span>
           </Link>
 
@@ -110,7 +110,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             >
               <div className="flex items-center justify-between px-5 h-16 border-b border-white/5 shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-lg tracking-tight uppercase">INVICT<span className="text-primary">US</span></span>
+                  <span className="font-bold text-lg tracking-tight uppercase text-white">INVICTUS</span>
                 </div>
                 <button
                   onClick={() => setMobileOpen(false)}
