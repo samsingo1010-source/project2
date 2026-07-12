@@ -173,7 +173,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
             <div className="flex flex-col items-center md:items-start gap-2 md:flex-1">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-xl tracking-tight uppercase">INVICT<span className="text-primary">US</span></span>
+                <span className="font-bold text-xl tracking-tight uppercase text-white">INVICTUS</span>
               </div>
               <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} INVICTUS. All rights reserved.</span>
             </div>
