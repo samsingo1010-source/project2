@@ -104,6 +104,23 @@ function Avatar({ url, username, size = 48 }: { url?: string | null; username: s
   );
 }
 
+function LaurelWreath({ color, className }: { color: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 200 200" className={className} fill="none" stroke={color} strokeWidth="2.5">
+      <path d="M 100,190 C 40,190 15,130 15,80 C 15,40 35,20 80,15" strokeLinecap="round" />
+      <path d="M 100,190 C 160,190 185,130 185,80 C 185,40 165,20 120,15" strokeLinecap="round" />
+      <path d="M 18,140 C 40,130 50,140 45,155 C 35,160 18,150 18,140 Z" fill={color} stroke="none" />
+      <path d="M 15,100 C 40,90 50,100 45,115 C 35,120 15,110 15,100 Z" fill={color} stroke="none" />
+      <path d="M 18,60 C 45,50 55,60 50,75 C 40,80 18,70 18,60 Z" fill={color} stroke="none" />
+      <path d="M 30,25 C 60,15 70,25 60,40 C 50,45 30,35 30,25 Z" fill={color} stroke="none" />
+      <path d="M 182,140 C 160,130 150,140 155,155 C 165,160 182,150 182,140 Z" fill={color} stroke="none" />
+      <path d="M 185,100 C 160,90 150,100 155,115 C 165,120 185,110 185,100 Z" fill={color} stroke="none" />
+      <path d="M 182,60 C 155,50 145,60 150,75 C 160,80 182,70 182,60 Z" fill={color} stroke="none" />
+      <path d="M 170,25 C 140,15 130,25 140,40 C 150,45 170,35 170,25 Z" fill={color} stroke="none" />
+    </svg>
+  );
+}
+
 function PodiumCard({
   entry,
   position,
@@ -120,6 +137,9 @@ function PodiumCard({
         className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full"
         style={{ background: G.panel, border: `2px solid ${cfg.borderColor}`, boxShadow: `0 0 24px ${cfg.glowColor}`, overflow: "hidden" }}
       >
+        {position === 1 && (
+          <LaurelWreath color={cfg.medalColor} className="absolute -inset-3 opacity-70 pointer-events-none" />
+        )}
         <Avatar url={entry.avatarUrl} username={entry.username} size={80} />
       </div>
 
@@ -181,7 +201,7 @@ export default function Leaderboard() {
           <Trophy className="w-9 h-9" style={{ color: G.muted }} />
         </div>
         <h1 className="text-3xl font-black uppercase tracking-tight mb-3" style={{ color: G.text }}>
-          No Leaderboard <span style={{ color: G.mint }}>Active</span>
+          No Leaderboard <span className="font-cinzel italic" style={{ color: G.mint }}>Active</span>
         </h1>
         <p className="text-sm leading-relaxed max-w-sm" style={{ color: G.muted }}>
           The monthly wager competition hasn't started yet. Check back soon.
@@ -235,7 +255,10 @@ export default function Leaderboard() {
               style={{ color: G.text }}
             >
               Monthly{" "}
-              <span style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}>
+              <span
+                className="font-cinzel italic"
+                style={{ color: G.mint, textShadow: `0 0 40px ${G.mint}80` }}
+              >
                 Leaderboard
               </span>
             </h1>
@@ -325,7 +348,7 @@ export default function Leaderboard() {
               style={{ borderBottom: `1px solid ${G.border}` }}
             >
               <Zap className="w-4 h-4" style={{ color: G.mint }} />
-              <span className="text-sm font-bold uppercase tracking-widest" style={{ color: G.muted }}>Rankings</span>
+              <span className="font-cinzel text-sm font-bold uppercase tracking-widest" style={{ color: G.muted }}>Rankings</span>
             </div>
             <div className="overflow-x-auto">
             <table className="w-full text-left min-w-[420px]">
