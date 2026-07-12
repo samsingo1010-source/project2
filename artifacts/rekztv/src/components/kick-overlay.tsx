@@ -15,7 +15,7 @@ export default function KickOverlay() {
   if (!data.isLive) {
     return (
       <a
-        href="https://kick.com/VinnyVH"
+        href="https://kick.com/invictusleon"
         target="_blank"
         rel="noreferrer"
         className="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-muted-foreground border border-white/10 bg-background/80 backdrop-blur-sm hover:border-white/20 hover:text-foreground transition-all"
@@ -28,7 +28,7 @@ export default function KickOverlay() {
 
   return (
     <a
-      href="https://kick.com/VinnyVH"
+      href="https://kick.com/invictusleon"
       target="_blank"
       rel="noreferrer"
       className="fixed bottom-4 right-4 z-50 rounded-xl overflow-hidden border border-[#53FC18]/30 shadow-[0_0_20px_rgba(83,252,24,0.15)] hover:shadow-[0_0_28px_rgba(83,252,24,0.25)] hover:border-[#53FC18]/50 transition-all group w-56"

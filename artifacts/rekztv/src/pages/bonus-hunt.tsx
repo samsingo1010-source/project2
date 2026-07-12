@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Play, RotateCcw, Target, TrendingUp, TrendingDown, Trophy, Gamepad2, ChevronRight, DollarSign, ExternalLink } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
-const ADMIN_USERNAMES = ["vinnyvh"];
+const ADMIN_USERNAMES = ["invictus"];
 
 interface BonusHunt { id: number; totalCost: number; status: string; createdAt: string }
 interface BonusHuntEntry {

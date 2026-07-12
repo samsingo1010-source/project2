@@ -13,7 +13,7 @@ import { useEffect } from "react";
 
 const queryClient = new QueryClient();
 
-const SITE = "VinnyVH";
+const SITE = "INVICTUS";
 
 const PAGE_TITLES: Record<string, string> = {
   "/": SITE,

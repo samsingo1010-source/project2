@@ -31,9 +31,9 @@ export function HalftoneGrid() {
         style={{ borderBottom: `1px solid ${GOLD}30` }}>
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black"
-            style={{ background: GOLD, color: "#000" }}>V</div>
+            style={{ background: GOLD, color: "#000" }}>I</div>
           <span className="font-black text-lg tracking-widest uppercase">
-            Vinny<span style={{ color: GOLD }}>VH</span>
+            Invict<span style={{ color: GOLD }}>us</span>
           </span>
         </div>
         <nav className="flex items-center gap-8">
@@ -58,13 +58,13 @@ export function HalftoneGrid() {
         </h1>
 
         <p className="text-white/50 text-lg max-w-md mb-10 leading-relaxed">
-          Join VinnyVH's exclusive Gamba.com wager race. The more you play, the higher you climb.
+          Join INVICTUS's exclusive Stake.com wager race. The more you play, the higher you climb.
         </p>
 
         <div className="flex gap-3 mb-12">
           <a href="#" className="inline-flex items-center justify-center h-12 px-8 font-bold text-sm tracking-wider uppercase"
             style={{ background: GOLD, color: "#000", borderRadius: "2px", boxShadow: `0 0 28px ${GOLD}60, 0 4px 0 #a06800` }}>
-            Sign Up on Gamba
+            Sign Up on Stake
           </a>
           <a href="#" className="inline-flex items-center justify-center h-12 px-8 font-bold text-sm tracking-wider uppercase text-white/60"
             style={{ border: `1px solid ${GOLD}30`, borderRadius: "2px" }}>
@@ -93,8 +93,8 @@ export function HalftoneGrid() {
 
       <footer className="relative z-10 px-8 py-4 flex items-center justify-between text-xs"
         style={{ borderTop: `1px solid ${GOLD}20`, color: "rgba(255,255,255,0.3)" }}>
-        <span>© 2026 VinnyVH</span>
-        <span style={{ color: GOLD, fontWeight: 700 }}>Partner: Gamba.com</span>
+        <span>© 2026 INVICTUS</span>
+        <span style={{ color: GOLD, fontWeight: 700 }}>Partner: Stake.com</span>
       </footer>
     </div>
   );

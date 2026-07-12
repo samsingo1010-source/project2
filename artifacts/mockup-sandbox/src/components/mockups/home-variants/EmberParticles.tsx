@@ -98,9 +98,9 @@ export function EmberParticles() {
         style={{ borderBottom: `1px solid ${GOLD}18` }}>
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black"
-            style={{ background: `linear-gradient(135deg, ${GOLD}, #ff8c00)`, color: "#000", boxShadow: `0 0 16px ${GOLD}70` }}>V</div>
+            style={{ background: `linear-gradient(135deg, ${GOLD}, #ff8c00)`, color: "#000", boxShadow: `0 0 16px ${GOLD}70` }}>I</div>
           <span className="font-black text-lg tracking-widest uppercase">
-            Vinny<span style={{ color: GOLD }}>VH</span>
+            Invict<span style={{ color: GOLD }}>us</span>
           </span>
         </div>
         <nav className="flex items-center gap-8">
@@ -134,14 +134,14 @@ export function EmberParticles() {
         </h1>
 
         <p className="text-white/40 text-lg max-w-md mb-10 leading-relaxed">
-          Join VinnyVH's exclusive Gamba.com wager race.<br />The more you play, the higher you climb.
+          Join INVICTUS's exclusive Stake.com wager race.<br />The more you play, the higher you climb.
         </p>
 
         <div className="flex gap-3 mb-14">
           <a href="#" className="inline-flex items-center justify-center px-8 font-bold text-sm tracking-wide rounded-full"
             style={{ background: `linear-gradient(135deg, ${GOLD}, #e08000)`, color: "#000",
               boxShadow: `0 4px 30px ${GOLD}60, 0 0 60px ${GOLD}25`, height: "52px" }}>
-            Sign Up on Gamba
+            Sign Up on Stake
           </a>
           <a href="#" className="inline-flex items-center justify-center px-8 font-bold text-sm tracking-wide rounded-full text-white/55"
             style={{ border: "1px solid rgba(255,255,255,0.12)", height: "52px" }}>
@@ -173,8 +173,8 @@ export function EmberParticles() {
 
       <footer className="relative z-10 px-8 py-4 flex items-center justify-between text-xs"
         style={{ borderTop: `1px solid ${GOLD}10`, color: "rgba(255,255,255,0.2)" }}>
-        <span>© 2026 VinnyVH. Gamble responsibly. 18+</span>
-        <span style={{ color: GOLD, fontWeight: 700 }}>Partner: Gamba.com</span>
+        <span>© 2026 INVICTUS. Gamble responsibly. 18+</span>
+        <span style={{ color: GOLD, fontWeight: 700 }}>Partner: Stake.com</span>
       </footer>
     </div>
   );

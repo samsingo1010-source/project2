@@ -13,8 +13,10 @@ import {
   DeleteLeaderboardEntryParams,
 } from "@workspace/api-zod";
 
-const GAMBA_URL = "https://gamba.com/promotions/exclusive-leaderboards/15709";
-const JINA_URL = `https://r.jina.ai/${GAMBA_URL}`;
+// No default Stake leaderboard URL is configured yet. Once one is available, either
+// set it via the trigger-sync endpoint (persists to the "leaderboard_scrape_url"
+// setting) or hardcode it here. Auto-sync no-ops until a URL is known.
+const DEFAULT_SCRAPE_URL: string | null = null;
 const POLL_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 const EXPIRY_CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
 
@@ -83,7 +85,7 @@ async function checkExpiryAndArchive(): Promise<boolean> {
   return true;
 }
 
-// ── Gamba scraper ─────────────────────────────────────────────────────────────
+// ── Stake scraper ─────────────────────────────────────────────────────────────
 
 interface ScrapedEntry {
   rank: number;
@@ -101,7 +103,7 @@ interface ScrapeResult {
   month: string;
 }
 
-function parseGambaMarkdown(md: string): ScrapeResult {
+function parseStakeMarkdown(md: string): ScrapeResult {
   const entries: ScrapedEntry[] = [];
 
   const dateMatch = md.match(/(\d{2}\/\d{2}\/\d{2})-(\d{2}\/\d{2}\/\d{2})/);
@@ -158,8 +160,10 @@ function parseGambaMarkdown(md: string): ScrapeResult {
   return { entries: sorted, startDate, endDate, month };
 }
 
-async function scrapeGamba(url?: string): Promise<ScrapeResult> {
-  const jinaUrl = url ? `https://r.jina.ai/${url}` : JINA_URL;
+async function scrapeStake(url?: string): Promise<ScrapeResult> {
+  const targetUrl = url ?? (await getSetting("leaderboard_scrape_url")) ?? DEFAULT_SCRAPE_URL;
+  if (!targetUrl) throw new Error("No leaderboard scrape URL configured yet");
+  const jinaUrl = `https://r.jina.ai/${targetUrl}`;
   const res = await fetch(jinaUrl, {
     headers: {
       Accept: "text/plain",
@@ -169,7 +173,7 @@ async function scrapeGamba(url?: string): Promise<ScrapeResult> {
   });
   if (!res.ok) throw new Error(`Jina Reader HTTP ${res.status}`);
   const md = await res.text();
-  const result = parseGambaMarkdown(md);
+  const result = parseStakeMarkdown(md);
   if (result.entries.length < 3) throw new Error(`Only ${result.entries.length} entries parsed — page may not have loaded`);
   return result;
 }
@@ -211,9 +215,14 @@ async function runAutoSync(): Promise<void> {
       logger.info("Leaderboard inactive — skipping auto-sync until a new leaderboard link is provided");
       return;
     }
-    const result = await scrapeGamba();
+    const scrapeUrl = (await getSetting("leaderboard_scrape_url")) ?? DEFAULT_SCRAPE_URL;
+    if (!scrapeUrl) {
+      logger.info("No Stake leaderboard scrape URL configured yet — skipping auto-sync");
+      return;
+    }
+    const result = await scrapeStake(scrapeUrl);
     const count = await syncFromScrape(result);
-    logger.info({ count, month: result.month }, "Auto-synced Gamba leaderboard");
+    logger.info({ count, month: result.month }, "Auto-synced Stake leaderboard");
   } catch (err) {
     logger.error({ err }, "Auto-sync failed");
   }
@@ -349,7 +358,7 @@ router.get("/leaderboard/last-sync", async (req, res) => {
 // ── POST /leaderboard/trigger-sync ────────────────────────────────────────
 router.post("/leaderboard/trigger-sync", async (req, res) => {
   try {
-    const syncKey = process.env.SYNC_KEY || "vinnyvh2025";
+    const syncKey = process.env.SYNC_KEY || "invictus2026";
     const body = req.body as {
       key?: string;
       url?: string;
@@ -372,7 +381,8 @@ router.post("/leaderboard/trigger-sync", async (req, res) => {
         endDate: body.endDate ?? null,
       };
     } else {
-      result = await scrapeGamba(body.url);
+      if (body.url) await setSetting("leaderboard_scrape_url", body.url);
+      result = await scrapeStake(body.url);
     }
 
     const count = await syncFromScrape(result);
@@ -386,7 +396,7 @@ router.post("/leaderboard/trigger-sync", async (req, res) => {
 
 // ── GET /leaderboard/sync-bookmarklet.js ──────────────────────────────────
 router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
-  const syncKey = process.env.SYNC_KEY || "vinnyvh2025";
+  const syncKey = process.env.SYNC_KEY || "invictus2026";
   const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
   const proto = req.headers["x-forwarded-proto"] || "https";
   const apiBase = `${proto}://${host}/api`;
@@ -397,7 +407,7 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
   var API_BASE = '${apiBase}';
   var SYNC_KEY = '${syncKey}';
 
-  function log(msg){ console.log('[VinnyVH Sync]', msg); }
+  function log(msg){ console.log('[INVICTUS Sync]', msg); }
 
   function extractFromVue(){
     try{
@@ -453,7 +463,7 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
 
   var race = extractFromVue() || extractFromDOM();
   if(!race || !race.leaderboard || !race.leaderboard.length){
-    alert('\\u274C VinnyVH Sync: Could not find leaderboard data.\\nMake sure you are on the correct Gamba VinnyVH leaderboard page and fully loaded.');
+    alert('\\u274C INVICTUS Sync: Could not find leaderboard data.\\nMake sure you are on the correct Stake INVICTUS leaderboard page and fully loaded.');
     return;
   }
 
@@ -473,7 +483,7 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
   });
 
   var preview = entries.slice(0,3).map(function(e){ return '#'+e.rank+' '+e.username; }).join(', ');
-  if(!confirm('VinnyVH Sync\\nFound '+entries.length+' entries: '+preview+'\\n\\nSync to leaderboard now?')) return;
+  if(!confirm('INVICTUS Sync\\nFound '+entries.length+' entries: '+preview+'\\n\\nSync to leaderboard now?')) return;
 
   fetch(API_BASE+'/leaderboard/sync', {
     method:'POST',
@@ -482,7 +492,7 @@ router.get("/leaderboard/sync-bookmarklet.js", (req, res) => {
   })
   .then(function(r){ return r.json(); })
   .then(function(d){
-    if(d.success) alert('\\u2705 VinnyVH: Synced '+d.count+' entries!');
+    if(d.success) alert('\\u2705 INVICTUS: Synced '+d.count+' entries!');
     else alert('\\u274C Sync failed: '+(d.error||'unknown error'));
   })
   .catch(function(e){ alert('\\u274C Network error: '+e.message); });
@@ -536,7 +546,7 @@ function parseSyncBody(raw: unknown): SyncBody {
 
 router.post("/leaderboard/sync", async (req, res) => {
   try {
-    const syncKey = process.env.SYNC_KEY || "vinnyvh2025";
+    const syncKey = process.env.SYNC_KEY || "invictus2026";
     const body = parseSyncBody(req.body);
 
     if (body.key !== syncKey) {

@@ -4,19 +4,19 @@ import { Trophy, Users, Clock, Crown, Medal, History, Zap, Info } from "lucide-r
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// ── Gamba brand palette ──────────────────────────────────────────────────────
+// ── Stake brand palette ──────────────────────────────────────────────────────
 const G = {
-  bg:       "#0D1117",
-  panel:    "#131722",
-  panel2:   "#1A2030",
-  border:   "rgba(75,222,150,0.15)",
-  borderHi: "rgba(75,222,150,0.40)",
-  mint:     "#4BDE96",
-  mintDim:  "rgba(75,222,150,0.65)",
-  mintGlow: "rgba(75,222,150,0.18)",
-  mintFaint:"rgba(75,222,150,0.07)",
+  bg:       "#0F212E",
+  panel:    "#182B3A",
+  panel2:   "#1E3547",
+  border:   "rgba(0,231,1,0.15)",
+  borderHi: "rgba(0,231,1,0.40)",
+  mint:     "#00E701",
+  mintDim:  "rgba(0,231,1,0.65)",
+  mintGlow: "rgba(0,231,1,0.18)",
+  mintFaint:"rgba(0,231,1,0.07)",
   text:     "#E8EDF5",
-  muted:    "#6B7A99",
+  muted:    "#7C93A8",
 };
 
 const fmt = (n: number) =>
@@ -187,13 +187,13 @@ export default function Leaderboard() {
           The monthly wager competition hasn't started yet. Check back soon.
         </p>
         <a
-          href="https://gamba.com/?c=VinnyVH"
+          href="https://stake.com"
           target="_blank"
           rel="noreferrer"
           className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all"
           style={{ background: G.mintFaint, border: `1px solid ${G.borderHi}`, color: G.mint }}
         >
-          Sign up on Gamba with code <strong>VinnyVH</strong>
+          Sign up on Stake with code <strong>INVICTUS</strong>
         </a>
         <Link href="/previous-results">
           <button
@@ -220,14 +220,13 @@ export default function Leaderboard() {
       >
         <div className="container mx-auto px-4 md:px-6 flex flex-col items-center gap-5">
 
-          {/* Gamba logo */}
-          <div className="overflow-hidden" style={{ height: "56px", width: "220px" }}>
-            <img
-              src="/gamba-logo.png"
-              alt="Gamba"
-              style={{ width: "220px", height: "220px", objectFit: "contain", marginTop: "-82px" }}
-              data-testid="link-stake-logo"
-            />
+          {/* Stake wordmark */}
+          <div
+            className="font-black uppercase tracking-tight"
+            style={{ fontSize: "32px", color: G.text, letterSpacing: "-0.02em" }}
+            data-testid="link-stake-logo"
+          >
+            STAKE<span style={{ color: G.mint }}>.COM</span>
           </div>
 
           <div>
@@ -421,7 +420,7 @@ export default function Leaderboard() {
           <div className="py-20 text-center">
             <Trophy className="w-14 h-14 mx-auto mb-5" style={{ color: G.muted, opacity: 0.2 }} />
             <p className="text-lg font-semibold" style={{ color: G.text }}>No entries yet</p>
-            <p className="text-sm mt-1" style={{ color: G.muted }}>Start wagering on Gamba to claim the top spot!</p>
+            <p className="text-sm mt-1" style={{ color: G.muted }}>Start wagering on Stake to claim the top spot!</p>
           </div>
         )}
 

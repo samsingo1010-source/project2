@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { SiKick, SiX } from "react-icons/si";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
-const ADMIN_USERNAMES = ["vinnyvh"];
+const ADMIN_USERNAMES = ["invictus"];
 
 function CopyText({ text, className = "" }: { text: string; className?: string }) {
   const [copied, setCopied] = useState(false);

@@ -6,9 +6,9 @@ const router = Router();
 
 const YT_CHANNEL_ID = "UCXe_JvepomPKM34bPsQxhlA";
 const YT_RSS = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
-const KICK_CLIPS_URL = "https://kick.com/vinnyvh/clips";
+const KICK_CLIPS_URL = "https://kick.com/invictusleon/clips";
 const JINA_URL = `https://r.jina.ai/${KICK_CLIPS_URL}`;
-const NITTER_RSS = "https://nitter.net/realvinnyvh/rss";
+const NITTER_RSS = "https://nitter.net/ljubicicleon/rss";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
 interface YTVideo {
@@ -69,13 +69,13 @@ function parseKickClips(md: string): KickClip[] {
   //
   //   ![thumb](THUMB_URL)
   //
-  //   [![profile](PROFILE_URL)](https://kick.com/vinnyvh)
+  //   [![profile](PROFILE_URL)](https://kick.com/invictusleon)
   //
-  //   [VinnyVH](url "VinnyVH")CLIP TITLE
+  //   [Invictusleon](url "Invictusleon")CLIP TITLE
   //
   //   [CATEGORY](url)[·TIME ago](CLIP_URL)
   const re =
-    /(\d+) views\n\n!\[[^\]]*VinnyVH[^\]]*\]\(([^)]+)\)\n\n\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)\n\n\[[^\]]+\]\([^)\s]+(?:\s"[^"]+")?\)([^\n]*)\n\n\[([^\]]+)\]\([^)]+\)\[·([^\]]+)\]\(([^)]+)\)/g;
+    /(\d+) views\n\n!\[[^\]]*\]\(([^)]+)\)\n\n\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)\n\n\[[^\]]+\]\([^)\s]+(?:\s"[^"]+")?\)([^\n]*)\n\n\[([^\]]+)\]\([^)]+\)\[·([^\]]+)\]\(([^)]+)\)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(md)) !== null) {
     clips.push({

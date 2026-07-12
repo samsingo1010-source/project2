@@ -161,8 +161,8 @@ function TweetCard({ t }: { t: Tweet }) {
           <SiX className="w-3.5 h-3.5 text-foreground" />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-foreground leading-tight">VinnyVH</p>
-          <p className="text-xs text-muted-foreground">@RealVinnyVH</p>
+          <p className="text-sm font-bold text-foreground leading-tight">INVICTUS</p>
+          <p className="text-xs text-muted-foreground">@ljubicicleon</p>
         </div>
         <ExternalLink className="w-3.5 h-3.5 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
       </div>
@@ -262,7 +262,7 @@ export default function ContentPage() {
             <span className="text-primary">Content</span>
           </h1>
           <p className="text-sm text-muted-foreground max-w-sm">
-            Clips, videos, and posts from VinnyVH across all platforms
+            Clips, videos, and posts from INVICTUS across all platforms
           </p>
         </div>
       </div>
@@ -307,7 +307,7 @@ export default function ContentPage() {
               <Youtube className="w-5 h-5 text-red-500" />
               <h2 className="text-base font-bold text-foreground">Latest Videos & Shorts</h2>
               <a
-                href="https://www.youtube.com/@RealVinnyVH"
+                href="https://www.youtube.com/@invictusleon"
                 target="_blank"
                 rel="noreferrer"
                 className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
@@ -337,7 +337,7 @@ export default function ContentPage() {
               <SiKick className="w-5 h-5 text-[#53FC18]" />
               <h2 className="text-base font-bold text-foreground">Recent Clips</h2>
               <a
-                href="https://kick.com/VinnyVH/clips"
+                href="https://kick.com/invictusleon/clips"
                 target="_blank"
                 rel="noreferrer"
                 className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-[#53FC18] transition-colors"
@@ -352,7 +352,7 @@ export default function ContentPage() {
                 <SiKick className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
                 <p className="text-sm text-muted-foreground">No clips found right now</p>
                 <a
-                  href="https://kick.com/VinnyVH/clips"
+                  href="https://kick.com/invictusleon/clips"
                   target="_blank"
                   rel="noreferrer"
                   className="mt-3 inline-flex items-center gap-1 text-sm text-[#53FC18] hover:underline"
@@ -375,12 +375,12 @@ export default function ContentPage() {
               <SiX className="w-4 h-4 text-foreground" />
               <h2 className="text-base font-bold text-foreground">Latest Posts</h2>
               <a
-                href="https://x.com/realvinnyvh"
+                href="https://x.com/ljubicicleon"
                 target="_blank"
                 rel="noreferrer"
                 className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                @realvinnyvh <ExternalLink className="w-3 h-3" />
+                @ljubicicleon <ExternalLink className="w-3 h-3" />
               </a>
             </div>
 
@@ -391,7 +391,7 @@ export default function ContentPage() {
                 <SiX className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
                 <p className="text-sm text-muted-foreground">Couldn't load posts right now</p>
                 <a
-                  href="https://x.com/realvinnyvh"
+                  href="https://x.com/ljubicicleon"
                   target="_blank"
                   rel="noreferrer"
                   className="mt-3 inline-flex items-center gap-1 text-sm text-foreground hover:underline"

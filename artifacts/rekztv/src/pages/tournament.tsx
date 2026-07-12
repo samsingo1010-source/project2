@@ -4,7 +4,7 @@ import { Shuffle, Plus, Trash2, Trophy, Play, RotateCcw, Swords, Gamepad2, Penci
 import { proxyImage } from "@/lib/proxy-image";
 import { useAuth } from "@/hooks/use-auth";
 
-const ADMIN_USERNAMES = ["vinnyvh"];
+const ADMIN_USERNAMES = ["invictus"];
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Tournament { id: number; bracketSize: number; status: string; createdAt: string }

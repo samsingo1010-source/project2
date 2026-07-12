@@ -608,7 +608,7 @@ export default function Shop() {
               <h1 className="text-3xl font-black tracking-tight">Points Shop</h1>
             </div>
             <p className="text-muted-foreground text-sm">
-              Spend your chat points on tips and slot calls — earned by watching VinnyVH live.
+              Spend your chat points on tips and slot calls — earned by watching INVICTUS live.
             </p>
           </div>
           {user && localPoints !== null && (
@@ -633,7 +633,7 @@ export default function Shop() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-foreground">Watch live</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Earn points automatically just by being in the Kick chat while VinnyVH is streaming.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Earn points automatically just by being in the Kick chat while INVICTUS is streaming.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">

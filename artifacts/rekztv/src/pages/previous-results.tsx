@@ -4,17 +4,17 @@ import { Trophy, Crown, Medal, History, ArrowLeft, Users, Zap } from "lucide-rea
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
 
-// ── Gamba brand palette (matches leaderboard.tsx) ────────────────────────────
+// ── Stake brand palette (matches leaderboard.tsx) ────────────────────────────
 const G = {
-  bg:       "#0D1117",
-  panel:    "#131722",
-  border:   "rgba(75,222,150,0.15)",
-  borderHi: "rgba(75,222,150,0.40)",
-  mint:     "#4BDE96",
-  mintGlow: "rgba(75,222,150,0.18)",
-  mintFaint:"rgba(75,222,150,0.07)",
+  bg:       "#0F212E",
+  panel:    "#182B3A",
+  border:   "rgba(0,231,1,0.15)",
+  borderHi: "rgba(0,231,1,0.40)",
+  mint:     "#00E701",
+  mintGlow: "rgba(0,231,1,0.18)",
+  mintFaint:"rgba(0,231,1,0.07)",
   text:     "#E8EDF5",
-  muted:    "#6B7A99",
+  muted:    "#7C93A8",
 };
 
 const fmt = (n: number) =>

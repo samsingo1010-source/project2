@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { SiDiscord, SiX, SiKick } from "react-icons/si";
+import { SiDiscord, SiX, SiKick, SiInstagram } from "react-icons/si";
 import { Menu, X, Home, Trophy, PlaySquare } from "lucide-react";
 import GalaxyBackground from "./galaxy-background";
 import CursorGlow from "./cursor-glow";
-import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
-const gambaLogoSrc = "/gamba-logo.png";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -33,9 +31,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <img src={logoSrc} alt="VinnyVH" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-header" />
             <span className="font-bold text-xl tracking-tight uppercase group-hover:text-primary transition-colors">
-              Vinny<span className="text-primary">VH</span>
+              INVICT<span className="text-primary">US</span>
             </span>
           </Link>
 
@@ -59,18 +56,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Right side — gamba logo + socials + mobile hamburger */}
+          {/* Right side — socials + mobile hamburger */}
           <div className="flex items-center gap-1 shrink-0">
             <div className="hidden md:flex items-center gap-1 mr-1">
               <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer"
                 className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
                 <SiDiscord className="w-4 h-4" />
               </a>
-              <a href="https://x.com/realvinnyvh" target="_blank" rel="noreferrer"
+              <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer"
                 className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
                 <SiX className="w-3.5 h-3.5" />
               </a>
-              <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer"
+              <a href="https://www.instagram.com/ljubicicleonn/" target="_blank" rel="noreferrer"
+                className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
+                <SiInstagram className="w-4 h-4" />
+              </a>
+              <a href="https://kick.com/invictusleon" target="_blank" rel="noreferrer"
                 className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
                 <SiKick className="w-4 h-4" />
               </a>
@@ -108,8 +109,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             >
               <div className="flex items-center justify-between px-5 h-16 border-b border-white/5 shrink-0">
                 <div className="flex items-center gap-2">
-                  <img src={logoSrc} alt="VinnyVH" className="h-6 w-6 rounded-full object-cover" />
-                  <span className="font-bold text-lg tracking-tight uppercase">Vinny<span className="text-primary">VH</span></span>
+                  <span className="font-bold text-lg tracking-tight uppercase">INVICT<span className="text-primary">US</span></span>
                 </div>
                 <button
                   onClick={() => setMobileOpen(false)}
@@ -146,10 +146,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                     <SiDiscord className="w-5 h-5" />
                   </a>
-                  <a href="https://x.com/realvinnyvh" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                     <SiX className="w-4 h-4" />
                   </a>
-                  <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="https://www.instagram.com/ljubicicleonn/" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                    <SiInstagram className="w-4 h-4" />
+                  </a>
+                  <a href="https://kick.com/invictusleon" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                     <SiKick className="w-5 h-5" />
                   </a>
                 </div>
@@ -169,10 +172,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
             <div className="flex flex-col items-center md:items-start gap-2 md:flex-1">
               <div className="flex items-center gap-2">
-                <img src={logoSrc} alt="VinnyVH" className="h-7 w-7 rounded-full object-cover" data-testid="img-logo-footer" />
-                <span className="font-bold text-xl tracking-tight uppercase">Vinny<span className="text-primary">VH</span></span>
+                <span className="font-bold text-xl tracking-tight uppercase">INVICT<span className="text-primary">US</span></span>
               </div>
-              <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} VinnyVH. All rights reserved.</span>
+              <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} INVICTUS. All rights reserved.</span>
             </div>
 
             <nav className="flex items-center gap-6 flex-wrap justify-center md:flex-1">
@@ -192,21 +194,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiDiscord className="w-5 h-5" />
                 </a>
-                <a href="https://x.com/realvinnyvh" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiX className="w-4 h-4" />
                 </a>
-                <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                <a href="https://www.instagram.com/ljubicicleonn/" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <SiInstagram className="w-4 h-4" />
+                </a>
+                <a href="https://kick.com/invictusleon" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiKick className="w-5 h-5" />
                 </a>
               </div>
               <a
-                href="https://gamba.com/?c=VinnyVH"
+                href="https://stake.com"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
               >
                 <span className="text-muted-foreground/50 font-normal">Partner</span>
-                <span className="text-primary font-bold">Gamba.com</span>
+                <span className="text-primary font-bold">Stake.com</span>
               </a>
             </div>
           </div>

@@ -63,10 +63,10 @@ export function NeonScanlines() {
         style={{ borderBottom: `1px solid ${GOLD}35` }}>
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black"
-            style={{ background: GOLD, color: "#000", boxShadow: `0 0 20px ${GOLD}90` }}>V</div>
+            style={{ background: GOLD, color: "#000", boxShadow: `0 0 20px ${GOLD}90` }}>I</div>
           <span className="font-black text-lg tracking-widest uppercase"
             style={{ textShadow: `0 0 20px ${GOLD}60` }}>
-            Vinny<span style={{ color: GOLD }}>VH</span>
+            Invict<span style={{ color: GOLD }}>us</span>
           </span>
         </div>
         <nav className="flex items-center gap-8">
@@ -93,14 +93,14 @@ export function NeonScanlines() {
         </h1>
 
         <p className="text-white/40 text-base max-w-md mb-10 leading-relaxed tracking-wide">
-          Join VinnyVH's exclusive Gamba.com wager race.<br />The more you play, the higher you climb.
+          Join INVICTUS's exclusive Stake.com wager race.<br />The more you play, the higher you climb.
         </p>
 
         <div className="flex gap-3 mb-14">
           <a href="#" className="inline-flex items-center justify-center h-12 px-8 font-bold text-sm tracking-widest uppercase"
             style={{ background: "transparent", border: `2px solid ${GOLD}`, color: GOLD,
               textShadow: `0 0 8px ${GOLD}`, boxShadow: `0 0 28px ${GOLD}50, inset 0 0 28px ${GOLD}12` }}>
-            Sign Up on Gamba
+            Sign Up on Stake
           </a>
           <a href="#" className="inline-flex items-center justify-center h-12 px-8 font-bold text-sm tracking-widest uppercase"
             style={{ border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.4)" }}>
@@ -128,8 +128,8 @@ export function NeonScanlines() {
 
       <footer className="relative z-10 px-8 py-4 flex items-center justify-between text-xs"
         style={{ borderTop: `1px solid ${GOLD}20`, color: "rgba(255,255,255,0.25)" }}>
-        <span>© 2026 VinnyVH. Gamble responsibly. 18+</span>
-        <span style={{ color: GOLD, fontWeight: 700, textShadow: `0 0 8px ${GOLD}60` }}>Gamba.com</span>
+        <span>© 2026 INVICTUS. Gamble responsibly. 18+</span>
+        <span style={{ color: GOLD, fontWeight: 700, textShadow: `0 0 8px ${GOLD}60` }}>Stake.com</span>
       </footer>
     </div>
   );

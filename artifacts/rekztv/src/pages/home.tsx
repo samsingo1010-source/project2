@@ -2,9 +2,8 @@ import { Link } from "wouter";
 import { Copy, ChevronRight, Trophy, Flame, Gift, Crown, ArrowRight, Timer, TrendingUp, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { SiDiscord, SiX, SiKick } from "react-icons/si";
+import { SiDiscord, SiX, SiKick, SiInstagram } from "react-icons/si";
 import { useGetLeaderboardStats, useListLeaderboard } from "@workspace/api-client-react";
-import logoSrc from "@assets/fd70e1c3-2994-4a3e-880a-80b4d4fc3c7c-fullsize_1783247806320.webp";
 
 const MEDAL_COLORS = ["#F59E0B", "#94A3B8", "#CD7C2F"];
 const RANK_LABELS = ["1ST", "2ND", "3RD"];
@@ -21,8 +20,8 @@ export default function Home() {
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText("VinnyVH");
-    toast({ title: "Copied!", description: "Use code VinnyVH on Gamba.com" });
+    navigator.clipboard.writeText("INVICTUS");
+    toast({ title: "Copied!", description: "Use code INVICTUS on Stake.com" });
   };
 
   return (
@@ -52,13 +51,13 @@ export default function Home() {
           </h1>
 
           <p className="text-muted-foreground text-lg md:text-xl max-w-lg mb-10 leading-relaxed">
-            Join VinnyVH's exclusive Gamba.com wager race. The more you play, the higher you climb — and the bigger your prize.
+            Join INVICTUS's exclusive Stake.com wager race. The more you play, the higher you climb — and the bigger your prize.
           </p>
 
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-3 mb-4">
             <a
-              href="https://gamba.com/?c=VinnyVH"
+              href="https://stake.com"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full font-bold text-lg transition-all hover:scale-105"
@@ -68,7 +67,7 @@ export default function Home() {
                 boxShadow: "0 4px 30px rgba(75,222,166,0.55), 0 0 60px rgba(75,222,166,0.20)",
               }}
             >
-              Sign Up on Gamba
+              Sign Up on Stake
             </a>
             <Link href="/leaderboard">
               <button className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full border border-white/15 bg-white/5 font-bold text-lg hover:bg-white/10 hover:border-white/25 transition-all">
@@ -99,10 +98,13 @@ export default function Home() {
             <a href="https://discord.gg/8KYsppsNmn" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiDiscord className="w-4 h-4" />
             </a>
-            <a href="https://x.com/realvinnyvh" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiX className="w-4 h-4" />
             </a>
-            <a href="https://kick.com/VinnyVH" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://www.instagram.com/ljubicicleonn/" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
+              <SiInstagram className="w-4 h-4" />
+            </a>
+            <a href="https://kick.com/invictusleon" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all">
               <SiKick className="w-5 h-5" />
             </a>
           </div>
@@ -186,7 +188,7 @@ export default function Home() {
               Exclusive <span className="text-primary">Bonuses</span>
             </h2>
             <p className="text-muted-foreground mt-3 text-sm">
-              Sign up with code <span className="font-bold text-foreground">VinnyVH</span> to unlock every perk below.
+              Sign up with code <span className="font-bold text-foreground">INVICTUS</span> to unlock every perk below.
             </p>
           </div>
 
@@ -219,7 +221,7 @@ export default function Home() {
               </div>
               <div>
                 <p className="font-black text-lg uppercase tracking-wide mb-1">Giveaways</p>
-                <p className="text-muted-foreground text-sm leading-relaxed">Regular cash and prize giveaways exclusive to the VinnyVH community. Just show up and win.</p>
+                <p className="text-muted-foreground text-sm leading-relaxed">Regular cash and prize giveaways exclusive to the INVICTUS community. Just show up and win.</p>
               </div>
             </div>
 
@@ -268,12 +270,12 @@ export default function Home() {
             <div className="relative rounded-2xl p-6 flex flex-col gap-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
               <span className="text-5xl font-black" style={{ color: "rgba(245,168,0,0.15)", lineHeight: 1 }}>01</span>
               <div>
-                <p className="font-black text-base uppercase tracking-wide">Visit Gamba.com</p>
+                <p className="font-black text-base uppercase tracking-wide">Visit Stake.com</p>
                 <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Create a new account — it only takes a minute.</p>
               </div>
-              <a href="https://gamba.com/?c=VinnyVH" target="_blank" rel="noreferrer"
+              <a href="https://stake.com" target="_blank" rel="noreferrer"
                 className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:opacity-80 transition-opacity">
-                Open Gamba.com <ArrowRight className="w-3 h-3" />
+                Open Stake.com <ArrowRight className="w-3 h-3" />
               </a>
             </div>
 
@@ -290,7 +292,7 @@ export default function Home() {
                 className="mt-auto flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl group transition-all"
                 style={{ background: "rgba(245,168,0,0.10)", border: "1px solid rgba(245,168,0,0.30)" }}
               >
-                <span className="font-black tracking-widest text-primary text-sm">VINNYVH</span>
+                <span className="font-black tracking-widest text-primary text-sm">INVICTUS</span>
                 <Copy className="w-3.5 h-3.5 text-primary/60 group-hover:text-primary transition-colors" />
               </button>
             </div>
@@ -314,7 +316,6 @@ export default function Home() {
       {/* ── COMMUNITY CTA ────────────────────────────────── */}
       <section className="py-24 relative">
         <div className="container mx-auto px-4 md:px-6 text-center">
-          <img src={logoSrc} alt="VinnyVH" className="w-16 h-16 rounded-full mx-auto mb-6 ring-2 ring-primary/30 ring-offset-2 ring-offset-background" />
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight mb-3">
             Join the <span className="text-primary">Community</span>
           </h2>

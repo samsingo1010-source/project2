@@ -93,17 +93,17 @@ export default function Bonuses() {
             <h1 className="text-3xl font-black tracking-tight">Exclusive Rewards</h1>
           </div>
           <p className="text-muted-foreground text-sm">
-            Sign up on Gamba.com with code <strong className="text-foreground">VinnyVH</strong> to unlock all of these rewards.
+            Sign up on Stake.com with code <strong className="text-foreground">INVICTUS</strong> to unlock all of these rewards.
           </p>
         </div>
         <a
-          href="https://gamba.com/?c=VinnyVH"
+          href="https://stake.com"
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all group shrink-0"
         >
           <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors font-medium">
-            Use code <strong className="text-foreground">VinnyVH</strong>
+            Use code <strong className="text-foreground">INVICTUS</strong>
           </span>
         </a>
       </div>
@@ -124,7 +124,7 @@ export default function Bonuses() {
               <span className="text-amber-300/80">+</span>
             </div>
             <p className="text-muted-foreground text-sm mt-1">
-              Paid out to VinnyVH community members through bonuses, leaderboard prizes, and giveaways.
+              Paid out to INVICTUS community members through bonuses, leaderboard prizes, and giveaways.
             </p>
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function Bonuses() {
         </div>
         <div className="p-5 flex flex-col sm:flex-row items-center gap-5">
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-foreground font-semibold mb-1">Signed up with <strong>VinnyVH</strong>?</p>
+            <p className="text-sm text-foreground font-semibold mb-1">Signed up with <strong>INVICTUS</strong>?</p>
             <p className="text-sm text-muted-foreground">
               Join the Discord and open a ticket — our team will verify your account and apply your rewards.
             </p>
