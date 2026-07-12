@@ -161,7 +161,7 @@ export default function SocialPage() {
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Social - INVICTUS";
+    document.title = "Social │ INVICTUS";
     return () => {
       document.title = prevTitle;
     };
