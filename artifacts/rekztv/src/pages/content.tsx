@@ -182,8 +182,8 @@ export default function ContentPage() {
   );
 
   const TweetSkeleton = () => (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
-      {Array.from({ length: 4 }).map((_, i) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
+      {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="rounded-xl border border-white/5 p-4" style={{ background: "#0D1117" }}>
           <div className="flex items-center gap-2.5 mb-3">
             <Skeleton className="w-9 h-9 rounded-full" />
@@ -360,7 +360,7 @@ export default function ContentPage() {
                 </a>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
                 {feed.tweets.map((t) => <TweetCard key={t.id} t={t} />)}
               </div>
             )}
