@@ -306,7 +306,7 @@ export default function Leaderboard() {
           >
             <Clock className="w-4 h-4" style={{ color: G.mint }} />
             <span style={{ color: G.muted }}>Resets in</span>
-            {!loadingEntries && !loadingStats && sorted.length === 0 ? (
+            {!loadingStats && !stats?.endDate ? (
               <span className="font-bold tabular-nums" style={{ color: G.muted }}>—</span>
             ) : (
               <span className="font-bold tabular-nums" style={{ color: G.text }}>
