@@ -1,1 +1,2 @@
 - [Gamba auto-scraper](gamba-scraper.md) — Jina Reader scrapes Gamba leaderboard server-side with no API key; runs every 30 min via setInterval in leaderboard.ts.
+- [Wager race CSV sync](wager-race-csv-sync.md) — rekztv leaderboard now syncs from a published Google Sheets CSV (filtered by campaign_code) instead of scraping Stake.com; prize-per-rank is hardcoded since the CSV has none.

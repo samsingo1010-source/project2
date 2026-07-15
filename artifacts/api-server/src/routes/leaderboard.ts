@@ -13,10 +13,19 @@ import {
   DeleteLeaderboardEntryParams,
 } from "@workspace/api-zod";
 
-// No default Stake leaderboard URL is configured yet. Once one is available, either
-// set it via the trigger-sync endpoint (persists to the "leaderboard_scrape_url"
-// setting) or hardcode it here. Auto-sync no-ops until a URL is known.
-const DEFAULT_SCRAPE_URL: string | null = null;
+// Published Google Sheets CSV containing wager race data. Columns:
+// affiliate_name, campaign_code, user_name, wagered, rank, start_date_utc, end_date_utc
+// Can be overridden via the trigger-sync endpoint (persists to the
+// "leaderboard_scrape_url" setting).
+const DEFAULT_SCRAPE_URL: string | null =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_42zmKiFWvXIDg__nCNolK-Q3RwLll0QfY9gS333UILlV1D9JDOKllZoZ4jrjjboomhA25d8pTHpY/pub?output=csv";
+// The affiliate/campaign code identifying this streamer's rows in a shared sheet.
+const CAMPAIGN_CODE = "leon";
+// Prize pool distribution by rank — same as the leaderboard's current $2,000 pool.
+const PRIZE_BY_RANK: Record<number, number> = { 1: 1000, 2: 500, 3: 200, 4: 150, 5: 100, 6: 50 };
+function prizeForRank(rank: number): number {
+  return PRIZE_BY_RANK[rank] ?? 0;
+}
 const POLL_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 const EXPIRY_CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
 
@@ -85,7 +94,7 @@ async function checkExpiryAndArchive(): Promise<boolean> {
   return true;
 }
 
-// ── Stake scraper ─────────────────────────────────────────────────────────────
+// ── Wager race CSV sync ────────────────────────────────────────────────────────
 
 interface ScrapedEntry {
   rank: number;
@@ -103,78 +112,104 @@ interface ScrapeResult {
   month: string;
 }
 
-function parseStakeMarkdown(md: string): ScrapeResult {
-  const entries: ScrapedEntry[] = [];
-
-  const dateMatch = md.match(/(\d{2}\/\d{2}\/\d{2})-(\d{2}\/\d{2}\/\d{2})/);
-  let startDate: string | null = null;
-  let endDate: string | null = null;
-  if (dateMatch) {
-    const [smm, sdd, syy] = dateMatch[1].split("/");
-    startDate = `20${syy}-${smm}-${sdd}T00:00:00.000Z`;
-    const [mm, dd, yy] = dateMatch[2].split("/");
-    endDate = `20${yy}-${mm}-${dd}T23:59:59.000Z`;
+/** Minimal RFC4180-ish CSV line parser (handles quoted fields with commas). */
+function parseCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = false;
+      } else cur += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      out.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
   }
+  out.push(cur);
+  return out;
+}
+
+function parseWagerRaceCsv(csv: string): ScrapeResult {
+  const lines = csv.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 1) throw new Error("CSV is empty");
+
+  const header = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
+  const idx = (name: string) => header.indexOf(name);
+  const iAffiliate = idx("affiliate_name");
+  const iCode = idx("campaign_code");
+  const iUser = idx("user_name");
+  const iWagered = idx("wagered");
+  const iRank = idx("rank");
+  const iStart = idx("start_date_utc");
+  const iEnd = idx("end_date_utc");
+
+  const rows = lines.slice(1).map((l) => parseCsvLine(l));
+
+  const matchesCampaign = (row: string[]) => {
+    const code = iCode >= 0 ? row[iCode]?.trim().toLowerCase() : "";
+    const affiliate = iAffiliate >= 0 ? row[iAffiliate]?.trim().toLowerCase() : "";
+    return code === CAMPAIGN_CODE || affiliate === CAMPAIGN_CODE;
+  };
+
+  let filtered = rows.filter(matchesCampaign);
+  // Defensive fallback: if nothing matches the campaign code (e.g. sheet is
+  // already scoped to this affiliate only), fall back to using every row.
+  if (filtered.length === 0) filtered = rows;
+
+  let startDate: string | null = iStart >= 0 ? filtered[0]?.[iStart]?.trim() || null : null;
+  let endDate: string | null = iEnd >= 0 ? filtered[0]?.[iEnd]?.trim() || null : null;
+  if (startDate && isNaN(new Date(startDate).getTime())) startDate = null;
+  if (endDate && isNaN(new Date(endDate).getTime())) endDate = null;
+
   const month = endDate
     ? new Date(endDate).toLocaleString("en-US", { month: "long", year: "numeric" })
     : new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
 
-  // Podium (1st/2nd/3rd) — avatar and rank icon (/icon20) are optional (hidden usernames may omit them)
-  const podiumRe =
-    /(\d)(?:st|nd|rd) Place\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\nWagered: \$([\d,]+)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
-  let pm: RegExpExecArray | null;
-  while ((pm = podiumRe.exec(md)) !== null) {
-    entries.push({
-      rank: parseInt(pm[1]),
-      avatarUrl: pm[2]?.trim() || null,
-      username: pm[3].trim() || "Hidden",
-      wagered: parseFloat(pm[4].replace(/,/g, "")),
-      prize: parseFloat(pm[5]),
-      month,
-    });
+  let entries: ScrapedEntry[] = filtered
+    .map((row) => {
+      const username = (iUser >= 0 ? row[iUser]?.trim() : "") || "Hidden";
+      const wagered = parseFloat((iWagered >= 0 ? row[iWagered] : "0").replace(/[^0-9.\-]/g, "")) || 0;
+      const rankRaw = iRank >= 0 ? parseInt(row[iRank]?.replace(/[^0-9]/g, "") || "", 10) : NaN;
+      return { username, wagered, rank: rankRaw, month, avatarUrl: null as string | null };
+    })
+    .filter((e) => e.username);
+
+  // If ranks are missing/invalid in the sheet, derive them from wagered amount.
+  const hasValidRanks = entries.every((e) => !isNaN(e.rank) && e.rank > 0);
+  if (!hasValidRanks) {
+    entries = [...entries].sort((a, b) => b.wagered - a.wagered).map((e, i) => ({ ...e, rank: i + 1 }));
+  } else {
+    entries = [...entries].sort((a, b) => a.rank - b.rank);
   }
 
-  // Table rows (4+) — avatar and rank icon (/icon20) are optional (hidden usernames may omit them)
-  const tableRe =
-    /\n\n(\d+)\n\n(?:!\[[^\]]*\]\(([^)]+)\)\n\n)?(?:!\[[^\]]*\]\([^)]*\/icon20\))?([^\n]+)\n\n\$([\d,]+\.?[0-9]*)\n\n!\[[^\]]*\]\([^)]+\)\$([0-9.]+)/g;
-  let tm: RegExpExecArray | null;
-  while ((tm = tableRe.exec(md)) !== null) {
-    const rank = parseInt(tm[1]);
-    if (rank >= 4) {
-      entries.push({
-        rank,
-        avatarUrl: tm[2]?.trim() || null,
-        username: tm[3].trim() || "Hidden",
-        wagered: parseFloat(tm[4].replace(/,/g, "")),
-        prize: parseFloat(tm[5]),
-        month,
-      });
-    }
-  }
+  const result: ScrapedEntry[] = entries.map((e) => ({
+    rank: e.rank,
+    username: e.username,
+    wagered: e.wagered,
+    prize: prizeForRank(e.rank),
+    month: e.month,
+    avatarUrl: e.avatarUrl,
+  }));
 
-  const seen = new Set<number>();
-  const sorted = entries
-    .filter((e) => { if (seen.has(e.rank)) return false; seen.add(e.rank); return true; })
-    .sort((a, b) => a.rank - b.rank);
-
-  return { entries: sorted, startDate, endDate, month };
+  return { entries: result, startDate, endDate, month };
 }
 
 async function scrapeStake(url?: string): Promise<ScrapeResult> {
   const targetUrl = url ?? (await getSetting("leaderboard_scrape_url")) ?? DEFAULT_SCRAPE_URL;
   if (!targetUrl) throw new Error("No leaderboard scrape URL configured yet");
-  const jinaUrl = `https://r.jina.ai/${targetUrl}`;
-  const res = await fetch(jinaUrl, {
-    headers: {
-      Accept: "text/plain",
-      "X-Wait-For-Selector": "tbody",
-      "X-Timeout": "20",
-    },
-  });
-  if (!res.ok) throw new Error(`Jina Reader HTTP ${res.status}`);
-  const md = await res.text();
-  const result = parseStakeMarkdown(md);
-  if (result.entries.length < 3) throw new Error(`Only ${result.entries.length} entries parsed — page may not have loaded`);
+  const res = await fetch(targetUrl, { headers: { Accept: "text/csv" } });
+  if (!res.ok) throw new Error(`CSV fetch HTTP ${res.status}`);
+  const csv = await res.text();
+  const result = parseWagerRaceCsv(csv);
+  if (result.entries.length < 1) throw new Error("No wager race entries found in CSV");
   return result;
 }
 
