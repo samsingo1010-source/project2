@@ -84,7 +84,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* Right side — socials + mobile hamburger */}
           <div className="flex items-center gap-1 shrink-0">
             <div className="hidden md:flex items-center gap-1 mr-1">
-              <a href="https://discord.gg/73upqm6V" target="_blank" rel="noreferrer"
+              <a href="https://discord.gg/kxGtTU7PvP" target="_blank" rel="noreferrer"
                 className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-white/5 transition-all">
                 <SiDiscord className="w-4 h-4" />
               </a>
@@ -168,7 +168,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
               <div className="shrink-0 px-3 py-4 border-t border-white/5">
                 <div className="flex items-center justify-center gap-5">
-                  <a href="https://discord.gg/73upqm6V" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="https://discord.gg/kxGtTU7PvP" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                     <SiDiscord className="w-5 h-5" />
                   </a>
                   <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
@@ -216,7 +216,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
             <div className="flex flex-col items-center md:items-end gap-3 md:flex-1">
               <div className="flex items-center gap-4">
-                <a href="https://discord.gg/73upqm6V" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                <a href="https://discord.gg/kxGtTU7PvP" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <SiDiscord className="w-5 h-5" />
                 </a>
                 <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
