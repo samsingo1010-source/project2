@@ -300,12 +300,16 @@ export default function Leaderboard() {
           >
             <Clock className="w-4 h-4" style={{ color: G.mint }} />
             <span style={{ color: G.muted }}>Resets in</span>
-            <span className="font-bold tabular-nums" style={{ color: G.text }}>
-              {String(countdown.days).padStart(2, "0")}d{" "}
-              {String(countdown.hours).padStart(2, "0")}h{" "}
-              {String(countdown.minutes).padStart(2, "0")}m{" "}
-              <span style={{ color: G.mint }}>{String(countdown.seconds).padStart(2, "0")}s</span>
-            </span>
+            {!loadingEntries && !loadingStats && sorted.length === 0 ? (
+              <span className="font-bold tabular-nums" style={{ color: G.muted }}>—</span>
+            ) : (
+              <span className="font-bold tabular-nums" style={{ color: G.text }}>
+                {String(countdown.days).padStart(2, "0")}d{" "}
+                {String(countdown.hours).padStart(2, "0")}h{" "}
+                {String(countdown.minutes).padStart(2, "0")}m{" "}
+                <span style={{ color: G.mint }}>{String(countdown.seconds).padStart(2, "0")}s</span>
+              </span>
+            )}
           </div>
 
         </div>
