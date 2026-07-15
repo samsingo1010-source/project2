@@ -208,26 +208,30 @@ async function scrapeStake(url?: string): Promise<ScrapeResult> {
   const res = await fetch(targetUrl, { headers: { Accept: "text/csv" } });
   if (!res.ok) throw new Error(`CSV fetch HTTP ${res.status}`);
   const csv = await res.text();
-  const result = parseWagerRaceCsv(csv);
-  if (result.entries.length < 1) throw new Error("No wager race entries found in CSV");
-  return result;
+  // Empty result (e.g. sheet has only a header row) is valid — it means
+  // "no entries yet", not a scrape failure. syncFromScrape will clear the
+  // leaderboard so the site shows an empty state instead of stale data.
+  return parseWagerRaceCsv(csv);
 }
 
 async function syncFromScrape(result: ScrapeResult): Promise<number> {
   await db.delete(leaderboardTable);
-  const inserted = await db
-    .insert(leaderboardTable)
-    .values(
-      result.entries.map((e) => ({
-        rank: e.rank,
-        username: e.username,
-        wagered: String(e.wagered),
-        prize: String(e.prize),
-        month: e.month,
-        avatarUrl: e.avatarUrl ?? null,
-      }))
-    )
-    .returning();
+  const inserted =
+    result.entries.length > 0
+      ? await db
+          .insert(leaderboardTable)
+          .values(
+            result.entries.map((e) => ({
+              rank: e.rank,
+              username: e.username,
+              wagered: String(e.wagered),
+              prize: String(e.prize),
+              month: e.month,
+              avatarUrl: e.avatarUrl ?? null,
+            }))
+          )
+          .returning()
+      : [];
 
   if (result.startDate) {
     await setSetting("leaderboard_date_start", result.startDate);
