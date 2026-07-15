@@ -19,6 +19,11 @@ const G = {
   muted:    "#7C93A8",
 };
 
+// Prize pool distribution by rank — mirrors PRIZE_BY_RANK in the API server,
+// used to show prizes for empty slots when no wager data is available yet.
+const PRIZE_BY_RANK: Record<number, number> = { 1: 1000, 2: 500, 3: 200, 4: 150, 5: 100, 6: 50 };
+const prizeForRank = (rank: number) => PRIZE_BY_RANK[rank] ?? 0;
+
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 
@@ -153,10 +158,10 @@ function PodiumCard({
 
         <div
           className="text-3xl font-black"
-          style={{ color: isEmpty ? G.muted + "66" : cfg.medalColor }}
+          style={{ color: isEmpty ? G.muted : cfg.medalColor }}
           data-testid={`text-podium-prize-${position}`}
         >
-          {isEmpty ? "—" : fmt(entry.prize)}
+          {fmt(isEmpty ? prizeForRank(position) : entry.prize)}
         </div>
       </div>
     </div>
@@ -405,8 +410,13 @@ export default function Leaderboard() {
                     <td className="py-4 px-6 text-right">
                       <span style={{ color: G.muted + "30" }}>—</span>
                     </td>
-                    <td className="py-4 px-6 text-right">
-                      <span style={{ color: G.muted + "30" }}>—</span>
+                    <td className="py-4 px-6 text-right tabular-nums">
+                      <span
+                        className="text-sm font-bold"
+                        style={{ color: prizeForRank(rank) > 0 ? G.mint + "99" : G.muted + "66" }}
+                      >
+                        {prizeForRank(rank) > 0 ? fmt(prizeForRank(rank)) : "—"}
+                      </span>
                     </td>
                   </tr>
                   );
