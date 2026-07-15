@@ -95,58 +95,68 @@ function PodiumCard({
   entry,
   position,
 }: {
-  entry: { username: string; wagered: number; prize: number; avatarUrl?: string | null };
+  entry: { username: string; wagered: number; prize: number; avatarUrl?: string | null } | null;
   position: 1 | 2 | 3;
 }) {
   const cfg = PODIUM_CONFIG[position];
   const Icon = position === 1 ? Trophy : Medal;
+  const isEmpty = !entry;
 
   return (
     <div className={`relative pt-6 ${cfg.order}`} data-testid={`card-podium-${position}`}>
       {/* Floating badge */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-20 h-20 rounded-full"
-        style={{ background: G.panel, border: `2px solid ${cfg.borderColor}`, boxShadow: `0 0 24px ${cfg.glowColor}` }}
+        style={{ background: G.panel, border: `2px solid ${cfg.borderColor}`, boxShadow: `0 0 24px ${cfg.glowColor}`, opacity: isEmpty ? 0.5 : 1 }}
       >
-        {position === 1 && (
+        {position === 1 && !isEmpty && (
           <LaurelWreath color={cfg.medalColor} className="absolute -inset-3 opacity-70 pointer-events-none" />
         )}
         <Icon
           className={position === 1 ? "w-9 h-9" : "w-8 h-8"}
-          style={{ color: cfg.medalColor, filter: `drop-shadow(0 0 8px ${cfg.medalColor}aa)` }}
+          style={{ color: isEmpty ? G.muted : cfg.medalColor, filter: isEmpty ? undefined : `drop-shadow(0 0 8px ${cfg.medalColor}aa)` }}
         />
       </div>
 
       <div
         className={`flex flex-col items-center justify-center text-center rounded-2xl ${cfg.height} pb-6 px-5 relative overflow-hidden min-h-[200px]`}
         style={{
-          background: `linear-gradient(180deg, ${cfg.glowColor} 0%, ${G.panel} 100%)`,
-          border: `1px solid ${cfg.borderColor}`,
-          boxShadow: `0 0 30px ${cfg.glowColor}`,
+          background: isEmpty ? G.panel : `linear-gradient(180deg, ${cfg.glowColor} 0%, ${G.panel} 100%)`,
+          border: `1px solid ${isEmpty ? G.border : cfg.borderColor}`,
+          boxShadow: isEmpty ? undefined : `0 0 30px ${cfg.glowColor}`,
+          opacity: isEmpty ? 0.6 : 1,
         }}
       >
         {/* Top accent bar */}
-        <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: cfg.topBar }} />
+        <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: isEmpty ? G.border : cfg.topBar }} />
 
         {/* Place badge */}
         <div
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4"
-          style={{ background: `${cfg.glowColor}`, border: `1px solid ${cfg.borderColor}`, color: cfg.medalColor }}
+          style={{ background: isEmpty ? "transparent" : cfg.glowColor, border: `1px solid ${isEmpty ? G.border : cfg.borderColor}`, color: isEmpty ? G.muted : cfg.medalColor }}
         >
-          {position === 1 && <Crown className="w-3 h-3" />}
+          {position === 1 && !isEmpty && <Crown className="w-3 h-3" />}
           {cfg.label}
         </div>
 
-        <div className="text-xl font-black mb-1" style={{ color: G.text }} data-testid={`text-podium-username-${position}`}>
-          {entry.username}
+        <div
+          className={`text-xl font-black mb-1 ${isEmpty ? "italic" : ""}`}
+          style={{ color: isEmpty ? G.muted : G.text }}
+          data-testid={`text-podium-username-${position}`}
+        >
+          {isEmpty ? "No entry" : entry.username}
         </div>
 
         <div className="text-xs mb-3" style={{ color: G.muted }}>
-          {fmt(entry.wagered)} wagered
+          {isEmpty ? "—" : `${fmt(entry.wagered)} wagered`}
         </div>
 
-        <div className="text-3xl font-black" style={{ color: cfg.medalColor }} data-testid={`text-podium-prize-${position}`}>
-          {fmt(entry.prize)}
+        <div
+          className="text-3xl font-black"
+          style={{ color: isEmpty ? G.muted + "66" : cfg.medalColor }}
+          data-testid={`text-podium-prize-${position}`}
+        >
+          {isEmpty ? "—" : fmt(entry.prize)}
         </div>
       </div>
     </div>
@@ -307,19 +317,19 @@ export default function Leaderboard() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
             {[0, 1, 2].map((i) => <Skeleton key={i} className={`rounded-2xl ${i === 1 ? "h-56" : "h-44"}`} />)}
           </div>
-        ) : first && second && third ? (
+        ) : (
           <div
             className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12 md:items-end"
             data-testid="section-podium"
           >
-            <PodiumCard entry={second} position={2} />
-            <PodiumCard entry={first} position={1} />
-            <PodiumCard entry={third} position={3} />
+            <PodiumCard entry={second ?? null} position={2} />
+            <PodiumCard entry={first ?? null} position={1} />
+            <PodiumCard entry={third ?? null} position={3} />
           </div>
-        ) : null}
+        )}
 
         {/* ── RANKINGS TABLE ──────────────────────────────────────────────── */}
-        {(rest.length > 0 || sorted.length > 0) && (
+        {!loadingEntries && (
           <div
             className="rounded-2xl overflow-hidden"
             style={{ background: G.panel, border: `1px solid ${G.border}` }}
@@ -400,15 +410,6 @@ export default function Leaderboard() {
               </tbody>
             </table>
             </div>
-          </div>
-        )}
-
-        {/* Empty state */}
-        {!loadingEntries && sorted.length === 0 && (
-          <div className="py-20 text-center">
-            <Trophy className="w-14 h-14 mx-auto mb-5" style={{ color: G.muted, opacity: 0.2 }} />
-            <p className="text-lg font-semibold" style={{ color: G.text }}>No entries yet</p>
-            <p className="text-sm mt-1" style={{ color: G.muted }}>Start wagering on Stake to claim the top spot!</p>
           </div>
         )}
 
