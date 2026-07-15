@@ -23,6 +23,7 @@ const G = {
 // used to show prizes for empty slots when no wager data is available yet.
 const PRIZE_BY_RANK: Record<number, number> = { 1: 1000, 2: 500, 3: 200, 4: 150, 5: 100, 6: 50 };
 const prizeForRank = (rank: number) => PRIZE_BY_RANK[rank] ?? 0;
+const TOTAL_PRIZE_POOL = Object.values(PRIZE_BY_RANK).reduce((sum, p) => sum + p, 0);
 
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
@@ -274,7 +275,7 @@ export default function Leaderboard() {
               <Trophy className="w-4 h-4" style={{ color: G.mint }} />
               <span style={{ color: G.muted }}>Prize Pool</span>
               <span className="font-bold" style={{ color: G.mint }}>
-                {loadingStats ? "—" : fmt(stats?.totalPrizePool ?? 0)}
+                {loadingStats ? "—" : fmt(stats?.totalPrizePool || TOTAL_PRIZE_POOL)}
               </span>
             </div>
             <div
