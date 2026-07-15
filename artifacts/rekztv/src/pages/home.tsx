@@ -299,7 +299,7 @@ export default function Home() {
             {[
               { n: "I", title: "Visit Stake.com", desc: "Create a new account — it only takes a minute to join the ranks." },
               { n: "II", title: "Enter Your Code", desc: "Type the code below when signing up to claim your allegiance." },
-              { n: "III", title: "Claim Rewards", desc: "Unlock lossback, giveaways & conquer the leaderboard." },
+              { n: "III", title: "Claim Rewards", desc: "Unlock giveaways & conquer the leaderboard." },
             ].map((s, i) => (
               <div key={i} className="relative rounded-2xl p-8 flex flex-col items-center text-center bg-white/[0.02] border border-white/10 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.03]">
                 <div className="absolute -top-7 px-4 bg-[#080808]">
