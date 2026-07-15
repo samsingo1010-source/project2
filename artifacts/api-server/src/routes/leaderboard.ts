@@ -412,7 +412,7 @@ router.post("/leaderboard/trigger-sync", async (req, res) => {
     }
 
     let result: ScrapeResult;
-    if (body.entries && body.entries.length > 0) {
+    if (Array.isArray(body.entries)) {
       result = {
         entries: body.entries.map((e) => ({ ...e, avatarUrl: e.avatarUrl ?? null, month: body.month || "July 2026" })),
         month: body.month || "July 2026",
