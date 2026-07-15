@@ -345,6 +345,24 @@ router.get("/leaderboard/previous", async (req, res) => {
   }
 });
 
+// ── DELETE /leaderboard/previous ────────────────────────────────────────────
+router.delete("/leaderboard/previous", async (req, res) => {
+  try {
+    const syncKey = process.env.SYNC_KEY || "invictus2026";
+    const key = (req.body as { key?: string } | undefined)?.key ?? (req.query.key as string | undefined);
+    if (key !== syncKey) {
+      res.status(401).json({ error: "Invalid sync key" });
+      return;
+    }
+    const deleted = await db.delete(previousLeaderboardTable).returning();
+    req.log.info({ count: deleted.length }, "Previous leaderboard results cleared");
+    res.json({ success: true, count: deleted.length });
+  } catch (err) {
+    req.log.error({ err }, "Failed to clear previous leaderboard");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // ── GET /leaderboard/stats ─────────────────────────────────────────────────
 router.get("/leaderboard/stats", async (req, res) => {
   try {
