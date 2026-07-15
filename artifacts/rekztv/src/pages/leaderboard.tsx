@@ -189,13 +189,13 @@ export default function Leaderboard() {
           The monthly wager competition hasn't started yet. Check back soon.
         </p>
         <a
-          href="https://stake.com"
+          href="https://stake.com/?offer=leon&c=8heqsfTQ"
           target="_blank"
           rel="noreferrer"
           className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all"
           style={{ background: G.mintFaint, border: `1px solid ${G.borderHi}`, color: G.mint }}
         >
-          Sign up on Stake with code <strong>INVICTUS</strong>
+          Sign up on Stake with code <strong>LEON</strong>
         </a>
         <Link href="/previous-results">
           <button

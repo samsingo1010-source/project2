@@ -97,8 +97,8 @@ export default function Home() {
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText("INVICTUS");
-    toast({ title: "Copied!", description: "Use code INVICTUS on Stake.com" });
+    navigator.clipboard.writeText("LEON");
+    toast({ title: "Copied!", description: "Use code LEON on Stake.com" });
   };
 
   return (
@@ -127,7 +127,7 @@ export default function Home() {
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row items-center gap-4 mb-12 w-full sm:w-auto">
             <a
-              href="https://stake.com"
+              href="https://stake.com/?offer=leon&c=8heqsfTQ"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-full font-bold text-lg transition-all hover:scale-105 w-full max-w-xs sm:w-auto sm:max-w-none"
@@ -163,7 +163,7 @@ export default function Home() {
 
           {/* socials */}
           <div className="flex items-center gap-4">
-            <a href="https://discord.gg/kxGtTU7PvP" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary/40 transition-all">
+            <a href="https://discord.gg/73upqm6V" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary/40 transition-all">
               <SiDiscord className="w-4 h-4" />
             </a>
             <a href="https://x.com/ljubicicleon" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary/40 transition-all">
@@ -237,7 +237,7 @@ export default function Home() {
               Exclusive <span className="font-cinzel italic gold-gradient-text pr-1 pb-1">Bonuses</span>
             </h2>
             <p className="text-white/50 mt-3 text-sm">
-              Sign up with code <span className="font-bold text-white">INVICTUS</span> to unlock every perk below.
+              Sign up with code <span className="font-bold text-white">LEON</span> to unlock every perk below.
             </p>
           </div>
 
@@ -270,7 +270,7 @@ export default function Home() {
 
           <div className="text-center">
             <a
-              href="https://discord.gg/kxGtTU7PvP"
+              href="https://discord.gg/73upqm6V"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm transition-all hover:scale-105"
@@ -317,12 +317,12 @@ export default function Home() {
                       onClick={handleCopyCode}
                       className="w-full mt-auto flex items-center justify-between gap-3 px-5 py-3.5 rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 hover:border-primary/50 transition-all"
                     >
-                      <span className="font-cinzel font-black tracking-[0.15em] text-primary text-base">INVICTUS</span>
+                      <span className="font-cinzel font-black tracking-[0.15em] text-primary text-base">LEON</span>
                       <Copy className="w-4 h-4 text-primary" />
                     </button>
                   ) : i === 0 ? (
                     <a
-                      href="https://stake.com"
+                      href="https://stake.com/?offer=leon&c=8heqsfTQ"
                       target="_blank"
                       rel="noreferrer"
                       className="w-full mt-auto inline-flex items-center justify-center gap-2 py-3 text-sm font-bold text-white/40 group hover:text-primary transition-colors"
@@ -331,7 +331,7 @@ export default function Home() {
                     </a>
                   ) : (
                     <a
-                      href="https://discord.gg/kxGtTU7PvP"
+                      href="https://discord.gg/73upqm6V"
                       target="_blank"
                       rel="noreferrer"
                       className="w-full mt-auto inline-flex items-center justify-center gap-2 py-3 text-sm font-bold text-white/40 group hover:text-primary transition-colors"
@@ -360,7 +360,7 @@ export default function Home() {
             Claim your bonuses, get support, and stay updated on new competitions — all in the Discord.
           </p>
           <a
-            href="https://discord.gg/kxGtTU7PvP"
+            href="https://discord.gg/73upqm6V"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-3 h-14 px-10 rounded-lg bg-[#5865F2] text-white font-bold text-lg transition-all hover:bg-[#4752C4] hover:shadow-[0_0_25px_rgba(88,101,242,0.4)] hover:-translate-y-1"

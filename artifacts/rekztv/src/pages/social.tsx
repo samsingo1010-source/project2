@@ -7,7 +7,7 @@ const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const INSTAGRAM_URL = "https://www.instagram.com/ljubicicleonn/";
 
 const SOCIAL_LINKS = [
-  { id: "discord", label: "Discord", handle: "Join the community", url: "https://discord.gg/kxGtTU7PvP", icon: SiDiscord, color: "#5865F2" },
+  { id: "discord", label: "Discord", handle: "Join the community", url: "https://discord.gg/73upqm6V", icon: SiDiscord, color: "#5865F2" },
   { id: "kick", label: "Kick", handle: "@invictusleon", url: "https://kick.com/invictusleon", icon: SiKick, color: "#53FC18" },
   { id: "x", label: "X", handle: "@ljubicicleon", url: "https://x.com/ljubicicleon", icon: SiX, color: "#FFFFFF" },
   { id: "instagram", label: "Instagram", handle: "@ljubicicleonn", url: INSTAGRAM_URL, icon: SiInstagram, color: "#E1306C" },
