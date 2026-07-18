@@ -237,7 +237,13 @@ async function syncFromScrape(result: ScrapeResult): Promise<number> {
     await setSetting("leaderboard_date_start", result.startDate);
   }
   if (result.endDate) {
-    await setSetting("leaderboard_date_end", result.endDate);
+    const parsedEnd = new Date(result.endDate);
+    // Only persist the CSV end date if it's a valid date in the future.
+    // A past end date from the sheet would immediately trigger expiry and
+    // override any manually-set correct end date.
+    if (!isNaN(parsedEnd.getTime()) && parsedEnd.getTime() > Date.now()) {
+      await setSetting("leaderboard_date_end", result.endDate);
+    }
   }
 
   await setSetting("leaderboard_last_sync", new Date().toISOString());
