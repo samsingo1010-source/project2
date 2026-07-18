@@ -148,14 +148,14 @@ export default function Home() {
               <div className="relative inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#0A0A0A]/80 border border-primary/30 backdrop-blur-md">
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(245,168,0,1)]" />
                 <span className="font-cinzel font-bold text-primary text-sm tracking-wider uppercase">
-                  {stats?.totalPrizePool ? formatCurrency(stats.totalPrizePool) : "$2,000"} Monthly Leaderboard — Live Now
+                  $2,000 Monthly Leaderboard — Live Now
                 </span>
               </div>
             ) : (
               <div className="relative inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#0A0A0A]/80 border border-red-500/30 backdrop-blur-md">
                 <div className="w-2 h-2 rounded-full bg-red-500" />
                 <span className="font-cinzel font-bold text-red-400 text-sm tracking-wider uppercase">
-                  {stats?.totalPrizePool ? formatCurrency(stats.totalPrizePool) : "$2,000"} Monthly Leaderboard — Inactive
+                  $2,000 Monthly Leaderboard — Inactive
                 </span>
               </div>
             )}

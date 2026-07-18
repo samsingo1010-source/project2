@@ -275,7 +275,7 @@ export default function Leaderboard() {
               <Trophy className="w-4 h-4" style={{ color: G.mint }} />
               <span style={{ color: G.muted }}>Prize Pool</span>
               <span className="font-bold" style={{ color: G.mint }}>
-                {loadingStats ? "—" : fmt(stats?.totalPrizePool || TOTAL_PRIZE_POOL)}
+                {loadingStats ? "—" : fmt(TOTAL_PRIZE_POOL)}
               </span>
             </div>
             <div
