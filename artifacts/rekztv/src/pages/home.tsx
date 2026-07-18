@@ -194,15 +194,21 @@ export default function Home() {
           {leaderboardActive && top3.length > 0 ? (
             <>
               <div className="flex flex-col md:flex-row gap-6 max-w-4xl mx-auto relative items-stretch md:items-end mb-10">
-                <div className="flex-1 order-2 md:order-1">
-                  <LeaderboardCard entry={top3[1]} rank={1} color={MEDAL_COLORS[1]} height="md:h-[300px] h-auto min-h-[300px]" formatCurrency={formatCurrency} />
-                </div>
-                <div className="flex-1 order-1 md:order-2">
-                  <LeaderboardCard entry={top3[0]} rank={0} color={MEDAL_COLORS[0]} height="md:h-[340px] h-auto min-h-[300px]" isFirst formatCurrency={formatCurrency} />
-                </div>
-                <div className="flex-1 order-3 md:order-3">
-                  <LeaderboardCard entry={top3[2]} rank={2} color={MEDAL_COLORS[2]} height="md:h-[280px] h-auto min-h-[300px]" formatCurrency={formatCurrency} />
-                </div>
+                {top3[1] && (
+                  <div className="flex-1 order-2 md:order-1">
+                    <LeaderboardCard entry={top3[1]} rank={1} color={MEDAL_COLORS[1]} height="md:h-[300px] h-auto min-h-[300px]" formatCurrency={formatCurrency} />
+                  </div>
+                )}
+                {top3[0] && (
+                  <div className="flex-1 order-1 md:order-2">
+                    <LeaderboardCard entry={top3[0]} rank={0} color={MEDAL_COLORS[0]} height="md:h-[340px] h-auto min-h-[300px]" isFirst formatCurrency={formatCurrency} />
+                  </div>
+                )}
+                {top3[2] && (
+                  <div className="flex-1 order-3 md:order-3">
+                    <LeaderboardCard entry={top3[2]} rank={2} color={MEDAL_COLORS[2]} height="md:h-[280px] h-auto min-h-[300px]" formatCurrency={formatCurrency} />
+                  </div>
+                )}
               </div>
               <div className="text-center">
                 <Link href="/leaderboard">
